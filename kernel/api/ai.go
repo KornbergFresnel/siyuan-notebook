@@ -23,6 +23,7 @@ import (
 )
 
 type aiEditorChatReq struct {
+	Options model.AIEditorChatOptions
 	TaskID  string                  `json:"taskID"`
 	IDs     []string                `json:"ids"`
 	Input   string                  `json:"input"`
@@ -98,7 +99,7 @@ var aiEditorChat = contractHandler(apicontract.AIEditorChat, aiEditorChatContrac
 
 func aiEditorChatContract(c *gin.Context, request apicontract.AIEditorChatRequest) apicontract.Response[apicontract.Null] {
 	req := aiEditorRequest(request)
-	stream, err := model.NewAIEditorChatStream(c.Request.Context(), req.IDs, req.Input, req.Action, req.History)
+	stream, err := model.NewAIEditorChatStream(c.Request.Context(), req.IDs, req.Input, req.Action, req.History, req.Options)
 	if nil != err {
 		return apicontract.Failure[apicontract.Null](-1, err.Error())
 	}
@@ -113,7 +114,11 @@ func aiEditorChatContract(c *gin.Context, request apicontract.AIEditorChatReques
 		c.Header("Cache-Control", "no-cache")
 		c.Header("Connection", "keep-alive")
 		c.Header("X-Accel-Buffering", "no")
-		if err = writeSSEEvent(c, "start", apicontract.AISSEStart{TaskID: req.TaskID}); nil != err {
+		start := apicontract.AISSEStart{TaskID: req.TaskID}
+		if len(req.IDs) > 0 {
+			start.Prompt = stream.Prompt
+		}
+		if err = writeSSEEvent(c, "start", start); nil != err {
 			return
 		}
 		flusher.Flush()
@@ -282,7 +287,7 @@ func aiTestModelFailureMessage(baseURL string, err error) string {
 	if !util.IsZhipuCodingPlanBillingError(baseURL, err) {
 		return message
 	}
-	if hint := model.Conf.Language(474); "" != hint {
+	if hint := model.Conf.Language(482); "" != hint {
 		message += " " + hint
 	}
 	return message
@@ -358,7 +363,7 @@ func listModelsContract(c *gin.Context, req apicontract.AIProviderRequest) apico
 
 	if util.IsClaudeCodeProtocol(provider.Protocol) {
 		// 本机命令行的可用模型由命令行自身管理，不提供服务端清单
-		message := model.Conf.Language(471)
+		message := model.Conf.Language(479)
 		return apicontract.Success(apicontract.AIModelsData{Models: []string{}, ContextLengths: map[string]int{}, Msg: &message})
 	}
 
