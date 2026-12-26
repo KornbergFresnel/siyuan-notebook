@@ -26,6 +26,7 @@ type AIClient struct {
 	claudeCode    *ClaudeCodeRuntime
 	geminiHTTP    *http.Client
 	ChatGPT       bool
+	managed       func(context.Context, openai.ChatCompletionRequest) (OpenAICompletionReceiver, error)
 }
 
 // NewClaudeCodeAIClient 创建本机 Claude Code 命令行客户端，请求不再经过 HTTP 端点。
@@ -33,6 +34,12 @@ func NewClaudeCodeAIClient(runtime ClaudeCodeRuntime) *AIClient {
 	config := openai.DefaultConfig("claude-code")
 	return &AIClient{Client: openai.NewClientWithConfig(config), claudeCode: &runtime}
 }
+
+func NewManagedAIClient(open func(context.Context, openai.ChatCompletionRequest) (OpenAICompletionReceiver, error)) *AIClient {
+	return &AIClient{baseURL: DeepSeekBaseURL, managed: open}
+}
+
+func (client *AIClient) IsManaged() bool { return client != nil && client.managed != nil }
 
 // AIMessageContent 保存供应商原生内容，显示文本与恢复上下文分别使用各自的表示。
 type AIMessageContent struct {

@@ -9,7 +9,7 @@ import {hasClosestByAttribute, hasClosestByClassName, isInEmbedBlock} from "../.
 import {hideTooltip} from "../../dialog/tooltip";
 import {hideAllElements} from "../../protyle/ui/hideElements";
 import {dragOverScroll, stopScrollAnimation} from "./dragover";
-import {clearTabHoverSwitch} from "../../layout/tabDrag";
+import {clearTabHoverSwitch} from "../../util/tabHoverSwitch";
 import {setWebViewFocusable} from "../../mobile/util/mobileAppUtil";
 import {cancelManualTouch, initTouchDragBridge, isLastPointerMouse} from "../../util/touchDragBridge";
 import {isWindow} from "../../util/functions";
@@ -19,8 +19,9 @@ import {initHarmonyTextSelectionMenu} from "../../util/harmonyTextSelectionMenu"
 import {clearDragTipGhost, hideDragTip} from "../../protyle/util/dragTip";
 import {formatPainter} from "../../protyle/toolbar/FormatPainter";
 import {SELECTION_TOOLBAR_SUB_ELEMENT_SOURCE} from "../../protyle/toolbar/subElementLifecycle";
-import {initHoverInput} from "../../util/hoverInput";
+import {initHoverInput, isTouchHoverInput} from "../../util/hoverInput";
 import {bindGutterPointerLeave} from "./gutterPointerLeave";
+import {bindDockPointerLeave} from "./dockPointerLeave";
 import {isInIOS} from "../../protyle/util/compatibility";
 import {scrollDraggedAVColumn} from "./avColumnDragScroll";
 
@@ -45,18 +46,16 @@ export const initWindowEvent = (app: App) => {
     window.addEventListener("keydown", touchEncryptedNotebooks);
     document.addEventListener("touchstart", touchEncryptedNotebooks, {passive: true});
 
+    const ios = !!isInIOS();
+    const leaveDocks = bindDockPointerLeave(window, ios, isTouchHoverInput);
     bindGutterPointerLeave(document.body, () => {
-        if (window.siyuan.layout.leftDock) {
-            window.siyuan.layout.leftDock.hideDockByHover();
-            window.siyuan.layout.rightDock.hideDockByHover();
-            window.siyuan.layout.bottomDock.hideDockByHover();
-        }
+        leaveDocks();
         document.querySelectorAll(".protyle-gutters").forEach(item => {
             item.classList.add("fn__none");
             item.innerHTML = "";
         });
         hideTooltip();
-    }, !!isInIOS());
+    }, ios);
 
     window.addEventListener("mousemove", (event: MouseEvent & { target: HTMLElement }) => {
         windowMouseMove(event);
@@ -109,7 +108,8 @@ export const initWindowEvent = (app: App) => {
         }
         const isDocumentTab = event.dataTransfer.types.includes(Constants.SIYUAN_DROP_DOCUMENT_TAB);
         const tabBarElement = hasClosestByClassName(event.target, "layout-tab-bar");
-        if (!tabBarElement && event.dataTransfer.types.includes(Constants.SIYUAN_DROP_BLOCK)) {
+        if (!tabBarElement && event.dataTransfer.types.includes(Constants.SIYUAN_DROP_BLOCK) &&
+            !hasClosestByClassName(event.target, "tabs-list")) {
             clearTabHoverSwitch();
         }
         if (event.dataTransfer.types.includes(Constants.SIYUAN_DROP_TAB) && (!isDocumentTab || tabBarElement)) {
@@ -200,8 +200,7 @@ export const initWindowEvent = (app: App) => {
         }
         let scrollElement;
         if (scrollTarget && scrollTarget.classList.contains("sy__file")) {
-            scrollElement = (event.target as Element).closest(".file-tree__pins-list") ||
-                scrollTarget.querySelector(".file-tree__items");
+            scrollElement = scrollTarget.querySelector("[data-file-tree-scroll]");
         } else if (scrollTarget && scrollTarget.classList.contains("protyle")) {
             scrollElement = scrollTarget.querySelector(".protyle-content");
         }

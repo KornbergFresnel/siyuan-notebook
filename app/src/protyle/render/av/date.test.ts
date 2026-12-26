@@ -1,17 +1,23 @@
 import * as assert from "node:assert/strict";
 import {join} from "node:path";
 import {test} from "node:test";
-import {ScriptTarget} from "typescript";
+import {ScriptTarget} from "../../../testSupport/typescript.mjs";
 import {loadModule} from "../../../testSupport/loadModule";
-import {getStoredCellValueByElement} from "./cellValue";
+import * as escape from "../../../util/escape";
+import * as capabilities from "./capabilities";
+import * as cellValue from "./cellValue";
+import * as dateFormat from "./dateFormat";
+import {DOMFixture} from "./testDOM";
 
 const mountDate = (requireExplicitChange = false) => {
-    const inputs = Array.from({length: 4}, (_, index) => {
+    const inputs = Array.from({length: 5}, (_, index) => {
         const listeners = new Map<string, Array<(event: unknown) => void>>();
         const classes = new Set<string>();
         return {
-            type: index < 2 ? "date" : "checkbox", value: index === 0 ? "2026-02-28" : "",
+            type: index < 2 ? "date" : index === 4 ? "button" : "checkbox", value: index === 0 ? "2026-02-28" : "",
             closest: (): null => null,
+            get validity() { return {valid}; },
+            reportValidity() { return valid; },
             checked: false, dataset: {value: index === 0 ? "2026-02-28 14:25" : ""},
             classList: {add: (name: string) => classes.add(name), remove: (name: string) => classes.delete(name)},
             setAttribute(name: string, value: string) { this[name] = value; },
@@ -32,7 +38,6 @@ const mountDate = (requireExplicitChange = false) => {
     const exports = loadModule<typeof import("./date")>(join(__dirname, "date.ts"), {
         Date,
         CustomEvent: class {},
-        document: {querySelector: () => ({dispatchEvent: () => close()})},
         require: (name: string) => ({
             "dayjs": require("dayjs"),
             "./dateSubmit": {shouldSubmitDateEdit: (dirty: boolean, explicit: boolean) => dirty || !explicit},
@@ -51,8 +56,13 @@ const mountDate = (requireExplicitChange = false) => {
             }},
         })[name] || {},
     }, ScriptTarget.ES2020);
-    const close = exports.bindDateEvent({menuElement: {querySelectorAll: () => inputs, querySelector: () => ({})}, requireExplicitChange} as unknown as
-        Parameters<typeof exports.bindDateEvent>[0]);
+    const menuElement = {
+        closest: () => ({dispatchEvent: () => close()}),
+        querySelectorAll: (selector: string) => selector === "[data-date-endpoint]" ? inputs.slice(0, 2) : [],
+        querySelector: (selector: string) => ({"[data-date-end]": inputs[2], "[data-date-include-time]": inputs[3],
+            "[data-date-inline]": {}, "[data-date-confirm]": inputs[4]})[selector],
+    };
+    const close = exports.bindDateEvent({menuElement, requireExplicitChange} as unknown as Parameters<typeof exports.bindDateEvent>[0]);
     return {inputs, updates, pickers, close, setValid: (value: boolean) => { valid = value; }};
 };
 
@@ -105,6 +115,17 @@ test("selecting the unchanged inline calendar day explicitly accepts a batch dat
     accepted.close();
     assert.equal(accepted.updates.length, 1);
     assert.equal(accepted.updates[0].content, new Date("2026-02-28T00:00:00").getTime());
+});
+
+test("explicit confirmation accepts a batch prefill once and rejects an invalid draft", () => {
+    const editor = mountDate(true);
+    editor.setValid(false);
+    editor.inputs[4].fire("click");
+    assert.equal(editor.updates.length, 0);
+    editor.setValid(true);
+    editor.inputs[4].fire("click");
+    editor.close();
+    assert.equal(editor.updates.length, 1);
 });
 
 test("batch dates still accept native input, change, or Enter without pointer activation", () => {
@@ -188,7 +209,7 @@ test("date cell routing forwards explicit batch intent without changing ordinary
         document: {querySelector: (): null => null}, getComputedStyle: () => ({}),
         require: (name: string) => ({
             "./host": {getAVHost: () => block},
-            "./cellValue": {getStoredCellValueByElement},
+            "./cellValue": {getStoredCellValueByElement: cellValue.getStoredCellValueByElement},
             "./capabilities": {isAVRichTextType: () => false, isAVSelectType: () => false},
             "./viewType": {isTableLikeView: () => false},
             "../../util/hasClosest": {hasClosestByClassName: (): null => null},
@@ -200,5 +221,52 @@ test("date cell routing forwards explicit batch intent without changing ordinary
         methods.popTextCell({} as IProtyle, [cell] as unknown as HTMLElement[], "date", {requireExplicitChange: explicit});
         assert.equal(received.at(-1).type, "date");
         assert.equal(received.at(-1).requireExplicitChange, explicit);
+    }
+});
+
+const dateRenderDependencies: Record<string, unknown> = {
+    "../../../util/escape": escape,
+    "./capabilities": capabilities,
+    "./cellValue": cellValue,
+    "./dateFormat": dateFormat,
+};
+const dateRenderSandbox = {
+    require: (id: string) => dateRenderDependencies[id] ?? {},
+    window: {siyuan: {languages: {empty: "Empty", copy: "Copy"}}},
+};
+const {genAVValueHTML} = loadModule<typeof import("./attributeValue")>(join(__dirname, "attributeValue.ts"), dateRenderSandbox);
+const {renderCell} = loadModule<typeof import("./cell")>(join(__dirname, "cell.ts"), dateRenderSandbox);
+
+test("date and timestamp rollups render stored display values as text", () => {
+    const host = new DOMFixture().createElement("div");
+    const date: IAVCellDateValue = {content: new Date(2026, 11, 4).getTime(), isNotEmpty: true, isNotTime: true};
+    for (const type of ["date", "created", "updated"] as const) {
+        for (const formattedContent of ["<b>December 4</b> & UTC", "2026-12-04 → 2026-12-05", ""]) {
+            const value: IAVCellValue = {type, [type]: {...date, formattedContent}};
+            const rollup: IAVCellValue = {type: "rollup", rollup: {contents: [value]}};
+            for (const html of [renderCell(rollup), genAVValueHTML(rollup)]) {
+                host.innerHTML = html;
+                const display = host.firstElementChild;
+                assert.equal(display.textContent, formattedContent || "2026-12-04");
+                assert.equal(display.children.length, 0);
+            }
+        }
+    }
+});
+
+test("date cell attributes preserve the complete JSON value for the editor", () => {
+    const host = new DOMFixture().createElement("div");
+    const date: IAVCellDateValue = {isNotEmpty: true, isNotTime: true, content: new Date(2026, 11, 4).getTime(),
+        formattedContent: "December's <b>4</b> &quot; \"UTC\""};
+    for (const type of ["date", "created", "updated"] as const) {
+        const value: IAVCellValue = {type, [type]: date};
+        const cells = type === "date" ? [renderCell(value), genAVValueHTML(value)] : [renderCell(value)];
+        for (const html of cells) {
+            host.innerHTML = html;
+            const cell = host.firstElementChild;
+            assert.deepEqual(JSON.parse(cell.getAttribute("data-value")), date);
+            assert.equal(cell.textContent, type === "date" ? "2026-12-04" : date.formattedContent);
+            assert.equal(cell.children.length, 0);
+        }
     }
 });

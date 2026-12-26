@@ -6,7 +6,7 @@
 		"id": "20240517031028-xqinazo",
 		"title": "发布服务",
 		"type": "doc",
-		"updated": "20261024163013"
+		"updated": "20261211132203"
 	},
 	"Children": [
 		{
@@ -15,7 +15,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20260315160139-f7uwjbl",
-				"updated": "20260315160022"
+				"updated": "20261211132203"
 			},
 			"Children": [
 				{
@@ -29,12 +29,374 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20260315160139-lntfcpb",
-				"updated": "20260315160022"
+				"updated": "20261211132203"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "思源笔记支持以只读模式在局域网中发布当前工作空间的内容。"
+					"Data": "开启发布服务后，同一局域网内的人可以在浏览器里阅读你发布的笔记，不能编辑。"
+				}
+			]
+		},
+		{
+			"ID": "20260315160139-tx9ddyn",
+			"Type": "NodeHeading",
+			"HeadingLevel": 2,
+			"Properties": {
+				"id": "20260315160139-tx9ddyn",
+				"updated": "20261128154408"
+			},
+			"Children": [
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "tag",
+					"TextMarkTextContent": "注意"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "​"
+				}
+			]
+		},
+		{
+			"ID": "20260315160139-ey0hoeh",
+			"Type": "NodeList",
+			"ListData": {},
+			"Properties": {
+				"id": "20260315160139-ey0hoeh",
+				"updated": "20261128154408"
+			},
+			"Children": [
+				{
+					"ID": "20260315160139-nybcanh",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20260315160139-nybcanh",
+						"updated": "20261128154408"
+					},
+					"Children": [
+						{
+							"ID": "20260315160139-kg8j82g",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20260315160139-kg8j82g",
+								"updated": "20261128154110"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "开启前请先检查访问范围。没有设置限制的普通笔记本默认公开。「隐藏」只会把内容从目录中移除，知道链接的人仍可访问。加密笔记本即使已解锁也不会发布"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"ID": "20260613195219-mibifya",
+			"Type": "NodeHeading",
+			"HeadingLevel": 2,
+			"Properties": {
+				"id": "20260613195219-mibifya",
+				"updated": "20261201155052"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "访问控制"
+				}
+			]
+		},
+		{
+			"ID": "20260613195219-nr4qfv9",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20260613195219-nr4qfv9",
+				"updated": "20261201155052"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "如果整个站点都需要密码，可以设置 Basic 认证。如果只想保护部分内容，可以单独设置笔记本或文档的访问级别。两种方式可以同时使用，访客先登录站点，再按各自的访问规则查看内容。"
+				}
+			]
+		},
+		{
+			"ID": "20260613195219-xz40zrg",
+			"Type": "NodeList",
+			"ListData": {},
+			"Properties": {
+				"id": "20260613195219-xz40zrg",
+				"updated": "20261016191345"
+			},
+			"Children": [
+				{
+					"ID": "20260613195219-3wuqcjz",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20260613195219-3wuqcjz",
+						"updated": "20260613195219"
+					},
+					"Children": [
+						{
+							"ID": "20260613195219-dclhgqg",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20260613195219-dclhgqg",
+								"updated": "20260613195219"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "在文档树的「更多」菜单中选择「发布访问控制」"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20260613195219-drawcs8",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20260613195219-drawcs8",
+						"updated": "20260613195219"
+					},
+					"Children": [
+						{
+							"ID": "20260613195219-hcyoncg",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20260613195219-hcyoncg",
+								"updated": "20260613195219"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "按需要选择访问级别"
+								}
+							]
+						},
+						{
+							"ID": "20260613195219-tjisx92",
+							"Type": "NodeList",
+							"ListData": {},
+							"Properties": {
+								"id": "20260613195219-tjisx92",
+								"updated": "20260613195219"
+							},
+							"Children": [
+								{
+									"ID": "20260613195219-qafc2gt",
+									"Type": "NodeListItem",
+									"ListData": {
+										"BulletChar": 42,
+										"Marker": "Kg=="
+									},
+									"Properties": {
+										"id": "20260613195219-qafc2gt",
+										"updated": "20260613195219"
+									},
+									"Children": [
+										{
+											"ID": "20260613195219-bx3s6na",
+											"Type": "NodeParagraph",
+											"Properties": {
+												"id": "20260613195219-bx3s6na",
+												"updated": "20260613195219"
+											},
+											"Children": [
+												{
+													"Type": "NodeText",
+													"Data": "🌐「公开」会列在目录里，无需单独输入密码"
+												}
+											]
+										}
+									]
+								},
+								{
+									"ID": "20260613195219-yge7606",
+									"Type": "NodeListItem",
+									"ListData": {
+										"BulletChar": 42,
+										"Marker": "Kg=="
+									},
+									"Properties": {
+										"id": "20260613195219-yge7606",
+										"updated": "20260613195219"
+									},
+									"Children": [
+										{
+											"ID": "20260613195219-j9fywtr",
+											"Type": "NodeParagraph",
+											"Properties": {
+												"id": "20260613195219-j9fywtr",
+												"updated": "20260613195219"
+											},
+											"Children": [
+												{
+													"Type": "NodeText",
+													"Data": "🔒「保护」会列在目录里，打开时需要密码"
+												}
+											]
+										}
+									]
+								},
+								{
+									"ID": "20260613195219-xhimb4w",
+									"Type": "NodeListItem",
+									"ListData": {
+										"BulletChar": 42,
+										"Marker": "Kg=="
+									},
+									"Properties": {
+										"id": "20260613195219-xhimb4w",
+										"updated": "20260613195219"
+									},
+									"Children": [
+										{
+											"ID": "20260613195219-93h6s38",
+											"Type": "NodeParagraph",
+											"Properties": {
+												"id": "20260613195219-93h6s38",
+												"updated": "20260613195219"
+											},
+											"Children": [
+												{
+													"Type": "NodeText",
+													"Data": "👻「隐藏」不列在目录里，有链接就能打开"
+												}
+											]
+										}
+									]
+								},
+								{
+									"ID": "20260613195219-s1i11pl",
+									"Type": "NodeListItem",
+									"ListData": {
+										"BulletChar": 42,
+										"Marker": "Kg=="
+									},
+									"Properties": {
+										"id": "20260613195219-s1i11pl",
+										"updated": "20260613195219"
+									},
+									"Children": [
+										{
+											"ID": "20260613195219-6ak9c04",
+											"Type": "NodeParagraph",
+											"Properties": {
+												"id": "20260613195219-6ak9c04",
+												"updated": "20260613195219"
+											},
+											"Children": [
+												{
+													"Type": "NodeText",
+													"Data": "🤫「私密」不列在目录里，打开时需要链接和密码"
+												}
+											]
+										}
+									]
+								},
+								{
+									"ID": "20260613195219-bswm62r",
+									"Type": "NodeListItem",
+									"ListData": {
+										"BulletChar": 42,
+										"Marker": "Kg=="
+									},
+									"Properties": {
+										"id": "20260613195219-bswm62r",
+										"updated": "20260613195219"
+									},
+									"Children": [
+										{
+											"ID": "20260613195219-paglji3",
+											"Type": "NodeParagraph",
+											"Properties": {
+												"id": "20260613195219-paglji3",
+												"updated": "20260613195219"
+											},
+											"Children": [
+												{
+													"Type": "NodeText",
+													"Data": "🚫「禁止」的内容不会发布，即使有链接也打不开"
+												}
+											]
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20260613195219-zcdeho3",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20260613195219-zcdeho3",
+						"updated": "20260613195219"
+					},
+					"Children": [
+						{
+							"ID": "20260613195219-dhk5474",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20260613195219-dhk5474",
+								"updated": "20260613195219"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "选择「保护」或「私密」后，请设置密码"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20260613195219-0c6xhq5",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20260613195219-0c6xhq5",
+						"updated": "20261016191345"
+					},
+					"Children": [
+						{
+							"ID": "20260613195219-p7hzan7",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20260613195219-p7hzan7",
+								"updated": "20261016191345"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "文档还会继承上级文档和笔记本适用的密码、隐藏和禁止发布规则。设置时请一并检查上级的限制"
+								}
+							]
+						}
+					]
 				}
 			]
 		},
@@ -44,7 +406,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20260315160139-adeko8a",
-				"updated": "20261024163013"
+				"updated": "20261128154408"
 			},
 			"Children": [
 				{
@@ -59,7 +421,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20260315160139-at1ed35",
-				"updated": "20261024163013"
+				"updated": "20261128154408"
 			},
 			"Children": [
 				{
@@ -98,11 +460,16 @@
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
-									"TextMarkTextContent": "发布"
+									"TextMarkTextContent": "鉴权"
 								},
 								{
 									"Type": "NodeText",
-									"Data": " 进入发布服务的设置面板"
+									"Data": " - "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "发布"
 								}
 							]
 						}
@@ -130,16 +497,12 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "设置 "
+									"Data": "确认 "
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
 									"TextMarkTextContent": "服务端口号"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​"
 								}
 							]
 						},
@@ -174,7 +537,7 @@
 											"Children": [
 												{
 													"Type": "NodeText",
-													"Data": "默认的端口号为 "
+													"Data": "默认端口是 "
 												},
 												{
 													"Type": "NodeTextMark",
@@ -183,11 +546,7 @@
 												},
 												{
 													"Type": "NodeText",
-													"Data": "​"
-												},
-												{
-													"Type": "NodeText",
-													"Data": "。通过 Docker 部署并启用发布服务时，除伺服端口映射外，还需在创建容器的命令中添加 "
+													"Data": "。使用 Docker 时，除了映射思源的伺服端口，还要为发布服务映射一个固定端口。例如，在创建容器的命令中加上 "
 												},
 												{
 													"Type": "NodeTextMark",
@@ -196,7 +555,7 @@
 												},
 												{
 													"Type": "NodeText",
-													"Data": "。Docker 端口映射格式为宿主机端口:容器端口；若修改发布服务端口，应同步调整容器端口，访问时使用宿主机端口。请使用固定的发布服务端口，不要设置为 0"
+													"Data": "。冒号左边是访问时用的宿主机端口，右边要与容器内的发布服务端口一致"
 												}
 											]
 										}
@@ -224,7 +583,7 @@
 											"Children": [
 												{
 													"Type": "NodeText",
-													"Data": "若端口号设置为 "
+													"Data": "填 "
 												},
 												{
 													"Type": "NodeTextMark",
@@ -233,11 +592,67 @@
 												},
 												{
 													"Type": "NodeText",
-													"Data": "​ 将使用随机端口"
+													"Data": " 会随机分配端口，不适合需要固定端口映射的 Docker 部署"
 												}
 											]
 										}
 									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20260315160139-f15jf3z",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20260315160139-f15jf3z",
+						"updated": "20261128154408"
+					},
+					"Children": [
+						{
+							"ID": "20260315160139-3z9v2te",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20260315160139-3z9v2te",
+								"updated": "20260613195112"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "如果需要站点密码，开启 "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "服务 Basic 认证"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " 并添加 "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "认证账户"
+								},
+								{
+									"Type": "NodeText",
+									"Data": "。使用 "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "a",
+									"TextMarkAHref": "https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Guides/Authentication#basic_%E9%AA%8C%E8%AF%81%E6%96%B9%E6%A1%88",
+									"TextMarkTextContent": "Basic 验证方案"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " 时，访客需要输入用户名和密码"
 								}
 							]
 						}
@@ -271,75 +686,6 @@
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
 									"TextMarkTextContent": "发布服务"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ 开关"
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20260315160139-f15jf3z",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20260315160139-f15jf3z",
-						"updated": "20260426175433"
-					},
-					"Children": [
-						{
-							"ID": "20260315160139-3z9v2te",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20260315160139-3z9v2te",
-								"updated": "20260613195112"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "开启 "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "服务 Basic 认证"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ 开关并添加 "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "认证账户"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​：将使用 "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "a",
-									"TextMarkAHref": "https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Guides/Authentication#basic_%E9%AA%8C%E8%AF%81%E6%96%B9%E6%A1%88",
-									"TextMarkTextContent": "Basic 验证方案"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "对访问者进行认证。访问者在浏览发布内容前必须正确输入 "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "认证账户"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ 中设置的用户名与密码"
 								}
 							]
 						}
@@ -348,16 +694,45 @@
 			]
 		},
 		{
-			"ID": "20261122110827-26n69o6",
+			"ID": "20261128154110-2cnb44s",
 			"Type": "NodeParagraph",
 			"Properties": {
-				"id": "20261122110827-26n69o6",
-				"updated": "20261122110827"
+				"id": "20261128154110-2cnb44s",
+				"updated": "20261128154110"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "在发布页面中，文档的字数和字符数只统计文档本身，查询嵌入块中的内容不计入统计。"
+					"Data": "分享前，请用未登录的浏览器窗口打开发布地址，检查公开内容能否阅读、受保护的内容是否要求密码，并确认禁止发布的链接打不开。"
+				}
+			]
+		},
+		{
+			"ID": "20261128154110-h37ns4q",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128154110-h37ns4q",
+				"updated": "20261211131818"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "参考：发布页面的显示与搜索"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261122110827-26n69o6",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122110827-26n69o6",
+				"updated": "20261128154408"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "发布页面只统计文档自身的字数和字符数，不计入查询嵌入块里的内容。"
 				}
 			]
 		},
@@ -366,427 +741,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122115437-h2k5sxc",
-				"updated": "20261122115437"
+				"updated": "20261211131818"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "发布服务按访问权限提供反向链接和数据库名称。自定义表情目录仅列出读者有权访问的文档引用的表情。"
-				}
-			]
-		},
-		{
-			"ID": "20260613195219-mibifya",
-			"Type": "NodeHeading",
-			"HeadingLevel": 2,
-			"Properties": {
-				"id": "20260613195219-mibifya",
-				"updated": "20261016191345"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "访问控制"
-				}
-			]
-		},
-		{
-			"ID": "20260613195219-nr4qfv9",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20260613195219-nr4qfv9",
-				"updated": "20260613195219"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "可对笔记本和文档设置发布时的访问级别，实现细粒度的权限管理。访问控制与 Basic 认证是两套独立机制：Basic 认证是全局锁，开启后所有访问者都需输入统一密码；访问控制按笔记本/文档粒度分别设置，可单独或叠加使用。"
-				}
-			]
-		},
-		{
-			"ID": "20260613195219-xz40zrg",
-			"Type": "NodeList",
-			"ListData": {},
-			"Properties": {
-				"id": "20260613195219-xz40zrg",
-				"updated": "20261016191345"
-			},
-			"Children": [
-				{
-					"ID": "20260613195219-3wuqcjz",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20260613195219-3wuqcjz",
-						"updated": "20260613195219"
-					},
-					"Children": [
-						{
-							"ID": "20260613195219-dclhgqg",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20260613195219-dclhgqg",
-								"updated": "20260613195219"
-							},
-							"Children": [
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "strong",
-									"TextMarkTextContent": "入口"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "：在文档面板中点击「更多」菜单，选择「发布访问控制」，进入发布访问控制界面"
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20260613195219-mx2oy8p",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20260613195219-mx2oy8p",
-						"updated": "20260613195219"
-					},
-					"Children": [
-						{
-							"ID": "20260613195219-hwyj9kq",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20260613195219-hwyj9kq",
-								"updated": "20260613195219"
-							},
-							"Children": [
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "strong",
-									"TextMarkTextContent": "设置范围"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "：支持对笔记本或单个文档分别设置访问级别"
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20260613195219-drawcs8",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20260613195219-drawcs8",
-						"updated": "20260613195219"
-					},
-					"Children": [
-						{
-							"ID": "20260613195219-hcyoncg",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20260613195219-hcyoncg",
-								"updated": "20260613195219"
-							},
-							"Children": [
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "strong",
-									"TextMarkTextContent": "访问级别"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "："
-								}
-							]
-						},
-						{
-							"ID": "20260613195219-tjisx92",
-							"Type": "NodeList",
-							"ListData": {},
-							"Properties": {
-								"id": "20260613195219-tjisx92",
-								"updated": "20260613195219"
-							},
-							"Children": [
-								{
-									"ID": "20260613195219-qafc2gt",
-									"Type": "NodeListItem",
-									"ListData": {
-										"BulletChar": 42,
-										"Marker": "Kg=="
-									},
-									"Properties": {
-										"id": "20260613195219-qafc2gt",
-										"updated": "20260613195219"
-									},
-									"Children": [
-										{
-											"ID": "20260613195219-bx3s6na",
-											"Type": "NodeParagraph",
-											"Properties": {
-												"id": "20260613195219-bx3s6na",
-												"updated": "20260613195219"
-											},
-											"Children": [
-												{
-													"Type": "NodeText",
-													"Data": "🌐 公开：公开发布，无需密码即可访问"
-												}
-											]
-										}
-									]
-								},
-								{
-									"ID": "20260613195219-yge7606",
-									"Type": "NodeListItem",
-									"ListData": {
-										"BulletChar": 42,
-										"Marker": "Kg=="
-									},
-									"Properties": {
-										"id": "20260613195219-yge7606",
-										"updated": "20260613195219"
-									},
-									"Children": [
-										{
-											"ID": "20260613195219-j9fywtr",
-											"Type": "NodeParagraph",
-											"Properties": {
-												"id": "20260613195219-j9fywtr",
-												"updated": "20260613195219"
-											},
-											"Children": [
-												{
-													"Type": "NodeText",
-													"Data": "🔒 受保护：公开发布，但访问前需输入密码"
-												}
-											]
-										}
-									]
-								},
-								{
-									"ID": "20260613195219-xhimb4w",
-									"Type": "NodeListItem",
-									"ListData": {
-										"BulletChar": 42,
-										"Marker": "Kg=="
-									},
-									"Properties": {
-										"id": "20260613195219-xhimb4w",
-										"updated": "20260613195219"
-									},
-									"Children": [
-										{
-											"ID": "20260613195219-93h6s38",
-											"Type": "NodeParagraph",
-											"Properties": {
-												"id": "20260613195219-93h6s38",
-												"updated": "20260613195219"
-											},
-											"Children": [
-												{
-													"Type": "NodeText",
-													"Data": "👻 隐藏：不在目录列表中显示，但拥有链接仍可访问"
-												}
-											]
-										}
-									]
-								},
-								{
-									"ID": "20260613195219-s1i11pl",
-									"Type": "NodeListItem",
-									"ListData": {
-										"BulletChar": 42,
-										"Marker": "Kg=="
-									},
-									"Properties": {
-										"id": "20260613195219-s1i11pl",
-										"updated": "20260613195219"
-									},
-									"Children": [
-										{
-											"ID": "20260613195219-6ak9c04",
-											"Type": "NodeParagraph",
-											"Properties": {
-												"id": "20260613195219-6ak9c04",
-												"updated": "20260613195219"
-											},
-											"Children": [
-												{
-													"Type": "NodeText",
-													"Data": "🤫 私有：隐藏且需密码，仅持有链接和密码的用户可访问"
-												}
-											]
-										}
-									]
-								},
-								{
-									"ID": "20260613195219-bswm62r",
-									"Type": "NodeListItem",
-									"ListData": {
-										"BulletChar": 42,
-										"Marker": "Kg=="
-									},
-									"Properties": {
-										"id": "20260613195219-bswm62r",
-										"updated": "20260613195219"
-									},
-									"Children": [
-										{
-											"ID": "20260613195219-paglji3",
-											"Type": "NodeParagraph",
-											"Properties": {
-												"id": "20260613195219-paglji3",
-												"updated": "20260613195219"
-											},
-											"Children": [
-												{
-													"Type": "NodeText",
-													"Data": "🚫 禁止：完全禁止访问，该笔记本或文档不会被发布"
-												}
-											]
-										}
-									]
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20260613195219-zcdeho3",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20260613195219-zcdeho3",
-						"updated": "20260613195219"
-					},
-					"Children": [
-						{
-							"ID": "20260613195219-dhk5474",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20260613195219-dhk5474",
-								"updated": "20260613195219"
-							},
-							"Children": [
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "strong",
-									"TextMarkTextContent": "密码设置"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "：选择需要密码的访问级别后，在弹出的对话框中设置密码"
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20260613195219-0c6xhq5",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20260613195219-0c6xhq5",
-						"updated": "20261016191345"
-					},
-					"Children": [
-						{
-							"ID": "20260613195219-p7hzan7",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20260613195219-p7hzan7",
-								"updated": "20261016191345"
-							},
-							"Children": [
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "strong",
-									"TextMarkTextContent": "默认行为"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "：普通笔记本未设置任何访问限制时默认公开；文档还受父文档和笔记本的访问控制影响，会继承适用的密码、隐藏和禁止发布规则。加密笔记本不能发布，无论是否已解锁"
-								}
-							]
-						}
-					]
-				}
-			]
-		},
-		{
-			"ID": "20260315160139-tx9ddyn",
-			"Type": "NodeHeading",
-			"HeadingLevel": 2,
-			"Properties": {
-				"id": "20260315160139-tx9ddyn",
-				"updated": "20260315160022"
-			},
-			"Children": [
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "tag",
-					"TextMarkTextContent": "注意"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "​"
-				}
-			]
-		},
-		{
-			"ID": "20260315160139-ey0hoeh",
-			"Type": "NodeList",
-			"ListData": {},
-			"Properties": {
-				"id": "20260315160139-ey0hoeh",
-				"updated": "20260315160022"
-			},
-			"Children": [
-				{
-					"ID": "20260315160139-nybcanh",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20260315160139-nybcanh",
-						"updated": "20260315160022"
-					},
-					"Children": [
-						{
-							"ID": "20260315160139-kg8j82g",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20260315160139-kg8j82g",
-								"updated": "20260315160022"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "开启发布服务后，访问者默认可以获取整个工作空间的内容，请确保工作空间中不包含敏感信息"
-								}
-							]
-						}
-					]
+					"Data": "读者只能搜索和预览有权查看的内容。禁止发布的块及受限标题下的内容也会从大纲和搜索结果中隐藏。块备注和行内备注对读者不可见，包括导出预览。读者的搜索结果不含数据库块。"
 				}
 			]
 		}

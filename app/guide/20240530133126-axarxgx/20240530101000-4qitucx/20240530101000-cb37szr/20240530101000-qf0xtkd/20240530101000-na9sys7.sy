@@ -7,7 +7,7 @@
 		"id": "20240530101000-na9sys7",
 		"title": "サードパーティのクラウドストレージへの接続",
 		"type": "doc",
-		"updated": "20261024163013"
+		"updated": "20261217152720"
 	},
 	"Children": [
 		{
@@ -16,7 +16,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20260614133407-oifrpmk",
-				"updated": "20260614133407"
+				"updated": "20261128162557"
 			},
 			"Children": [
 				{
@@ -35,116 +35,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "思源公式のクラウド同期に加えて、サードパーティのクラウドストレージサービスを接続してデータ同期を行うこともできます。この方法は以下のケースに適しています："
-				}
-			]
-		},
-		{
-			"ID": "20260614133407-p1wpznb",
-			"Type": "NodeList",
-			"ListData": {},
-			"Properties": {
-				"id": "20260614133407-p1wpznb",
-				"updated": "20260614133407"
-			},
-			"Children": [
-				{
-					"ID": "20260614133407-yhhmzhp",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20260614133407-yhhmzhp",
-						"updated": "20260614133407"
-					},
-					"Children": [
-						{
-							"ID": "20260614133407-oe1s8s8",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20260614133407-oe1s8s8",
-								"updated": "20260614133407"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "既存のクラウドストレージサービスを利用したい場合"
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20260614133407-cdehih1",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20260614133407-cdehih1",
-						"updated": "20260614133407"
-					},
-					"Children": [
-						{
-							"ID": "20260614133407-0rx8pn2",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20260614133407-0rx8pn2",
-								"updated": "20260614133407"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "データの保存場所に特定の要件がある場合"
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20260614133407-957myu9",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20260614133407-957myu9",
-						"updated": "20260614133407"
-					},
-					"Children": [
-						{
-							"ID": "20260614133407-omksd3t",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20260614133407-omksd3t",
-								"updated": "20260614133407"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "公式クラウドのストレージ容量では不足する場合"
-								}
-							]
-						}
-					]
-				}
-			]
-		},
-		{
-			"ID": "20260614133407-13nplb6",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20260614133407-13nplb6",
-				"updated": "20260614133407"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "現在3種類のサードパーティストレージ方式をサポートしています："
+					"Data": "すでにお使いのクラウドストレージや NAS、外付けドライブでノートを同期できます。外部ストレージへの接続は有料機能です。"
 				}
 			]
 		},
@@ -159,7 +50,7 @@
 			"Properties": {
 				"colgroup": "||",
 				"id": "20260614133407-jtjfs76",
-				"updated": "20260614133407"
+				"updated": "20261128162557"
 			},
 			"Children": [
 				{
@@ -296,9 +187,12 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "ネットワーク不要、ローカルディレクトリに直接同期"
+									"Data": "指定したローカルディレクトリを読み書きします。ネットワークマウントには通信が必要です"
 								}
-							]
+							],
+							"Properties": {
+								"updated": "20261128161308"
+							}
 						},
 						{
 							"Type": "NodeTableCell",
@@ -324,7 +218,136 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "WebDAVプロトコル自体の制限により、データ量が多くなると起動が遅い、同期が遅い、リソース消費が高いなどの問題が発生するため、S3オブジェクトストレージを優先することをお勧めします。"
+					"Data": "データ量が多いと、WebDAV では起動や同期に時間がかかることがあります。その場合は S3 がおすすめです。"
+				}
+			]
+		},
+		{
+			"ID": "20260614133407-gprbtgk",
+			"Type": "NodeHeading",
+			"HeadingLevel": 2,
+			"Properties": {
+				"id": "20260614133407-gprbtgk",
+				"updated": "20261128162557"
+			},
+			"Children": [
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "tag",
+					"TextMarkTextContent": "注意"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "​"
+				}
+			]
+		},
+		{
+			"ID": "20260614133407-99ykt0h",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20260614133407-99ykt0h",
+				"updated": "20261128162557"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "同期を始める前に、次の点を確認してください。"
+				}
+			]
+		},
+		{
+			"ID": "20260614133407-glidlra",
+			"Type": "NodeList",
+			"ListData": {},
+			"Properties": {
+				"id": "20260614133407-glidlra",
+				"updated": "20261128162557"
+			},
+			"Children": [
+				{
+					"ID": "20260614133407-vz4eero",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20260614133407-vz4eero",
+						"updated": "20260614133407"
+					},
+					"Children": [
+						{
+							"ID": "20260614133407-dfdh5gd",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20260614133407-dfdh5gd",
+								"updated": "20260614133407"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "マルチデバイスのシステム時刻を一致させ、誤差は1分以内に抑える"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20260614133407-uti060f",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20260614133407-uti060f",
+						"updated": "20260614133407"
+					},
+					"Children": [
+						{
+							"ID": "20260614133407-pnjld1p",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20260614133407-pnjld1p",
+								"updated": "20260614133407"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "すべての端末から安定して接続できるサービスを選ぶ"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20260614133407-1vh3o7d",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20260614133407-1vh3o7d",
+						"updated": "20260614133407"
+					},
+					"Children": [
+						{
+							"ID": "20260614133407-z8ik055",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20260614133407-z8ik055",
+								"updated": "20260614133407"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "CDNを有効にしない"
+								}
+							]
+						}
+					]
 				}
 			]
 		},
@@ -334,7 +357,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20260614133407-xkmhxuy",
-				"updated": "20261024163013"
+				"updated": "20261217152720"
 			},
 			"Children": [
 				{
@@ -385,7 +408,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " で選択と設定を行います。現在サポートしているもの："
+					"Data": " でサービスを選び、接続情報を入力します。"
 				}
 			]
 		},
@@ -585,131 +608,27 @@
 			]
 		},
 		{
-			"ID": "20260614133407-gprbtgk",
-			"Type": "NodeHeading",
-			"HeadingLevel": 2,
-			"Properties": {
-				"id": "20260614133407-gprbtgk",
-				"updated": "20260614133407"
-			},
-			"Children": [
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "tag",
-					"TextMarkTextContent": "注意"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "​"
-				}
-			]
-		},
-		{
-			"ID": "20260614133407-99ykt0h",
+			"ID": "20261128161308-v2bt0lz",
 			"Type": "NodeParagraph",
 			"Properties": {
-				"id": "20260614133407-99ykt0h",
-				"updated": "20260614133407"
+				"id": "20261128161308-v2bt0lz",
+				"updated": "20261217152720"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "データ同期の可用性を確保するため、以下を確認してください："
-				}
-			]
-		},
-		{
-			"ID": "20260614133407-glidlra",
-			"Type": "NodeList",
-			"ListData": {},
-			"Properties": {
-				"id": "20260614133407-glidlra",
-				"updated": "20260614133407"
-			},
-			"Children": [
-				{
-					"ID": "20260614133407-vz4eero",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20260614133407-vz4eero",
-						"updated": "20260614133407"
-					},
-					"Children": [
-						{
-							"ID": "20260614133407-dfdh5gd",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20260614133407-dfdh5gd",
-								"updated": "20260614133407"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "マルチデバイスのシステム時刻を一致させ、誤差は1分以内に抑える"
-								}
-							]
-						}
-					]
+					"Data": "キーの設定や端末の追加については"
 				},
 				{
-					"ID": "20260614133407-uti060f",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20260614133407-uti060f",
-						"updated": "20260614133407"
-					},
-					"Children": [
-						{
-							"ID": "20260614133407-pnjld1p",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20260614133407-pnjld1p",
-								"updated": "20260614133407"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "ネットワークが安定している（例：中国本土では中国本土以外のサービスを使用しない）"
-								}
-							]
-						}
-					]
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20240530101000-wo49zvq",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "データ同期"
 				},
 				{
-					"ID": "20260614133407-1vh3o7d",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20260614133407-1vh3o7d",
-						"updated": "20260614133407"
-					},
-					"Children": [
-						{
-							"ID": "20260614133407-z8ik055",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20260614133407-z8ik055",
-								"updated": "20260614133407"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "CDNを有効にしない"
-								}
-							]
-						}
-					]
+					"Type": "NodeText",
+					"Data": "をご覧ください。初回の同期後、別の端末でドキュメントと添付ファイルを開けることを確認してください。"
 				}
 			]
 		},

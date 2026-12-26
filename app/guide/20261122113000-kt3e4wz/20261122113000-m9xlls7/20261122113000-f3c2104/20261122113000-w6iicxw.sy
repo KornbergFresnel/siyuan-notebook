@@ -6,7 +6,7 @@
 		"id": "20261122113000-w6iicxw",
 		"title": "Таблицы индексов SQL",
 		"type": "doc",
-		"updated": "20261122113000"
+		"updated": "20261201155052"
 	},
 	"Children": [
 		{
@@ -14,12 +14,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-tgrlu6d",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Открытые таблицы для запросов включают "
+					"Data": "Через SQL можно искать блоки ("
 				},
 				{
 					"Type": "NodeTextMark",
@@ -28,11 +28,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " (блоки контента)"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "、"
+					"Data": "), строчные элементы ("
 				},
 				{
 					"Type": "NodeTextMark",
@@ -41,11 +37,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " (строчные элементы)"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "、"
+					"Data": "), ссылки на ресурсы ("
 				},
 				{
 					"Type": "NodeTextMark",
@@ -54,11 +46,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " (ссылки на файлы ресурсов)"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "、"
+					"Data": "), атрибуты ("
 				},
 				{
 					"Type": "NodeTextMark",
@@ -67,11 +55,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " (атрибуты блоков)"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "、"
+					"Data": "), ссылки на блоки ("
 				},
 				{
 					"Type": "NodeTextMark",
@@ -80,11 +64,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " (ссылки на блоки)"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " и "
+					"Data": ") и аннотации к файлам ("
 				},
 				{
 					"Type": "NodeTextMark",
@@ -93,11 +73,57 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " (ссылки на аннотации файлов)"
+					"Data": "). Ниже описаны столбцы таблицы "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "blocks"
 				},
 				{
 					"Type": "NodeText",
-					"Data": ". Ниже приведена структура таблицы blocks."
+					"Data": "."
+				}
+			]
+		},
+		{
+			"ID": "20261201155052-shzswkb",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261201155052-shzswkb",
+				"updated": "20261201155052"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Например, чтобы найти пять последних отредактированных документов, выберите SQL в глобальном поиске и введите "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "SELECT * FROM blocks WHERE type = 'd' ORDER BY updated DESC LIMIT 5"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". Условие "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "type = 'd'"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " отбирает документы, а "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "updated"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " — время изменения, указанное в таблице ниже."
 				}
 			]
 		},
@@ -107,7 +133,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20261122113000-lsgtxks",
-				"updated": "20261122113000"
+				"updated": "20261128162557"
 			},
 			"Children": [
 				{
@@ -121,7 +147,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " Таблица"
+					"Data": " — таблица"
 				}
 			]
 		},
@@ -135,7 +161,7 @@
 			"Properties": {
 				"colgroup": "|",
 				"id": "20261122113000-aml0zni",
-				"updated": "20261122113000"
+				"updated": "20261128162557"
 			},
 			"Children": [
 				{
@@ -274,6 +300,10 @@
 								{
 									"Type": "NodeText",
 									"Data": "Короткий хэш для отслеживания изменений блока и контекста"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " Это не полная контрольная сумма SHA256 содержимого."
 								}
 							]
 						}
@@ -578,15 +608,11 @@
 							"Data": "td",
 							"Children": [
 								{
-									"Type": "NodeText",
-									"Data": "Тип блока контента, см."
-								},
-								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "block-ref",
 									"TextMarkBlockRefID": "20261122113000-7olpox5",
 									"TextMarkBlockRefSubtype": "s",
-									"TextMarkTextContent": "здесь"
+									"TextMarkTextContent": "Типы блоков и их значения"
 								}
 							]
 						}
@@ -612,15 +638,11 @@
 							"Data": "td",
 							"Children": [
 								{
-									"Type": "NodeText",
-									"Data": "Подтип блока контента, см."
-								},
-								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "block-ref",
 									"TextMarkBlockRefID": "20261122113000-fqvgt5m",
 									"TextMarkBlockRefSubtype": "s",
-									"TextMarkTextContent": "здесь"
+									"TextMarkTextContent": "Подтипы блоков и их значения"
 								}
 							]
 						}
@@ -769,7 +791,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20261122113000-l5189vh",
-				"updated": "20261122113000"
+				"updated": "20261126172446"
 			},
 			"Children": [
 				{
@@ -793,7 +815,7 @@
 			},
 			"Properties": {
 				"id": "20261122113000-e3pf0ar",
-				"updated": "20261122113000"
+				"updated": "20261126172446"
 			},
 			"Children": [
 				{
@@ -808,7 +830,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-odvn17n",
-						"updated": "20261122113000"
+						"updated": "20261126172446"
 					},
 					"Children": [
 						{
@@ -816,7 +838,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-3go0bwo",
-								"updated": "20261122113000"
+								"updated": "20261126172446"
 							},
 							"Children": [
 								{
@@ -854,10 +876,6 @@
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
 									"TextMarkTextContent": "Количество отображаемых результатов поиска"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " для настройки"
 								}
 							]
 						}
@@ -876,7 +894,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-enutkqw",
-						"updated": "20261122113000"
+						"updated": "20261126150544"
 					},
 					"Children": [
 						{
@@ -884,7 +902,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-2q2ss31",
-								"updated": "20261122113000"
+								"updated": "20261126150544"
 							},
 							"Children": [
 								{
@@ -898,7 +916,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ поле"
+									"Data": "​ — поле сортировки"
 								}
 							]
 						},
@@ -908,7 +926,7 @@
 							"ListData": {},
 							"Properties": {
 								"id": "20261122113000-svgbl3e",
-								"updated": "20261122113000"
+								"updated": "20261126150544"
 							},
 							"Children": [
 								{
@@ -957,7 +975,7 @@
 									},
 									"Properties": {
 										"id": "20261122113000-lo826ia",
-										"updated": "20261122113000"
+										"updated": "20261126150544"
 									},
 									"Children": [
 										{
@@ -965,7 +983,7 @@
 											"Type": "NodeParagraph",
 											"Properties": {
 												"id": "20261122113000-ngpnbky",
-												"updated": "20261122113000"
+												"updated": "20261126150544"
 											},
 											"Children": [
 												{
@@ -974,7 +992,7 @@
 												},
 												{
 													"Type": "NodeText",
-													"Data": "："
+													"Data": ":"
 												},
 												{
 													"Type": "NodeTextMark",
@@ -1072,7 +1090,7 @@
 									},
 									"Properties": {
 										"id": "20261122113000-22upgrr",
-										"updated": "20261122113000"
+										"updated": "20261126150544"
 									},
 									"Children": [
 										{
@@ -1080,16 +1098,16 @@
 											"Type": "NodeParagraph",
 											"Properties": {
 												"id": "20261122113000-k6a95h2",
-												"updated": "20261122113000"
+												"updated": "20261126150544"
 											},
 											"Children": [
 												{
 													"Type": "NodeText",
-													"Data": "Таблица"
+													"Data": "Блок таблицы"
 												},
 												{
 													"Type": "NodeText",
-													"Data": "Блок: "
+													"Data": ": "
 												},
 												{
 													"Type": "NodeTextMark",
@@ -1150,7 +1168,7 @@
 									},
 									"Properties": {
 										"id": "20261122113000-eprhxzf",
-										"updated": "20261122113000"
+										"updated": "20261126150544"
 									},
 									"Children": [
 										{
@@ -1158,16 +1176,16 @@
 											"Type": "NodeParagraph",
 											"Properties": {
 												"id": "20261122113000-a78stc5",
-												"updated": "20261122113000"
+												"updated": "20261126150544"
 											},
 											"Children": [
 												{
 													"Type": "NodeText",
-													"Data": "Список"
+													"Data": "Блок списка"
 												},
 												{
 													"Type": "NodeText",
-													"Data": "Блок: "
+													"Data": ": "
 												},
 												{
 													"Type": "NodeTextMark",
@@ -1191,7 +1209,7 @@
 									},
 									"Properties": {
 										"id": "20261122113000-t2h9jpm",
-										"updated": "20261122113000"
+										"updated": "20261126150544"
 									},
 									"Children": [
 										{
@@ -1199,16 +1217,16 @@
 											"Type": "NodeParagraph",
 											"Properties": {
 												"id": "20261122113000-6s69zc6",
-												"updated": "20261122113000"
+												"updated": "20261126150544"
 											},
 											"Children": [
 												{
 													"Type": "NodeText",
-													"Data": "Элемент списка"
+													"Data": "Блок элемента списка"
 												},
 												{
 													"Type": "NodeText",
-													"Data": "Блок: "
+													"Data": ": "
 												},
 												{
 													"Type": "NodeTextMark",

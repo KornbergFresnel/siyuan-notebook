@@ -6,7 +6,7 @@ import * as path from "node:path";
 import {test} from "node:test";
 import {promisify} from "node:util";
 import {compileString, Logger} from "sass";
-import {ModuleKind, ScriptTarget, transpileModule} from "typescript";
+import {ModuleKind, ScriptTarget, transpileModule} from "../../testSupport/typescript.mjs";
 
 const {parse} = require("ifdef-loader/preprocessor");
 
@@ -105,6 +105,7 @@ const browserCases = async (sources: Record<string, string>, mobile: boolean, cs
             return {code: 0, data: {files, total: files.length, revision: "v1", stale: false}};
         },
     };
+    new Function("require", "exports", sources.item)(() => dependency, dependency);
     const compiled: any = {};
     new Function("require", "exports", sources.breadcrumb)(() => dependency, compiled);
     const wysiwyg = document.createElement("div");
@@ -394,6 +395,7 @@ for (const mobile of [true, false]) {
                 {MOBILE: mobile, BROWSER: true}, false, true, "index.ts"),
             escape: readFileSync(path.join(__dirname, "../../util/escape.ts"), "utf8"),
             icon: readFileSync(path.join(__dirname, "icon.ts"), "utf8"),
+            item: readFileSync(path.join(__dirname, "item.ts"), "utf8"),
             iconValue: readFileSync(path.join(__dirname, "../../emoji/iconValue.ts"), "utf8"),
             appearance: readFileSync(path.join(__dirname, "appearance.ts"), "utf8"),
             hasClosest: readFileSync(path.join(__dirname, "../util/hasClosest.ts"), "utf8"),
@@ -404,8 +406,10 @@ for (const mobile of [true, false]) {
             }).outputText;
         }
         const scss = readFileSync(path.join(__dirname, "../../assets/scss/protyle/_protyle.scss"), "utf8");
-        const css = compileString(scss.slice(scss.indexOf(".protyle-breadcrumb {"),
-            scss.indexOf('.b3-menu[data-name^="breadcrumb-children-"')), {logger: Logger.silent}).css;
+        const css = compileString('@use "util/mixin";\n' + scss.slice(scss.indexOf(".protyle-breadcrumb {"),
+            scss.indexOf('.b3-menu[data-name^="breadcrumb-children-"')), {
+            loadPaths: [path.join(__dirname, "../../assets/scss")], logger: Logger.silent,
+        }).css;
         const source = `const __name = value => value; (${browserCases.toString()})(${JSON.stringify(sources)}, ${mobile}, ${JSON.stringify(css)})`;
         const temporary = mkdtempSync(path.join(tmpdir(), "siyuan-breadcrumb-dom-"));
         const script = path.join(temporary, "run.cjs");

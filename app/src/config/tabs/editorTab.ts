@@ -141,6 +141,16 @@ const registerEditorBehaviorGroup = (tab: SettingTabBuilder) => {
             control: item.control,
         })),
     });
+    if (getHostCapabilities().localFileSystem) {
+        group.select("editor.localFileOpenConfirmation", {
+            title: window.siyuan.languages.localFileOpenConfirmation,
+            desc: window.siyuan.languages.localFileOpenConfirmationTip,
+            options: [
+                {value: "all", label: window.siyuan.languages.localFileOpenConfirmAll},
+                {value: "risky-or-unknown", label: window.siyuan.languages.localFileOpenConfirmRisky},
+            ],
+        });
+    }
     /// #endif
 };
 
@@ -263,6 +273,10 @@ const registerEditorImagesGroup = (tab: SettingTabBuilder) => {
         title: window.siyuan.languages.displayImgName,
         desc: window.siyuan.languages.displayImgNameTip,
     });
+    group.switch("editor.displayImgTitleAbove", {
+        title: window.siyuan.languages.displayImgTitleAbove,
+        desc: window.siyuan.languages.displayImgTitleAboveTip,
+    });
     group.switch("editor.displayImgAlt", {
         title: window.siyuan.languages.displayImgAlt,
         desc: window.siyuan.languages.displayImgAltTip,
@@ -270,6 +284,13 @@ const registerEditorImagesGroup = (tab: SettingTabBuilder) => {
     group.switch("editor.displayNetImgMark", {
         title: window.siyuan.languages.md7,
         desc: window.siyuan.languages.md8,
+    });
+    group.number("editor.uploadImgMaxWidthPercent", {
+        title: window.siyuan.languages.uploadImgMaxWidthPercent,
+        desc: window.siyuan.languages.uploadImgMaxWidthPercentTip,
+        min: 0,
+        max: 100,
+        unit: "%",
     });
 };
 
@@ -394,6 +415,14 @@ const registerEditorBidirectionalGroup = (tab: SettingTabBuilder) => {
     group.switch("editor.backlinkShowBottom", {
         title: window.siyuan.languages.backlinkShowBottom,
         desc: window.siyuan.languages.backlinkShowBottomTip,
+    });
+    group.range("editor.backlinkFontSize", {
+        title: window.siyuan.languages.backlinkFontSize,
+        desc: window.siyuan.languages.backlinkFontSizeTip,
+        min: Constants.EDITOR_FONT_SIZE_MIN,
+        max: Constants.EDITOR_FONT_SIZE_MAX,
+        step: 1,
+        includeZero: true,
     });
     group.number("editor.backlinkExpandCount", {
         title: window.siyuan.languages.backlinkExpand,

@@ -479,7 +479,7 @@ func performTx(tx *Transaction) (ret *TxErr) {
 				ret = tx.doSetAttrViewColAttributePanelVisibility(op)
 			case "insertAttrViewBlock":
 				ret = tx.doInsertAttrViewBlock(op)
-			case "setAttrViewSubItems", "setAttrViewSubItemsDisplay", "reparentAttrViewItems", "promoteAttrViewItems", "duplicateAttrViewSubtree":
+			case "setAttrViewSubItems", "setAttrViewSubItemsDisplay", "setAttrViewSubItemsFilterRootsOnly", "reparentAttrViewItems", "promoteAttrViewItems", "duplicateAttrViewSubtree":
 				ret = tx.doAttributeViewSubItems(op)
 			case "removeAttrViewBlock":
 				ret = tx.doRemoveAttrViewBlock(op)
@@ -579,6 +579,8 @@ func performTx(tx *Transaction) (ret *TxErr) {
 				ret = tx.doSetAttrViewCardWidth(op)
 			case "setAttrViewConditionalColors":
 				ret = tx.doSetAttrViewConditionalColors(op)
+			case "setAttrViewChart":
+				ret = tx.doSetAttrViewChart(op)
 			case "setAttrViewCalendar":
 				ret = tx.doSetAttrViewCalendar(op)
 			case "setAttrViewCardLayout":
@@ -1552,6 +1554,10 @@ func (tx *Transaction) doDelete0(operation *Operation, tree *parse.Tree) (delete
 
 	parent := node.Parent
 	tx.markListItemFoldCandidate(parent, tree)
+	updated := util.CurrentTimeSecondsStr()
+	for _, ancestor := range treenode.ParentNodesWithHeadings(node) {
+		ancestor.SetIALAttr("updated", updated)
+	}
 	if nil != node.Next && ast.NodeKramdownBlockIAL == node.Next.Type && bytes.Contains(node.Next.Tokens, []byte(node.ID)) {
 		// 列表块撤销状态异常 https://github.com/siyuan-note/siyuan/issues/3985
 		node.Next.Unlink()
@@ -1853,6 +1859,12 @@ func removeAttributeViewBoundItems(attrView *av.AttributeView, deletedBlockIDs m
 	return
 }
 
+// 只在同一批连续插入正文段落期间复用，前后的删除及其他事务各自校验。
+type paragraphInsertBatch struct {
+	anchor   *ast.Node
+	existing map[string]bool
+}
+
 func (tx *Transaction) doLargeInsert(operations []*Operation) *TxErr {
 	var tree *parse.Tree
 	for _, id := range []string{operations[0].ID, operations[0].PreviousID, operations[0].ParentID, operations[0].NextID} {
@@ -1871,8 +1883,9 @@ func (tx *Transaction) doLargeInsert(operations []*Operation) *TxErr {
 		return &TxErr{code: TxErrCodeReloadUI, msg: "insertion target block not found"}
 	}
 
+	var batch paragraphInsertBatch
 	for _, operation := range operations {
-		if txErr := tx.doInsert0(operation, tree); nil != txErr {
+		if txErr := tx.doInsertWithBatch(operation, tree, &batch); nil != txErr {
 			return txErr
 		}
 	}
@@ -1924,6 +1937,10 @@ func (tx *Transaction) doInsert(operation *Operation) (ret *TxErr) {
 }
 
 func (tx *Transaction) doInsert0(operation *Operation, tree *parse.Tree) (ret *TxErr) {
+	return tx.doInsertWithBatch(operation, tree, nil)
+}
+
+func (tx *Transaction) doInsertWithBatch(operation *Operation, tree *parse.Tree, batch *paragraphInsertBatch) (ret *TxErr) {
 	var node *ast.Node
 	nextID, previousID := operation.NextID, operation.PreviousID
 	anchorID, anchorName := nextID, "nextID"
@@ -1932,7 +1949,11 @@ func (tx *Transaction) doInsert0(operation *Operation, tree *parse.Tree) (ret *T
 	}
 	// 按插入优先级检查实际生效的同级锚点，文档根没有父节点，不能在其前后插入块。
 	if anchorID != "" {
-		node = treenode.GetNodeInTree(tree, anchorID)
+		if batch != nil && batch.anchor != nil && batch.anchor.ID == anchorID {
+			node = batch.anchor
+		} else {
+			node = treenode.GetNodeInTree(tree, anchorID)
+		}
 		if node == nil {
 			logging.LogErrorf("get node [%s] in tree [%s] failed", anchorID, tree.Root.ID)
 			return &TxErr{code: TxErrCodeBlockNotFound, id: anchorID, msg: "insertion target block not found"}
@@ -1944,9 +1965,11 @@ func (tx *Transaction) doInsert0(operation *Operation, tree *parse.Tree) (ret *T
 
 	data := strings.ReplaceAll(operation.Data.(string), editor.FrontEndCaret, "")
 	subTree := tx.luteEngine.BlockDOM2Tree(data)
-	insertParent := treenode.GetNodeInTree(tree, operation.ParentID)
+	var insertParent *ast.Node
 	if node != nil {
 		insertParent = node.Parent
+	} else {
+		insertParent = treenode.GetNodeInTree(tree, operation.ParentID)
 	}
 	if changed, insertErr := unwrapNativeContainerInsert(subTree.Root, insertParent, true); insertErr != nil {
 		return &TxErr{code: TxErrCodeReloadUI, msg: insertErr.Error(), id: operation.ParentID}
@@ -1954,7 +1977,20 @@ func (tx *Transaction) doInsert0(operation *Operation, tree *parse.Tree) (ret *T
 		operation.Data = tx.renderInsertBlockDOM(subTree)
 	}
 	subTree.Box, subTree.Path = tree.Box, tree.Path
-	if err := tx.validateBlockWriteIDs(subTree.Root, tree, nil); err != nil {
+	if batch != nil {
+		// 单段落后可能附带块属性节点，容器解包和多块片段仍按实际文档重新校验。
+		first := subTree.Root.FirstChild
+		if node == nil || node.Type != ast.NodeParagraph || insertParent != tree.Root ||
+			first == nil || first.Type != ast.NodeParagraph ||
+			(first.Next != nil && (first.Next.Type != ast.NodeKramdownBlockIAL || first.Next.Next != nil)) ||
+			!tx.fromAPI || tx.isReplay {
+			*batch = paragraphInsertBatch{}
+			batch = nil
+		} else {
+			batch.anchor = node
+		}
+	}
+	if err := tx.validateBlockWriteIDsForBatch(subTree.Root, tree, nil, batch); err != nil {
 		return &TxErr{code: TxErrCodePushMsg, msg: err.Error(), id: operation.ParentID}
 	}
 	if tx.fromAPI {
@@ -2018,7 +2054,7 @@ func (tx *Transaction) doInsert0(operation *Operation, tree *parse.Tree) (ret *T
 		}
 		node.InsertAfter(insertedNode)
 	} else {
-		node = treenode.GetNodeInTree(tree, operation.ParentID)
+		node = insertParent
 		if nil == node {
 			logging.LogErrorf("get node [%s] in tree [%s] failed", operation.ParentID, tree.Root.ID)
 			return &TxErr{code: TxErrCodeBlockNotFound, id: operation.ParentID}
@@ -2158,6 +2194,9 @@ func (tx *Transaction) processGlobalAssets(tree *parse.Tree) {
 }
 
 func (tx *Transaction) doUpdate(operation *Operation) (ret *TxErr) {
+	if operation.reviewMarkIDs != nil {
+		return tx.prepareFlashcardReviewMarks(operation)
+	}
 	id := operation.ID
 	updateData, ok := operation.Data.(string)
 	if !ok || "" == updateData {
@@ -2682,6 +2721,25 @@ func (tx *Transaction) doSetAttrs(operation *Operation) (ret *TxErr) {
 		}
 	}
 
+	if operation.attributeViewAutomation {
+		// 撤销和重做也要重新校验绑定范围，并在提交后统一广播最新属性。
+		if err = tx.validateAttributeViewBinding(operation.AvID, tree); err == nil {
+			err = tx.rememberAttributeViewMutationTree(id)
+		}
+		if err == nil {
+			err = setNodeAttrsWithTx(tx, node, tree, attrs)
+		}
+		if err != nil {
+			return &TxErr{code: TxErrHandleAttributeView, id: operation.AvID, msg: err.Error(), cause: err}
+		}
+		state := tx.attributeViewAutomations
+		if state.iconSources == nil {
+			state.iconSources = map[string]*ast.Node{}
+		}
+		state.iconSources[id] = node
+		return nil
+	}
+
 	if _, setErr := setNodeAttrs0(node, attrs, tree.Box); nil != setErr {
 		logging.LogErrorf("set attrs failed: %s", setErr)
 		return &TxErr{code: TxErrCodePushMsg, msg: setErr.Error(), id: id}
@@ -2755,6 +2813,7 @@ func (tx *Transaction) normalizeListItemFolds() (ret *TxErr) {
 }
 
 type Operation struct {
+	reviewMarkIDs            []string
 	relationDetailConfig     *attributeViewRelationDetailSnapshot
 	relationDetailConfigUndo bool
 	relationDetailContext    *AttributeViewRelationContext

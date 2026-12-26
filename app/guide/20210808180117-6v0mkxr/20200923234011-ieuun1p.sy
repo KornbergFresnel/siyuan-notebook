@@ -7,7 +7,7 @@
 		"id": "20200923234011-ieuun1p",
 		"title": "Please Start Here",
 		"type": "doc",
-		"updated": "20261024163828"
+		"updated": "20261201172039"
 	},
 	"Children": [
 		{
@@ -31,7 +31,7 @@
 					"Children": [
 						{
 							"Type": "NodeText",
-							"Data": "When you close SiYuan, the User Guide will be automatically deleted. You can click "
+							"Data": "SiYuan removes this copy of the guide when you quit. To open it again, choose "
 						},
 						{
 							"Type": "NodeTextMark",
@@ -49,7 +49,7 @@
 						},
 						{
 							"Type": "NodeText",
-							"Data": " to view it again."
+							"Data": "."
 						}
 					]
 				}
@@ -60,12 +60,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20260614115050-7gcj2yx",
-				"updated": "20260729215152"
+				"updated": "20261129084508"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "In a new workspace on mobile, a welcome sheet appears after the first document opens. Swipe it down, use Back, or tap Close to start editing. If you are using SiYuan for the first time, start with the steps below, then explore the rest of the guide as needed."
+					"Data": "New to SiYuan? Write a short note, then link to it from another document."
 				}
 			]
 		},
@@ -75,7 +75,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20201225220954-keui8uy",
-				"updated": "20261024163013"
+				"updated": "20261128140431"
 			},
 			"Children": [
 				{
@@ -90,7 +90,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20201225220954-dlgzk1o",
-				"updated": "20261024163013"
+				"updated": "20261128140431"
 			},
 			"Children": [
 				{
@@ -115,7 +115,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "On desktop, create a new notebook from the "
+									"Data": "Create a notebook from the "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -124,7 +124,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ menu in the document panel. On mobile, create a new notebook from "
+									"Data": " menu in the document panel on desktop or from "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -142,7 +142,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": ". Then create a new document under the notebook"
+									"Data": " on mobile"
 								}
 							]
 						}
@@ -170,7 +170,31 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "On desktop, type "
+									"Data": "Create a document in the notebook, give it a title and write down something you want to remember"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20261128140431-zvdlepn",
+					"Type": "NodeListItem",
+					"Properties": {
+						"id": "20261128140431-zvdlepn",
+						"updated": "20261128140431"
+					},
+					"Children": [
+						{
+							"ID": "20261128140431-25c84ih",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261128140431-25c84ih",
+								"updated": "20261128140431"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "To make a list, type "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -179,7 +203,194 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": " in the editor to open the function menu; on mobile, use the editing toolbar or enable the slash menu in settings first"
+									"Data": " on desktop and choose a list type, or use the editing toolbar on mobile"
+								}
+							]
+						}
+					],
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					}
+				},
+				{
+					"ID": "20261128140431-jv73ty9",
+					"Type": "NodeListItem",
+					"Properties": {
+						"id": "20261128140431-jv73ty9",
+						"updated": "20261128140431"
+					},
+					"Children": [
+						{
+							"ID": "20261128140431-vxhkftn",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261128140431-vxhkftn",
+								"updated": "20261128140431"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "In a second document, type "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "(("
+								},
+								{
+									"Type": "NodeText",
+									"Data": " followed by the first document’s title. Select it in the results"
+								}
+							]
+						}
+					],
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					}
+				},
+				{
+					"ID": "20261128140431-ntnw50e",
+					"Type": "NodeListItem",
+					"Properties": {
+						"id": "20261128140431-ntnw50e",
+						"updated": "20261128140431"
+					},
+					"Children": [
+						{
+							"ID": "20261128140431-98rvvcf",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261128140431-98rvvcf",
+								"updated": "20261128140431"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "Follow the reference to return to your first note"
+								}
+							]
+						}
+					],
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					}
+				}
+			]
+		},
+		{
+			"ID": "20261128140431-29jo7lv",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128140431-29jo7lv",
+				"updated": "20261201172039"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Next steps"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261128140431-i9np2aq",
+			"Type": "NodeList",
+			"Properties": {
+				"id": "20261128140431-i9np2aq",
+				"updated": "20261201172039"
+			},
+			"Children": [
+				{
+					"ID": "20261201172039-y1cnt0g",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261201172039-y1cnt0g",
+						"updated": "20261201172039"
+					},
+					"Children": [
+						{
+							"ID": "20261201172039-t0r4zgr",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261201172039-t0r4zgr",
+								"updated": "20261201172039"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20261024163828-j5aiqzx",
+									"TextMarkBlockRefSubtype": "s",
+									"TextMarkTextContent": "Refer to a meeting decision in a project plan"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20261201172039-rbbqj27",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261201172039-rbbqj27",
+						"updated": "20261201172039"
+					},
+					"Children": [
+						{
+							"ID": "20261201172039-p1i7kg4",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261201172039-p1i7kg4",
+								"updated": "20261201172039"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20261128140431-ceheg3j",
+									"TextMarkBlockRefSubtype": "s",
+									"TextMarkTextContent": "Recover a paragraph deleted yesterday"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20261201172039-3cyhfic",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261201172039-3cyhfic",
+						"updated": "20261201172039"
+					},
+					"Children": [
+						{
+							"ID": "20261201172039-yzlowil",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261201172039-yzlowil",
+								"updated": "20261201172039"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20261201155052-aoy16s7",
+									"TextMarkBlockRefSubtype": "s",
+									"TextMarkTextContent": "Pause just one flashcard"
 								}
 							]
 						}
@@ -194,7 +405,7 @@
 					},
 					"Properties": {
 						"id": "20201225220954-875yybt",
-						"updated": "20261024160716"
+						"updated": "20261128144607"
 					},
 					"Children": [
 						{
@@ -202,23 +413,15 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20210131161940-b5uow2h",
-								"updated": "20261024160716"
+								"updated": "20261128144607"
 							},
 							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "Read "
-								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "block-ref",
 									"TextMarkBlockRefID": "20260830213256-fgl32qu",
 									"TextMarkBlockRefSubtype": "s",
 									"TextMarkTextContent": "Block selection, movement, and editing"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " to learn the basic editing operations"
 								}
 							]
 						}
@@ -233,7 +436,7 @@
 					},
 					"Properties": {
 						"id": "20260729215152-2r2kgwe",
-						"updated": "20260729215152"
+						"updated": "20261128144607"
 					},
 					"Children": [
 						{
@@ -241,13 +444,9 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20240508004543-kn90x5t",
-								"updated": "20260729215152"
+								"updated": "20261128144607"
 							},
 							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "Learn about "
-								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "block-ref",
@@ -268,7 +467,7 @@
 					},
 					"Properties": {
 						"id": "20260729215152-17j01s7",
-						"updated": "20260729215152"
+						"updated": "20261128144607"
 					},
 					"Children": [
 						{
@@ -276,13 +475,9 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20240508004543-qddu66f",
-								"updated": "20260729215152"
+								"updated": "20261128144607"
 							},
 							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "Review "
-								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "block-ref",
@@ -294,6 +489,90 @@
 						}
 					]
 				}
+			],
+			"ListData": {}
+		},
+		{
+			"ID": "20261128140431-8tczaqz",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128140431-8tczaqz",
+				"updated": "20261128140431"
+			},
+			"Children": [
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20240208172514-9dsv6na",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "Database"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20221223221636-ms2b4w9",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "Flashcards"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20210808180303-l3qg72k",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "Advanced search"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20210721112206-mhr9wxi",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "Data sync"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20210615213222-vs5tzbd",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "Data history"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20261101145217-38d4623",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "Standalone Markdown editor"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20240113110040-7sgw8kl",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "Mobile App"
+				}
 			]
 		},
 		{
@@ -303,7 +582,7 @@
 			"Properties": {
 				"bookmark": "✨",
 				"id": "20210428222013-0afj8vn",
-				"updated": "20261024163828"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -317,9 +596,13 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20210428222033-bhbz6yg",
-				"updated": "20260729215152"
+				"updated": "20261201155052"
 			},
 			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "In "
+				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "block-ref",
@@ -329,7 +612,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " uses content blocks as its basic units of organization. Paragraphs, headings, lists, and other content can be edited, referenced, and organized independently, making it easier to manage knowledge at block-level granularity and work with long-form content."
+					"Data": ", each paragraph, heading, or list is a content block. For example, you can move a paragraph to the top of your meeting notes or reference it directly from a project plan."
 				}
 			]
 		},
@@ -898,7 +1181,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20240508004417-t2m67b4",
-				"updated": "20260729215152"
+				"updated": "20261128164546"
 			},
 			"Children": [
 				{
@@ -1368,7 +1651,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20260729215152-9xgtctk",
-				"updated": "20260809232000"
+				"updated": "20261128164546"
 			},
 			"Children": [
 				{
@@ -1383,7 +1666,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20260729215152-14dakmz",
-				"updated": "20260809232000"
+				"updated": "20261128164546"
 			},
 			"Children": [
 				{
@@ -1443,6 +1726,37 @@
 									"TextMarkBlockRefID": "20230304000547-ibldj1z",
 									"TextMarkBlockRefSubtype": "d",
 									"TextMarkTextContent": "Artificial Intelligence"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20261128164351-y8e9axr",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261128164351-y8e9axr",
+						"updated": "20261128164351"
+					},
+					"Children": [
+						{
+							"ID": "20261128164351-o039s88",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261128164351-o039s88",
+								"updated": "20261128164351"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20261126135802-v44o7n2",
+									"TextMarkBlockRefSubtype": "d",
+									"TextMarkTextContent": "External Connections"
 								}
 							]
 						}
@@ -2620,7 +2934,7 @@
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "a",
-									"TextMarkAHref": "https://x.com/b3logos",
+									"TextMarkAHref": "https://x.com/siyuan_note",
 									"TextMarkTextContent": "X"
 								}
 							]
@@ -2822,7 +3136,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "We hope that in the coming time, SiYuan can become an efficient tool for your life and study, helping you achieve more goals and plans.🙏"
+					"Data": "We hope SiYuan helps you capture ideas and find them when you need them."
 				}
 			]
 		}

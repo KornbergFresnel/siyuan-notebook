@@ -7,7 +7,7 @@ const runCases = async () => {
     const assert = require("node:assert/strict");
     const errors = [];
     window.addEventListener("error", event => errors.push(event.message));
-    window.siyuan = {zIndex: 0, languages: {}, menus: {menu: {
+    window.siyuan = {zIndex: 0, languages: {}, config: {readonly: false}, menus: {menu: {
         element: document.createElement("div"), remove() { this.data = undefined; }, fullscreen() {},
     }}};
     const commands = [];
@@ -107,6 +107,29 @@ const runCases = async () => {
     marked.block.classList.add("protyle-wysiwyg--select");
     await click(marked, "select");
     assertTextSelection(marked);
+
+    const av = createEditor(false);
+    av.protyle.lite = true;
+    av.protyle.element = document.createElement("div");
+    av.protyle.element.className = "av__richtext-host";
+    av.protyle.block = {rootID: "doc"};
+    av.block.dataset.type = "NodeHeading";
+    av.block.dataset.subtype = "h3";
+    av.toolbar.showContent(av.protyle, av.range, av.block);
+    await click(av, "more");
+    await click(av, "back");
+    assert.equal(av.toolbar.subElement.querySelector('[data-action="block-type"] use').getAttribute("xlink:href"), "#iconH3");
+    await click(av, "block-type");
+    assert.equal(window.contentBlockTypeTarget.block, av.block);
+    assert.equal(window.contentBlockTypeTarget.range.toString(), "lph");
+    const keyboardButton = document.createElement("button");
+    av.range.collapse(true);
+    window.updateContentBlockButton(av.protyle, keyboardButton, av.range);
+    assert.equal(keyboardButton.dataset.entryUnavailable, "false");
+    assert.equal(keyboardButton.querySelector("use").href.baseVal, "#iconH3");
+    av.block.dataset.type = "NodeParagraph";
+    window.updateContentBlockButton(av.protyle, keyboardButton, av.range);
+    assert.equal(keyboardButton.querySelector("use").href.baseVal, "#iconParagraph");
 
     // 双击文字选区复用内容工具栏，折叠选区、数据库与块多选不触发。
     for (const table of [false, true]) {
@@ -248,12 +271,37 @@ const runCases = async () => {
     documentEditor.toolbar.subElement.querySelector('[data-type="exitMultiSelectMode"]').click();
     assert.equal(documentEditor.element.querySelector(".protyle-wysiwyg--select"), null);
 
-    // iOS 正文双击保留原生文字菜单，不显示自定义内容工具栏。
-    window.contentToolbarIOS = true;
-    const nativeMenu = createEditor(false);
-    nativeMenu.editable.dispatchEvent(new MouseEvent("dblclick", {bubbles: true}));
-    assert.equal(nativeMenu.toolbar.subElement.classList.contains("fn__none"), true);
-    assert.equal(getSelection().toString(), "lph");
+    // 原生菜单路径沿用实时选区，Android 触摸双击则打开思源工具栏。
+    for (const platform of ["body--ios", "body--android", "body--harmony"]) {
+        window.contentToolbarPlatform = platform;
+        const nativeMenu = createEditor(false);
+        nativeMenu.editable.dispatchEvent(new MouseEvent("dblclick", {bubbles: true}));
+        assert.equal(nativeMenu.toolbar.subElement.classList.contains("fn__none"), true);
+        assert.equal(getSelection().toString(), "lph");
+        getSelection().extend(nativeMenu.editable.querySelector("b").firstChild, 2);
+        nativeMenu.editable.dispatchEvent(new MouseEvent("dblclick", {bubbles: true}));
+        assert.equal(nativeMenu.toolbar.subElement.classList.contains("fn__none"), true);
+        assert.equal(getSelection().toString(), "lpha be");
+    }
+    window.contentToolbarPlatform = "body--android";
+    const android = createEditor(false);
+    android.toolbar.subElement.classList.add("fn__none");
+    android.editable.dispatchEvent(new PointerEvent("pointerdown", {pointerType: "touch", bubbles: true}));
+    android.editable.dispatchEvent(new MouseEvent("dblclick", {button: 0, detail: 2, bubbles: true}));
+    assert.equal(android.toolbar.subElement.classList.contains("fn__none"), false);
+    await click(android, "copy");
+    assert.deepEqual(commands.at(-1), {command: "copy", text: "lph"});
+    android.editable.dispatchEvent(new PointerEvent("pointerdown", {pointerType: "mouse", bubbles: true}));
+    android.editable.dispatchEvent(new MouseEvent("dblclick", {button: 0, detail: 2, bubbles: true}));
+    assert.equal(android.toolbar.subElement.classList.contains("fn__none"), true);
+
+    window.contentToolbarPlatform = "body--harmony";
+    window.JSHarmony = {setNativeTextSelectionMenuDisabled() {}};
+    const harmonyApp = createEditor(false);
+    harmonyApp.toolbar.subElement.classList.add("fn__none");
+    harmonyApp.editable.dispatchEvent(new MouseEvent("dblclick", {bubbles: true}));
+    assert.equal(harmonyApp.toolbar.subElement.classList.contains("fn__none"), false);
+    delete window.JSHarmony;
     assert.deepEqual(errors, []);
 };
 
@@ -265,10 +313,10 @@ const runElectron = async () => {
     const win = new BrowserWindow({show: false, webPreferences: {nodeIntegration: true, contextIsolation: false}});
     let exitCode = 0;
     try {
-        const ts = require("typescript");
+        const ts = require("../src/testSupport/typescript.mts");
         const root = path.join(__dirname, "../src");
         const read = name => readFileSync(path.join(root, name + ".ts"), "utf8");
-        const parse = name => ts.createSourceFile(name, read(name), ts.ScriptTarget.Latest, true);
+        const parse = name => ts.createSourceFile(name, read(name));
         const extract = (name, names) => {
             const source = parse(name);
             const statements = source.statements.filter(statement => ts.isVariableStatement(statement) &&
@@ -279,16 +327,20 @@ const runElectron = async () => {
         const toolbarSource = parse("protyle/toolbar/index");
         const toolbarClass = toolbarSource.statements.find(statement => ts.isClassDeclaration(statement) &&
             statement.name.text === "Toolbar");
-        const methodNames = ["showContent", "showMultiSelectMode", "isMultiSelectMode", "clearSubElement"];
+        const methodNames = ["showContent", "showMultiSelectMode", "isMultiSelectMode", "closeMultiSelectMode", "clearSubElement"];
         const methods = toolbarClass.members.filter(member => methodNames.includes(member.name?.getText(toolbarSource)));
         assert.equal(methods.length, methodNames.length);
         const wysiwygSource = read("protyle/wysiwyg/index");
+        const setupStart = wysiwygSource.indexOf("        let beforeContextmenuRange: Range;");
+        const setupEnd = wysiwygSource.indexOf('        this.element.addEventListener("contextmenu",', setupStart);
+        const pointerDownStart = wysiwygSource.indexOf('        this.element.addEventListener("pointerdown",', setupEnd);
+        const pointerDownEnd = wysiwygSource.indexOf('        this.element.addEventListener("mousewheel",', pointerDownStart);
         const doubleClickStart = wysiwygSource.indexOf('        this.element.addEventListener("dblclick",');
         const doubleClickEnd = wysiwygSource.indexOf("        let mobileBlur =", doubleClickStart);
         assert.ok(doubleClickStart > 0 && doubleClickEnd > doubleClickStart);
         // 使用真实工具栏事件、选区和多选实现，隔离定位、原生键盘、剪贴板及字数统计。
         const source = [
-            'const Constants = {ZWSP: "\\u200b"};',
+            'const Constants = {ZWSP: "\\u200b", TIMEOUT_LONGPRESS: 460};',
             "const countSelectWord = () => {}; const countBlockWord = () => {};",
             "const revealTabsForTarget = () => {}; const getAtomicVerticalNavigationOwner = () => undefined;",
             "const activeBlur = () => {}; const showMessage = () => {}; const showSelectAllIncompleteTip = () => {};",
@@ -296,8 +348,16 @@ const runElectron = async () => {
             "const stripSemanticMarkersFromRangeText = range => range.toString();",
             "const getAVTemplateInteractiveElement = () => undefined; const getDiagramBlock = () => undefined;",
             "const isNotEditBlock = () => false;",
-            "const isIOSDevice = () => window.contentToolbarIOS === true;",
-            extract("protyle/wysiwyg/nativeTextMenu", ["usesNativeTextMenu"]),
+            "const clearTouchBlockSelection = () => {};",
+            'const resolvePlatformClass = () => window.contentToolbarPlatform || "body--windows";',
+            'const isInAndroid = () => resolvePlatformClass() === "body--android";',
+            extract("protyle/wysiwyg/nativeTextMenu", ["usesNativeTextMenu", "shouldUseNativeTextMenu"]),
+            extract("protyle/toolbar/BlockType", ["isAVCellBlockTypeEditor", "context", "getBlockTypeSelection", "updateBlockTypeButton"]),
+            "window.updateContentBlockButton = updateBlockTypeButton;",
+            read("protyle/toolbar/blockTypeCore"),
+            extract("editor/getIcon", ["getIconByType"]),
+            'const isEntryVisible = () => true; const getMobileToolbarContextPath = () => "mobile-selection";',
+            "const escapeAttr = text => text; const openBlockTypeMenu = (_editor, _button, snapshot) => { window.contentBlockTypeTarget = snapshot; };",
             "const contentMenu = (protyle, node) => protyle.toolbar.showContent(protyle, getSelection().getRangeAt(0), node);",
             read("protyle/util/hasClosest"),
             read("protyle/wysiwyg/blockSelection"),
@@ -314,7 +374,9 @@ const runElectron = async () => {
             "class ContentToolbar { private readonly LINE_HEIGHT = 32; render() {}\n" +
                 methods.map(method => method.getText(toolbarSource)).join("\n") + "\n}",
             "window.ContentToolbar = ContentToolbar; window.focusContentRange = focusByRange;",
-            "window.bindContentDoubleClick = function(protyle) {" + wysiwygSource.slice(doubleClickStart, doubleClickEnd) + "};",
+            "window.bindContentDoubleClick = function(protyle) {" + wysiwygSource.slice(setupStart, setupEnd) +
+                wysiwygSource.slice(pointerDownStart, pointerDownEnd) +
+                wysiwygSource.slice(doubleClickStart, doubleClickEnd) + "};",
         ].join("\n");
         const compiled = ts.transpileModule(source, {
             compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020},

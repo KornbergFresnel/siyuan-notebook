@@ -2,9 +2,9 @@ const assert = require("node:assert/strict");
 const {readFileSync} = require("node:fs");
 const {test} = require("node:test");
 const {runInNewContext} = require("node:vm");
-const ts = require("typescript");
+const ts = require("../src/testSupport/typescript.mts");
 
-const sourceFile = file => ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.ES2021, true);
+const sourceFile = file => ts.createSourceFile(file, readFileSync(file, "utf8"));
 const compile = source => ts.transpileModule(source, {
     compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2021},
 }).outputText;
@@ -28,7 +28,7 @@ for (const [file, expectedCalls] of [
             if (ts.isCaseClause(node) && ts.isStringLiteral(node.expression) && storageCommands.includes(node.expression.text)) {
                 clauses.push(node.getText(source));
             }
-            ts.forEachChild(node, visit);
+            node.forEachChild(visit);
         };
         visit(source);
         assert.equal(clauses.length, storageCommands.length);
@@ -55,22 +55,32 @@ export const receive = data => {switch(data.cmd){${clauses.join("\n")}}};`), {
 
 test("cloud account pushes and responses deliver one login notification after UI state is applied", () => {
     const events = [];
+    const sessions = [];
+    const restoredAccounts = [];
     const order = [];
+    class TestEvent {
+        constructor(type) {this.type = type;}
+    }
     const window = {siyuan: {user: null}, dispatchEvent: event => {
-        events.push(event.type);
-        order.push("login");
+        if (event.type === "siyuan-cloud-user-changed") {
+            sessions.push(window.siyuan.user?.userId ?? null);
+        } else {
+            events.push(event.type);
+            order.push("login");
+        }
     }};
     const cloud = {};
-    runInNewContext(compile(readFileSync("src/config/tabs/cloudUser.ts", "utf8")), {exports: cloud, window});
+    runInNewContext(compile(readFileSync("src/config/tabs/cloudUser.ts", "utf8")), {exports: cloud, window, Event: TestEvent});
     const source = sourceFile("src/config/tabs/accountUi.ts");
     const apply = source.statements.find(node => ts.isVariableStatement(node) &&
         node.declarationList.declarations.some(item => item.name.getText(source) === "applyCloudUserState"));
     const account = {};
     runInNewContext(compile(apply.getText(source)), {
         exports: account, window, ...cloud, syncTabElement: {},
+        restorePendingBuiltinAIRequests: () => restoredAccounts.push(window.siyuan.user?.userId ?? null),
         renderAccount: () => order.push("account"), refreshSyncCloudSpaceGroup: () => order.push("space"),
         onSetaccount: () => order.push("toolbar"), processSync: () => order.push("sync"),
-        CustomEvent: class {constructor(type) {this.type = type;}},
+        CustomEvent: TestEvent,
     });
     const user = {userId: "alice", userName: "Alice"};
     account.applyCloudUserState(user);
@@ -85,5 +95,7 @@ test("cloud account pushes and responses deliver one login notification after UI
     assert.equal(events.length, 2);
     account.applyCloudUserState({userId: "bob", userName: "Bob"});
     assert.equal(events.length, 3);
+    assert.deepEqual(sessions, ["alice", "bob", null, "bob"]);
+    assert.deepEqual(restoredAccounts, ["alice", "alice", "alice", "bob", null, "bob"]);
     assert.equal(order.at(-1), "login");
 });

@@ -1,6 +1,9 @@
 import {toggleMenu} from "../../menus/menuToggle";
 import {bindEditorFocusMemory} from "../util/editorFocusMemory";
 import {recordNativeInputUndo} from "./nativeInputUndo";
+/// #if !BROWSER
+import {bindEditorHistory} from "../undo/menuHistory";
+/// #endif
 import {expandAndroidWordSelection, isAndroidWordSelectionPending} from "../../mobile/util/wordSelection";
 import {bindBoundedBlockDragSelect} from "./boundedBlockDragSelect";
 import {bindEmbedToolbarVisibility} from "./embedToolbarVisibility";
@@ -13,12 +16,13 @@ import {normalizeInlineElementBoundaries, prepareInlineElementBoundaryMutation} 
 import {renderLongTextRuns} from "../util/longTextWrap";
 import {repairHiddenTabSelection} from "../util/tabsSelection";
 import {isTabTextBoundary} from "./tabsBoundary";
-import {captureCompositionText} from "./compositionCaret";
-import {isCommittedTextInput} from "./compositionInput";
+import {captureCompositionText, isSingleSpace} from "./compositionCaret";
+import {isCommittedTextInput, prepareInlineMathComposition} from "./compositionInput";
 import {bindIOSTouchCaret} from "./touchCaret";
-import {usesNativeTextMenu} from "./nativeTextMenu";
+import {shouldUseNativeTextMenu} from "./nativeTextMenu";
 import {bindListMarkerCaret} from "./listMarkerCaret";
 import {clearTouchBlockSelection} from "./touchBlockSelection";
+import {getSuperBlockColumnResize} from "../../block/superBlockResize";
 import {isDirectMathClick} from "../util/mathClick";
 import {
     beforePaste,
@@ -57,6 +61,7 @@ import {getTableCellPlainText, mergeTableCellContents} from "../util/tableCellRi
 import {resolveDocumentBlockElement} from "../util/outlineBlock";
 import {isMobile} from "../../util/functions";
 import {previewDocImage} from "../preview/image";
+import {handleMermaidLink} from "../preview/mermaidLink";
 import {getDiagramBlock, previewDiagram} from "../preview/diagram";
 import {
     contentMenu,
@@ -103,11 +108,13 @@ import {
     ICrossBlockComposition,
     prepareCrossBlockComposition,
     removeBlockPreservingSelectionMode,
-    removeCrossBlockRange
+    removeCrossBlockRange,
+    removeEmptyCallout
 } from "./remove";
 import {highlightRender} from "../render/highlightRender";
 import {openAttr} from "../../menus/commonMenuItem";
 import {blockRender} from "../render/blockRender";
+import {handleFlashcardV2Badge} from "../../card/flashcardV2Badge";
 /// #if !MOBILE
 import {getAllModels} from "../../layout/getAll";
 import {pushBack, pushBackByClick} from "../../util/backForward";
@@ -130,6 +137,7 @@ import {
     isMac,
     isOnlyMeta,
     isPhablet,
+    isWindows,
     writeClipboardData
 } from "../util/compatibility";
 import {MenuItem} from "../../menus/Menu";
@@ -164,6 +172,7 @@ import {canInput} from "../../mobile/util/mobileAppUtil";
 import {notifyMobileKeyboardChange} from "../../mobile/util/mobileKeyboardChange";
 import {commonClick} from "./commonClick";
 import {avClick, avContextmenu, switchAVView, updateAVName} from "../render/av/action";
+import {getAVRichTextPlainContent} from "../render/av/richText";
 import {selectRow, stickyRow, updateHeader} from "../render/av/row";
 import {getAVSelectedItemIDs, getAVSelectedTableCells, updateAVRowSelect} from "../render/av/virtualScroll";
 import {autoFitAVColumns, setFreezeColumn, showAVColumnWidthMenu, showColMenu} from "../render/av/col";
@@ -171,7 +180,6 @@ import {openViewMenu} from "../render/av/view";
 import {checkFold, checkReferenceFold} from "../../util/noRelyPCFunction";
 import {confirmBlockRef} from "../../util/checkBlockRef";
 import {
-    addDragFill,
     dragFillCellsValue,
     getAVCellData,
     getAVSelectedCellData,
@@ -181,13 +189,13 @@ import {
     getTypeByCellElement,
     updateCellsValue
 } from "../render/av/cell";
-import {getAVSelectedCells, getAVSelectionRoot} from "../render/av/selectionState";
+import {getAVSelectedCells, getAVSelectionRoot, restoreAVCellSelection} from "../render/av/selectionState";
 import {openEmojiPanel, unicode2Emoji} from "../../emoji";
 import {getIconValueKind} from "../../emoji/iconValue";
 import {escapeAttr, escapeHtml} from "../../util/escape";
 import {openLink} from "../../editor/openLink";
 import {mathRender} from "../render/mathRender";
-import {editAssetItem} from "../render/av/asset";
+import {editAssetItem, showReadonlyAVAssetMenu} from "../render/av/asset";
 import {hasViewFoldContext, sanitizeViewFoldHTML} from "../util/viewFold";
 import {img3115} from "../../boot/compatibleVersion";
 import {dragOverScroll, stopScrollAnimation} from "../../boot/globalEvent/dragover";
@@ -200,9 +208,12 @@ import {reloadProtyle} from "../util/reload";
 import {nbsp2space, removeZWJ} from "../util/normalizeText";
 import {setFold, toggleListFold} from "../util/blockFold";
 import {bindHeadingFoldIndicators} from "../util/headingFoldIndicator";
+import {enterCalloutBody} from "./callout";
+import {bindCalloutActions} from "./calloutActions";
 import {isEncryptedBox, parseSiYuanUriInfo} from "../../util/pathName";
 import {processSiYuanUri} from "../../util/uri";
 import {enhanceRichClipboard, prepareExternalClipboardHTML, prepareRichClipboardHTML} from "../util/richClipboard";
+import {isAndroidBlockCopyEvent} from "../util/blockClipboard";
 import {buildBlockDOMClipboardRichData} from "../util/blockDOMClipboard";
 import {expandQueryEmbedsForClipboard} from "../util/queryEmbedClipboard";
 import {cleanListMindmapHTML} from "../render/listMindmap/model";
@@ -266,6 +277,11 @@ import {
 interface IShiftClickBlockPoint {
     blockElement: HTMLElement;
     toStart: boolean;
+}
+
+interface ICompositionDeletion {
+    block: HTMLElement;
+    space: boolean;
 }
 
 const refreshGutterByPointer = (protyle: IProtyle, pointerElement: Element | null,
@@ -417,7 +433,7 @@ export class WYSIWYG {
     private inputTimeout: number;
     private pendingInputTimeouts = new Map<number, {
         callback: () => void | Promise<void>;
-        compositionBlock?: HTMLElement;
+        deletion?: ICompositionDeletion;
     }>();
     private runningInputTasks = new Set<Promise<void>>();
     private persistComposition?: () => void;
@@ -428,6 +444,7 @@ export class WYSIWYG {
     private disposeFocusMemory?: () => void;
     private disposeEmbedToolbarVisibility?: () => void;
     private disposeHeadingFoldIndicators?: () => void;
+    private disposeCalloutActions?: () => void;
     private disposeBoundedBlockDragSelect?: () => void;
     private disposeTouchCaret?: () => void;
     private disposeTouchBlockDragSelect?: () => void;
@@ -436,7 +453,7 @@ export class WYSIWYG {
     private disposeImageResize?: () => void;
 
     private scheduleInput(callback: () => void | Promise<void>, delay = 0, replace = true,
-                          compositionBlock?: HTMLElement) {
+                          deletion?: ICompositionDeletion) {
         if (replace && this.inputTimeout) {
             clearTimeout(this.inputTimeout);
             this.pendingInputTimeouts.delete(this.inputTimeout);
@@ -448,7 +465,7 @@ export class WYSIWYG {
             }
             void this.runInput(callback);
         }, delay);
-        this.pendingInputTimeouts.set(timeout, {callback, compositionBlock});
+        this.pendingInputTimeouts.set(timeout, {callback, deletion});
         if (replace) {
             this.inputTimeout = timeout;
         }
@@ -553,6 +570,9 @@ export class WYSIWYG {
         this.protyle = protyle;
         this.element = document.createElement("div");
         this.element.className = "protyle-wysiwyg";
+        /// #if !BROWSER
+        bindEditorHistory(protyle, this.element);
+        /// #endif
         this.disposeFocusMemory = bindEditorFocusMemory(this.element);
         this.element.setAttribute("spellcheck", window.siyuan.config.editor.spellcheck.toString());
         // Android 和 iPhone 的原生编辑限于正文节点，避免输入法修改列表等结构容器。
@@ -614,6 +634,9 @@ export class WYSIWYG {
         if (protyle.options.action.includes(Constants.CB_GET_HISTORY)) {
             return;
         }
+        if (isMobile() && !protyle.lite) {
+            this.disposeCalloutActions = bindCalloutActions(protyle, this.element);
+        }
         this.disposeHeadingFoldIndicators = bindHeadingFoldIndicators(protyle, this.element, (ids, notebook, done) => {
             fetchPost("/api/block/getBlockTreeInfos", {ids, notebook}, response => {
                 done(response.code === 0 ? response.data : null);
@@ -633,6 +656,7 @@ export class WYSIWYG {
         this.persistComposition?.();
         this.persistComposition = undefined;
         this.disposeHeadingFoldIndicators?.();
+        this.disposeCalloutActions?.();
         this.disposeEmbedToolbarVisibility?.();
         this.disposeSpellcheckFocus?.();
         this.disposeBoundedBlockDragSelect?.();
@@ -687,7 +711,7 @@ export class WYSIWYG {
         });
     }
 
-    // text block-ref file-annotation-ref a 结尾处打字应为普通文本
+    // 行内元素边界处的普通文本输入
     private escapeInline(protyle: IProtyle, range: Range, event: InputEvent) {
         if (!event.data && event.inputType !== "insertLineBreak") {
             return;
@@ -708,27 +732,23 @@ export class WYSIWYG {
             return;
         }
 
-        let dataLength = inputData.length;
-        if (inputData === "<" || inputData === ">") {
-            // 使用 inlineElement.innerHTML 会出现 https://ld246.com/article/1627185027423 中的第2个问题
-            dataLength = 4;
-        } else if (inputData === "&") {
-            // https://github.com/siyuan-note/siyuan/issues/12239
-            dataLength = 5;
-        }
         // https://github.com/siyuan-note/siyuan/issues/5924
-        if (currentTypes.length > 0 && range.toString() === "" && range.startOffset === inputData.length &&
-            inlineElement.tagName === "SPAN" &&
-            inlineElement.textContent.replace(Constants.ZWSP, "") !== inputData &&
-            inlineElement.textContent.replace(Constants.ZWSP, "").length >= inputData.length &&
-            !hasPreviousSibling(range.startContainer) && !hasPreviousSibling(inlineElement)) {
-            const html = inlineElement.innerHTML.replace(Constants.ZWSP, "");
-            inlineElement.innerHTML = html.substr(dataLength);
-            const textNode = document.createTextNode(inputData);
-            inlineElement.before(textNode);
-            range.selectNodeContents(textNode);
-            range.collapse(false);
-            return;
+        if (currentTypes.length > 0 && range.collapsed && range.startOffset === inputData.length &&
+            inlineElement.tagName === "SPAN" && range.startContainer instanceof Text &&
+            !hasPreviousSibling(range.startContainer) &&
+            inlineElement.textContent.replace(Constants.ZWSP, "").length > inputData.length) {
+            const previous = hasPreviousSibling(inlineElement);
+            // 软换行后的链接与段首链接一样，首字符前输入的文字不属于链接。
+            const afterBreak = previous && (previous.nodeName === "BR" ||
+                (previous.nodeType === Node.TEXT_NODE && previous.textContent.endsWith("\n")));
+            if (!previous || (afterBreak && currentTypes.includes("a"))) {
+                const textNode = range.startContainer;
+                textNode.splitText(range.startOffset);
+                inlineElement.before(textNode);
+                range.selectNodeContents(textNode);
+                range.collapse(false);
+                return;
+            }
         }
         if (// 表格行内公式之前无法插入文字 https://github.com/siyuan-note/siyuan/issues/3908
             inlineElement.tagName === "SPAN" &&
@@ -745,6 +765,14 @@ export class WYSIWYG {
             const position = getSelectionOffset(inlineElement, protyle.wysiwyg.element, range);
             const html = inlineElement.innerHTML;
             if (position.start === inlineElement.textContent.length) {
+                let dataLength = inputData.length;
+                if (inputData === "<" || inputData === ">") {
+                    // 使用 inlineElement.innerHTML 会出现 https://ld246.com/article/1627185027423 中的第2个问题
+                    dataLength = 4;
+                } else if (inputData === "&") {
+                    // https://github.com/siyuan-note/siyuan/issues/12239
+                    dataLength = 5;
+                }
                 // 使用 inlineElement.textContent **$a$b** 中数学公式消失
                 inlineElement.innerHTML = html.substr(0, html.length - dataLength);
                 const textNode = document.createTextNode(inputData);
@@ -796,7 +824,7 @@ export class WYSIWYG {
         return getTextWithoutSemanticMarkers(element);
     }
 
-    private normalizeCrossBlockCopy(element: HTMLElement, range: Range) {
+    private normalizeCrossBlockCopy(element: HTMLElement, range: Range, sourceBlocks?: Map<string, HTMLElement>) {
         normalizeVirtualBlockRef(element);
         let firstElement = element.firstElementChild as HTMLElement;
         while (firstElement?.getAttribute("data-type") === "NodeListItem") {
@@ -814,10 +842,9 @@ export class WYSIWYG {
             firstElement = element.firstElementChild as HTMLElement;
         }
         element.querySelectorAll<HTMLElement>("[data-node-id]").forEach(item => {
-            const sourceElements = this.element.querySelectorAll<HTMLElement>(
-                `[data-node-id="${item.getAttribute("data-node-id")}"]`,
-            );
-            const sourceElement = Array.from(sourceElements).find(source => range.intersectsNode(source)) ||
+            const id = item.dataset.nodeId;
+            const sourceElements = sourceBlocks ? [] : Array.from(this.element.querySelectorAll<HTMLElement>(`[data-node-id="${id}"]`));
+            const sourceElement = sourceBlocks?.get(id) || sourceElements.find(source => range.intersectsNode(source)) ||
                 sourceElements[0];
             if (!sourceElement) {
                 return;
@@ -842,6 +869,42 @@ export class WYSIWYG {
                 }
             });
         }
+    }
+
+    private normalizeTableCellClipboardSelection(element: HTMLElement, range: Range) {
+        const preview = hasClosestByClassName(range.startContainer, "table__cell-rich");
+        if (!preview || !preview.contains(range.endContainer)) {
+            return false;
+        }
+        const copiedBlocks = element.querySelectorAll<HTMLElement>("[data-table-cell-node]");
+        if (!copiedBlocks.length) {
+            return false;
+        }
+        // 选区克隆保留相交的后代节点。根据原节点补齐边界块的操作区和属性栏。
+        const ancestor = range.commonAncestorContainer;
+        const selectedBlocks = Array.from(preview.querySelectorAll<HTMLElement>("[data-table-cell-node]")).filter(block =>
+            block !== ancestor && ancestor.contains(block) && range.intersectsNode(block));
+        const sourceBlocks = new Map<string, HTMLElement>();
+        copiedBlocks.forEach((block, index) => {
+            const id = Lute.NewNodeID();
+            block.dataset.nodeId = id;
+            block.removeAttribute("data-table-cell-node");
+            if (selectedBlocks.length === copiedBlocks.length) {
+                sourceBlocks.set(id, selectedBlocks[index]);
+            }
+        });
+        element.querySelectorAll<HTMLElement>("[data-table-cell-content]").forEach(content => {
+            content.contentEditable = "true";
+            content.setAttribute("spellcheck", "false");
+            content.removeAttribute("data-table-cell-content");
+        });
+        this.normalizeCrossBlockCopy(element, range, sourceBlocks);
+        return true;
+    }
+
+    private getTableCellClipboardText(element: HTMLElement) {
+        element.querySelectorAll("br").forEach(br => br.replaceWith("\n"));
+        return Array.from(element.children, block => getPlainText(block as HTMLElement).trimEnd()).join("\n");
     }
 
     private async writeSelectionClipboardForCut() {
@@ -889,7 +952,11 @@ export class WYSIWYG {
             }
             event.stopPropagation();
             event.preventDefault();
-            const range = getEditorRange(protyle.wysiwyg.element);
+            const androidBlockCopy = isAndroidBlockCopyEvent(event);
+            const range = androidBlockCopy ? document.createRange() : getEditorRange(protyle.wysiwyg.element);
+            if (androidBlockCopy) {
+                range.setStart(event.target, 0);
+            }
             const semanticRangeText = stripSemanticMarkersFromRangeText(range);
             const nodeElement = hasClosestBlock(range.startContainer);
             if (!nodeElement) {
@@ -897,11 +964,11 @@ export class WYSIWYG {
             }
             const selectionModeElement = getBlockSelectionModeElement(protyle.wysiwyg.element);
             const selectImgElement = nodeElement.querySelector(".img--select");
-            const selectAVElement = nodeElement.querySelector(".av__row--select, .av__cell--select") ||
+            const selectAVElement = !androidBlockCopy && (nodeElement.querySelector(".av__row--select, .av__cell--select") ||
                 (getAVSelectedCells(nodeElement).length > 0 ||
                 (isTableLikeView(nodeElement.dataset.avType) && getAVSelectedItemIDs(nodeElement).length > 0) ?
-                    nodeElement : null);
-            const selectTableElement = nodeElement.querySelector(".table__select")?.clientWidth > 0;
+                    nodeElement : null));
+            const selectTableElement = !androidBlockCopy && nodeElement.querySelector(".table__select")?.clientWidth > 0;
             // 表格内跨多单元格的文本选区：range.cloneContents() 会产出残缺的 td/tr 片段，需要重建合法 table
             let selectTableRange = false;
             let tableRangeElement: HTMLElement = null;
@@ -923,6 +990,9 @@ export class WYSIWYG {
             let selectElements = Array.from(protyle.wysiwyg.element.querySelectorAll(`.${BLOCK_SELECTION_CLASS}`));
             const avCursorSelection = nodeElement.dataset.type === "NodeAttributeView" &&
                 nodeElement.querySelector(".av__cursor")?.contains(range.commonAncestorContainer);
+            if (androidBlockCopy && !selectElements.includes(nodeElement)) {
+                selectElements = [nodeElement];
+            }
             if (selectElements.length === 0 && (avCursorSelection || range.toString() === "") && !range.cloneContents().querySelector("img") &&
                 !selectImgElement && !selectAVElement && !selectTableElement) {
                 const copyElement = selectionModeElement || nodeElement;
@@ -1097,6 +1167,7 @@ export class WYSIWYG {
                     if (matchHeading) {
                         // 复制标题 https://github.com/siyuan-note/insider/issues/297
                         tempElement.append(headingElement.cloneNode(true));
+                        this.normalizeTableCellClipboardSelection(tempElement, range);
                         const textWithoutAttr = this.clearAttrContent(tempElement);
                         if (textWithoutAttr !== undefined) {
                             textPlain = textWithoutAttr;
@@ -1143,6 +1214,7 @@ export class WYSIWYG {
                     textPlain = semanticRangeText;
                 } else {
                     tempElement.append(range.cloneContents());
+                    const copiedTableCellPreview = this.normalizeTableCellClipboardSelection(tempElement, range);
                     const isCrossBlock = nodeElement !== hasClosestBlock(range.endContainer);
                     if (isCrossBlock) {
                         nestedListPaste = isNestedListCrossBlockSelection(
@@ -1166,7 +1238,9 @@ export class WYSIWYG {
                     this.emojiToMd(tempElement);
                     // 不能使用 commonAncestorContainer https://ld246.com/article/1643282894693
                     textPlain = crossBlockTextPlain ?? getTextWithoutSemanticMarkers(tempElement);
-                    if (hasClosestByAttribute(range.startContainer, "data-type", "NodeCodeBlock")) {
+                    if (copiedTableCellPreview) {
+                        textPlain = this.getTableCellClipboardText(tempElement);
+                    } else if (hasClosestByAttribute(range.startContainer, "data-type", "NodeCodeBlock")) {
                         if (isEndOfBlock(range)) {
                             textPlain = textPlain.replace(/\n$/, "");
                         }
@@ -1216,7 +1290,11 @@ export class WYSIWYG {
             }
             const externalBlockDOM = selectAVElement ? externalHTML :
                 transformSemanticInlineHTML(normalizeSemanticInlineHTML(externalHTML), "legacy");
-            textPlain = textPlain || protyle.lute.BlockDOM2StdMd(externalBlockDOM).trimEnd();
+            if (!textPlain && !selectAVElement) {
+                // 数据库字段内整块复制时从当前编辑内容提取纯文本，避免 Markdown 包含行内样式标签。
+                textPlain = selectElements.length > 0 && protyle.lite && protyle.element.classList.contains("av__richtext-host") ?
+                    getAVRichTextPlainContent(externalBlockDOM, protyle.lute) : protyle.lute.BlockDOM2StdMd(externalBlockDOM).trimEnd();
+            }
             textPlain = removeZWJ(nbsp2space(textPlain)) // Replace non-breaking spaces with normal spaces when copying https://github.com/siyuan-note/siyuan/issues/9382
                 // Remove ZWSP when copying inline elements https://github.com/siyuan-note/siyuan/issues/13882
                 .replaceAll(Constants.ZWSP, "");
@@ -1261,7 +1339,7 @@ export class WYSIWYG {
                 const textHTML = `<!--data-siyuan='${encodeBase64(textSiyuan)}'-->${clipboardHTML}`;
                 event.clipboardData.setData("text/plain", clipboardText);
                 event.clipboardData.setData("text/html", textHTML);
-                if (needClipboardWrite) {
+                if (needClipboardWrite || androidBlockCopy) {
                     const result = await writeClipboardData({
                         textPlain: clipboardText,
                         textHTML: clipboardHTML,
@@ -1269,6 +1347,9 @@ export class WYSIWYG {
                     });
                     if (result.error || result.status === "failed") {
                         console.log("Copy write clipboard error:", result.error);
+                    }
+                    if (androidBlockCopy && result.status === "failed") {
+                        showMessage(window.siyuan.languages.clipboardPermissionDenied, 7000, "error");
                     }
                 }
                 enhanceRichClipboard(clipboardText, textHTML, protyle.notebookId);
@@ -1511,36 +1592,27 @@ export class WYSIWYG {
                     !nextElement || sbElement.getAttribute("data-sb-layout") !== "col") {
                     return;
                 }
+                const resize = getSuperBlockColumnResize(sbElement, target, previousElement, nextElement);
+                if (!resize) {
+                    return;
+                }
                 hideElements(["gutter"], protyle);
                 this.tableControl?.setHidden(true);
+                const columns = [previousElement, nextElement];
+                const oldStyles = columns.map(column => column.getAttribute("style"));
                 const oldHTMLs = {
                     prev: previousElement.outerHTML,
                     next: nextElement.outerHTML,
                 };
                 const x = event.clientX;
-                const sbWidth = sbElement.clientWidth;
-                // 使用 getBoundingClientRect 获取精确浮点宽度，避免 clientWidth（整数取整）作为
-                // 拖拽起始值带入累积误差
-                const oldLeftWidth = previousElement.getBoundingClientRect().width;
-                const oldRightWidth = nextElement.getBoundingClientRect().width;
-                // 读取手柄实际占用宽度（width + margin），这才是子块间的真实间距，用于 calc 补偿避免换行
-                const handleStyle = getComputedStyle(target);
-                const gapPx = target.offsetWidth + parseFloat(handleStyle.marginLeft) + parseFloat(handleStyle.marginRight);
-                const minWidth = 20;
-                // @ts-ignore
-                previousElement.style.webkitUserModify = "read-only";
-                // @ts-ignore
-                nextElement.style.webkitUserModify = "read-only";
+                columns.forEach(column => column.style.setProperty("-webkit-user-modify", "read-only"));
                 // 为所有子块创建右上角百分比提示
                 const sbChildren = Array.from(sbElement.querySelectorAll(":scope > [data-node-id]")) as HTMLElement[];
-                const gapHalve = gapPx / 2 + 1;
-                const tips: { el: HTMLElement, child: HTMLElement }[] = [];
-                sbChildren.forEach(child => {
-                    child.style.position = "relative";
+                const tips = sbChildren.map(child => {
                     const tip = document.createElement("span");
                     tip.className = "sb__resize-tip protyle-icon protyle-icon--first protyle-icon--last";
                     child.appendChild(tip);
-                    tips.push({el: tip, child});
+                    return tip;
                 });
                 // 份额池：每个子块占 100 的份额（一位小数），总和恒为 100
                 // 从子块实测宽度按比例分配，与 calc 百分比无关（calc 含 gap 补偿，坐标系不同）
@@ -1559,82 +1631,52 @@ export class WYSIWYG {
                 const leftIdx = sbChildren.indexOf(previousElement);
                 const rightIdx = sbChildren.indexOf(nextElement);
                 const updateTips = () => {
-                    tips.forEach(({el}, i) => {
-                        el.textContent = `${(shares[i] / 10).toFixed(1)}%`;
+                    tips.forEach((tip, i) => {
+                        tip.textContent = `${(shares[i] / 10).toFixed(1)}%`;
                     });
                 };
-                // 记录最终拖拽宽度，供 mouseup 精确计算百分比，避免从 clientWidth（整数取整）
-                // 反推导致每次拖拽累积误差
-                let finalLeft = oldLeftWidth;
-                let finalRight = oldRightWidth;
                 updateTips();
                 documentSelf.onmousemove = (moveEvent: MouseEvent) => {
-                    // 左右两块等量交换宽度，不影响其他子块
-                    const delta = moveEvent.clientX - x;
-                    let newLeftWidth = oldLeftWidth + delta;
-                    let newRightWidth = oldRightWidth - delta;
-                    // 限制最小宽度，避免塌陷
-                    if (newLeftWidth < minWidth) {
-                        newLeftWidth = minWidth;
-                        newRightWidth = oldLeftWidth + oldRightWidth - minWidth;
-                    }
-                    if (newRightWidth < minWidth) {
-                        newRightWidth = minWidth;
-                        newLeftWidth = oldLeftWidth + oldRightWidth - minWidth;
-                    }
-                    finalLeft = newLeftWidth;
-                    finalRight = newRightWidth;
-                    previousElement.style.width = newLeftWidth + "px";
-                    previousElement.style.flex = "none";
-                    nextElement.style.width = newRightWidth + "px";
-                    nextElement.style.flex = "none";
+                    const widths = resize.getWidths(resize.getShift(moveEvent.clientX - x));
+                    columns.forEach((column, i) => {
+                        column.style.width = widths[i] + "px";
+                        column.style.flex = "none";
+                    });
                     // 更新份额池：左块份额 = 当前宽度 / 子块总宽度 × 1000，右块 = 1000 - 左块 - 其他块份额
                     // 分母用子块宽度之和（不含手柄），与 mousedown 初始化一致
-                    const newLeftShare = Math.max(1, Math.round(newLeftWidth / totalWidth * 1000));
+                    const newLeftShare = Math.max(1, Math.round(widths[0] / totalWidth * 1000));
                     const othersSum = shares.reduce((s, p, i) => i === leftIdx || i === rightIdx ? s : s + p, 0);
                     shares[leftIdx] = newLeftShare;
                     shares[rightIdx] = Math.max(1, 1000 - othersSum - newLeftShare);
                     updateTips();
                 };
                 documentSelf.onmouseup = (mouseupEvent) => {
-                    tips.forEach(({child, el}) => {
-                        el.remove();
-                        // 还原 position（若子块原本无 position 则清除）
-                        if (!child.getAttribute("style") || child.style.position === "relative") {
-                            child.style.position = "";
+                    tips.forEach(tip => tip.remove());
+                    columns.forEach((column, i) => {
+                        const style = oldStyles[i];
+                        if (style === null) {
+                            column.removeAttribute("style");
+                        } else {
+                            column.setAttribute("style", style);
                         }
                     });
-                    // @ts-ignore
-                    previousElement.style.webkitUserModify = "";
-                    // @ts-ignore
-                    nextElement.style.webkitUserModify = "";
                     documentSelf.onmousemove = null;
                     documentSelf.onmouseup = null;
                     documentSelf.ondragstart = null;
                     documentSelf.onselectstart = null;
                     documentSelf.onselect = null;
                     this.tableControl?.setHidden(false);
-                    // 仅点击未拖拽，不产生 transaction，避免无意义的更新
-                    if (Math.abs(x - mouseupEvent.clientX) <= 0) {
+                    const shift = resize.getShift(mouseupEvent.clientX - x);
+                    if (shift === 0) {
                         return;
                     }
-                    // 只调整左右两块（手柄两侧），其他子块不动，避免影响未拖拽的块
-                    // 使用 mousemove 记录的精确实时宽度（finalLeft/finalRight）反推百分比，
-                    // gapHalve 已含 +1px 余量防止亚像素换行，无需再用 *99 缩放（会造成累积收缩）
-                    let leftPct = Math.round((finalLeft + gapHalve) / sbWidth * 1000) / 10;
-                    let rightPct = Math.round((finalRight + gapHalve) / sbWidth * 1000) / 10;
-                    // 防溢出：两块百分比之和超过 99.5% 时等比压缩到 99%，留 1% 缓冲防换行
-                    const sumPct = leftPct + rightPct;
-                    if (sumPct > 99.5) {
-                        const scale = 99 / sumPct;
-                        leftPct = Math.round(leftPct * scale * 10) / 10;
-                        rightPct = Math.round(rightPct * scale * 10) / 10;
-                    }
                     const updated = dayjs().format("YYYYMMDDHHmmss");
-                    previousElement.style.width = `calc(${leftPct}% - ${gapHalve}px)`;
-                    nextElement.style.width = `calc(${rightPct}% - ${gapHalve}px)`;
-                    previousElement.setAttribute("updated", updated);
-                    nextElement.setAttribute("updated", updated);
+                    const widths = resize.getStyles(shift);
+                    columns.forEach((column, i) => {
+                        column.style.width = widths[i];
+                        column.style.flex = "none";
+                        column.setAttribute("updated", updated);
+                    });
                     // 合并为单个 transaction，确保撤销时两侧宽度同时恢复
                     transaction(protyle, [
                         {
@@ -1751,6 +1793,11 @@ export class WYSIWYG {
                         columnElements.push(columnElement);
                     }
                 });
+                const groupWidthElement = nodeElement.querySelector<HTMLElement>(
+                    `:scope > .av__container > .av__group-width > [data-col-id="${dragColId}"]`);
+                if (groupWidthElement) {
+                    columnElements.push(groupWidthElement);
+                }
                 const initialDragRight = dragRect.right;
                 const widthScale = dragRect.width / oldWidth || 1;
                 const snapGuideThreshold = 16;
@@ -1961,7 +2008,7 @@ export class WYSIWYG {
                         (stableOriginCells.length > 0 ? selectAVDragFillRange(nodeElement, stableOriginCells, lastCellElement) :
                             selectAVCellRange(nodeElement, lastCellElement))) {
                         dragFillCellsValue(protyle, nodeElement, originData, originCellIds);
-                        addDragFill(lastCellElement);
+                        restoreAVCellSelection(nodeElement);
                     }
                     return false;
                 };
@@ -1977,7 +2024,6 @@ export class WYSIWYG {
                     return;
                 }
                 let moveSelectCellElement: HTMLElement;
-                let lastCellElement: HTMLElement;
                 let hasMoved = false;
                 const isDrag = (current: MouseEvent) => Math.abs(current.clientX - event.clientX) >= Constants.SIZE_DRAG_THRESHOLD ||
                     Math.abs(current.clientY - event.clientY) >= Constants.SIZE_DRAG_THRESHOLD;
@@ -2009,7 +2055,6 @@ export class WYSIWYG {
                     }
                     if (tempCellElement && tempCellElement.dataset.id) {
                         selectAVCellRange(nodeElement, tempCellElement);
-                        lastCellElement = tempCellElement;
                         moveSelectCellElement = tempCellElement;
                     }
                 };
@@ -2024,7 +2069,6 @@ export class WYSIWYG {
                     if (hasMoved || isDrag(upEvent)) {
                         selectRow(nodeElement.querySelector(".av__firstcol"), "unselectAll");
                         focusBlock(nodeElement);
-                        addDragFill(lastCellElement || avCellElement);
                         this.preventClick = true;
                     }
                     return false;
@@ -2119,6 +2163,7 @@ export class WYSIWYG {
                         dragElement.style.height = "";
                         dragElement.removeAttribute("width");
                         dragElement.removeAttribute("height");
+                        dragElement.parentElement.style.removeProperty("max-width");
                         dragElement.parentElement.style.width = width + "px";
                         return;
                     }
@@ -3541,6 +3586,7 @@ export class WYSIWYG {
                 setInsertWbrHTML(nodeElement, range, protyle);
                 const oldHTML = protyle.wysiwyg.lastHTMLs[id] || nodeElement.outerHTML;
                 const tempElement = document.createElement("div");
+                let copiedTableCellPreview = false;
                 // 首次选中标题时，range.startContainer 会为空
                 let startContainer = range.startContainer;
                 if (startContainer.nodeType === 3 && startContainer.textContent === "") {
@@ -3632,6 +3678,7 @@ export class WYSIWYG {
                             tempElement.append(inlineMathElement);
                         } else {
                             tempElement.append(range.cloneContents());
+                            copiedTableCellPreview = this.normalizeTableCellClipboardSelection(tempElement, range);
                             let parentElement: false | Element = getContenteditableElement(nodeElement);
                             // https://ld246.com/article/1647689760545
                             if (nodeElement.classList.contains("av")) {
@@ -3670,9 +3717,11 @@ export class WYSIWYG {
                 }
                 this.emojiToMd(tempElement);
                 html = tempElement.innerHTML;
-                // https://github.com/siyuan-note/siyuan/issues/10722
-                if (hasClosestByAttribute(range.startContainer, "data-type", "NodeCodeBlock") ||
+                if (copiedTableCellPreview) {
+                    textPlain = this.getTableCellClipboardText(tempElement);
+                } else if (hasClosestByAttribute(range.startContainer, "data-type", "NodeCodeBlock") ||
                     hasClosestByTag(range.startContainer, "CODE")) {
+                    // https://github.com/siyuan-note/siyuan/issues/10722
                     textPlain = getTextWithoutSemanticMarkers(tempElement).replace(Constants.ZWSP, "");
                     isInCodeBlock = true;
                 }
@@ -3777,6 +3826,29 @@ export class WYSIWYG {
         });
 
         let beforeContextmenuRange: Range;
+        /// #if MOBILE
+        let lastTouchPointerDown = -Infinity;
+        let androidTouchDoubleClick = false;
+        const isRecentTouch = (event: MouseEvent) => event.timeStamp >= lastTouchPointerDown &&
+            event.timeStamp - lastTouchPointerDown < Constants.TIMEOUT_LONGPRESS;
+        const isAndroidTouchDoubleClick = (event: MouseEvent) => event.button === 0 && event.detail === 2 &&
+            isRecentTouch(event) && !!isInAndroid();
+        const getMobileWordSelection = (target: HTMLElement) => {
+            const nodeElement = hasClosestBlock(target);
+            const selection = getSelection();
+            if (nodeElement && !isNotEditBlock(nodeElement) && !nodeElement.classList.contains("av") &&
+                !target.closest(".protyle-action, .protyle-attr, a, button, input, textarea, select") &&
+                target.closest("[contenteditable]")?.getAttribute("contenteditable") !== "false" &&
+                selection?.rangeCount && !selection.isCollapsed && selection.toString() &&
+                nodeElement.contains(selection.anchorNode) && nodeElement.contains(selection.focusNode)) {
+                return {nodeElement, range: selection.getRangeAt(0)};
+            }
+        };
+        // Android WebView 在双击的第二次 mousedown 后、dblclick 前请求系统菜单。
+        this.element.addEventListener("mousedown", (event: MouseEvent) => {
+            androidTouchDoubleClick = isAndroidTouchDoubleClick(event);
+        }, true);
+        /// #endif
         this.element.addEventListener("contextmenu", async (event: MouseEvent & { detail: any }) => {
             if (event.shiftKey || protyle.toolbar.isMultiSelectMode()) {
                 return;
@@ -3789,18 +3861,25 @@ export class WYSIWYG {
             }
             const selectElements = protyle.wysiwyg.element.querySelectorAll(".protyle-wysiwyg--select");
             /// #if MOBILE
-            if (isIOSDevice() && selectElements.length === 0 && !isInEmbedBlock(target) &&
-                usesNativeTextMenu(target, this.element)) {
-                // 不在系统选词菜单上叠加正文浮层，保留原生选区和选择手柄。
-                protyle.toolbar.subElement.classList.add("fn__none");
-                return;
-            }
-            if (event.isTrusted && !protyle.disabled && window.JSAndroid?.prepareWordSelection &&
-                selectElements.length === 0 && target.closest('[contenteditable="true"]') && !isInEmbedBlock(target)) {
-                const blockElement = hasClosestBlock(target);
-                if (blockElement && expandAndroidWordSelection(blockElement, true)) {
+            // Android WebView 双击选词时会派发无鼠标按钮的 contextmenu，指针类型却是 mouse。
+            const mouseContextMenu = event instanceof PointerEvent && event.pointerType === "mouse" &&
+                (event.button !== -1 || !isRecentTouch(event));
+            if (!event.detail.target && !mouseContextMenu &&
+                selectElements.length === 0 && !isInEmbedBlock(target) && shouldUseNativeTextMenu(target, this.element)) {
+                if (androidTouchDoubleClick && isRecentTouch(event) && getMobileWordSelection(target)) {
+                    // 保留 WebView 已建立的选区，由后续 dblclick 显示思源工具栏。
+                    event.preventDefault();
                     return;
                 }
+                // 长按沿用系统文字菜单和选择手柄。
+                protyle.toolbar.subElement.classList.add("fn__none");
+                if (event.isTrusted && !protyle.disabled && window.JSAndroid?.prepareWordSelection) {
+                    const blockElement = hasClosestBlock(target);
+                    if (blockElement) {
+                        expandAndroidWordSelection(blockElement, true);
+                    }
+                }
+                return;
             }
             /// #endif
             /// #if BROWSER
@@ -3821,7 +3900,10 @@ export class WYSIWYG {
                 window.siyuan.menus.menu.popup({x, y});
                 return;
             }
-            const embedElement = isInEmbedBlock(target);
+            // 数据库富文本预览会截断块祖先查询，从预览外侧定位所属的数据库和嵌入块。
+            const richTextElement = hasClosestByClassName(target, "av__celltext--rich");
+            const blockTarget = richTextElement ? richTextElement.parentElement : target;
+            const embedElement = isInEmbedBlock(blockTarget);
             if (embedElement) {
                 if (!protyle.gutter) {
                     event.preventDefault();
@@ -3840,7 +3922,7 @@ export class WYSIWYG {
                 return false;
             }
 
-            const nodeElement = hasClosestBlock(target);
+            const nodeElement = hasClosestBlock(blockTarget);
             if (!nodeElement) {
                 return false;
             }
@@ -3866,6 +3948,11 @@ export class WYSIWYG {
                 if (getTypeByCellElement(avCellElement) === "mAsset") {
                     const assetImgElement = hasClosestByClassName(target, "av__cellassetimg") || hasClosestByClassName(target, "av__celltext--url");
                     if (assetImgElement) {
+                        if (protyle.disabled) {
+                            event.preventDefault();
+                            showReadonlyAVAssetMenu(assetImgElement, nodeElement, avCellElement, {x, y});
+                            return;
+                        }
                         let index = 0;
                         Array.from(avCellElement.children).find((item, i) => {
                             if (item === assetImgElement) {
@@ -4035,6 +4122,10 @@ export class WYSIWYG {
         });
 
         this.element.addEventListener("pointerdown", (event: PointerEvent) => {
+            /// #if MOBILE
+            lastTouchPointerDown = event.pointerType === "touch" ? event.timeStamp : -Infinity;
+            androidTouchDoubleClick = false;
+            /// #endif
             clearTouchBlockSelection(protyle, event);
             if (getSelection().rangeCount > 0) {
                 beforeContextmenuRange = getSelection().getRangeAt(0);
@@ -4167,6 +4258,7 @@ export class WYSIWYG {
         let lineBreakUndoContext: Record<string, string>;
         // 原生向前删除在 input 触发前已经修改 DOM，需预存光标供撤销恢复。
         let forwardDeleteUndoContext: Record<string, string>;
+        let windowsSpaceDeletion: HTMLElement;
         // 仅矫正从数据库外进入的占位光标，避免重置数据库内部的方向键导航。
         let arrowStartElement: false | HTMLElement | undefined;
         // Android 软键盘在空块中会先发送 Unidentified 并清空选区，需在实际回车或退格事件前恢复。
@@ -4276,8 +4368,9 @@ export class WYSIWYG {
         };
         let compositionInputText = "";
         let crossBlockComposition: ICrossBlockComposition;
+        let inlineMathComposition: ReturnType<typeof prepareInlineMathComposition>;
         this.persistComposition = () => {
-            if (!isComposition || crossBlockComposition || !compositionSnapshot?.html ||
+            if (!isComposition || crossBlockComposition || inlineMathComposition || !compositionSnapshot?.html ||
                 !this.element.contains(compositionSnapshot.element)) {
                 return;
             }
@@ -4321,20 +4414,22 @@ export class WYSIWYG {
             recoveredComposition = false;
             compositionSnapshot = undefined;
             crossBlockComposition = undefined;
+            inlineMathComposition?.(false);
+            inlineMathComposition = undefined;
             // 微软双拼由于 focusByRange 导致无法输入文字，因此不再 keydown 中记录了，但 keyup 会记录拼音字符，因此使用 isComposition 阻止 keyup 记录。
             // 但搜狗输入法选中后继续输入不走 keydown，isComposition 阻止了 keyup 记录，因此需在此记录。
             const range = getEditorRange(protyle.wysiwyg.element);
             const nodeElement = hasClosestBlock(range.startContainer);
-            let pendingDeletion = false;
+            let pendingDeletion: ICompositionDeletion;
             this.pendingInputTimeouts.forEach((task, timeout) => {
-                if (range.collapsed && nodeElement && task.compositionBlock === nodeElement) {
+                if (range.collapsed && nodeElement && task.deletion?.block === nodeElement) {
                     // 原生补全先删词再组合输入，将删除并入本次组合，保留删除前快照并停用旧选区。
                     clearTimeout(timeout);
                     this.pendingInputTimeouts.delete(timeout);
                     if (this.inputTimeout === timeout) {
                         this.inputTimeout = undefined;
                     }
-                    pendingDeletion = true;
+                    pendingDeletion = task.deletion;
                 }
             });
             const selectionModeElement = getBlockSelectionModeElement(protyle.wysiwyg.element);
@@ -4344,8 +4439,11 @@ export class WYSIWYG {
             }
             if (nodeElement) {
                 const startCell = hasClosestByTag(range.startContainer, "TD") || hasClosestByTag(range.startContainer, "TH");
-                const hasRetainedText = isIOSDevice() ? captureCompositionText(
-                    startCell || getContenteditableElement(nodeElement, range.startContainer), range) : undefined;
+                // Windows 文本建议可能先删除词尾空格，也可能直接选中空格再用标点替换。
+                const replacingSpace = isWindows() && (pendingDeletion?.space || isSingleSpace(range));
+                const hasRetainedText = isIOSDevice() || replacingSpace ? captureCompositionText(
+                    startCell || getContenteditableElement(nodeElement, range.startContainer), range,
+                    replacingSpace ? /^[.?!]$/ : undefined) : undefined;
                 if (startCell && !isAfterInlineMath(range)) {
                     compositionRange = {
                         cell: startCell as HTMLElement,
@@ -4374,6 +4472,9 @@ export class WYSIWYG {
                     element: nodeElement,
                     html,
                 };
+                if (!isIOSDevice()) {
+                    inlineMathComposition = prepareInlineMathComposition(range);
+                }
             }
             event.stopPropagation();
         });
@@ -4392,6 +4493,13 @@ export class WYSIWYG {
                 return;
             }
             compositionSnapshot = undefined;
+            const restoredInlineMath = inlineMathComposition?.(!!event.data, true);
+            inlineMathComposition = undefined;
+            if (restoredInlineMath) {
+                isComposition = false;
+                compositionRange = undefined;
+                return;
+            }
             if (crossBlockComposition) {
                 const currentComposition = crossBlockComposition;
                 beforeInputCompositionHandled = false;
@@ -4422,10 +4530,11 @@ export class WYSIWYG {
             if (!blockElement) {
                 return;
             }
-            // iOS 的空结束事件仍可能保留已提交的括号，只在确认文本保留后处理最近的组合输入。
-            const refBracketText = event.data || (compositionRange?.hasRetainedText?.(range) &&
+            // 空结束事件也可能已提交 iOS 括号或 Windows 标点，确认文本和光标后再按正常输入提交。
+            const retained = !event.data && compositionRange?.hasRetainedText?.(range);
+            const refBracketText = event.data || (retained &&
                 /^[【】]{1,2}$/.test(compositionInputText) ? compositionInputText : "");
-            if ("" !== event.data || refBracketText) {
+            if ("" !== event.data || refBracketText || (retained && isWindows())) {
                 compositionRange = undefined;
                 this.escapeInline(protyle, range, event);
                 if (protyle.hint.handleRefBracketInput(protyle, range, refBracketText)) {
@@ -4443,7 +4552,7 @@ export class WYSIWYG {
                 }
                 // https://github.com/siyuan-note/siyuan/issues/17584
                 // iOS 的空结束事件若保留了输入文字及其末尾光标，不再恢复到输入前的位置。
-                if (compositionRange && !compositionRange.hasRetainedText?.(range)) {
+                if (compositionRange && !retained) {
                     if ("range" in compositionRange) {
                         // https://github.com/siyuan-note/siyuan/issues/14667
                         if (this.element.contains(compositionRange.range.startContainer)) {
@@ -4496,7 +4605,11 @@ export class WYSIWYG {
                 (event.inputType === "insertParagraph" || event.inputType === "insertLineBreak")) {
                 const blockElement = hasClosestBlock(calloutTitleElement);
                 if (blockElement) {
-                    focusBlock(calloutTitleElement.closest(".tab-item") || blockElement);
+                    if (blockElement.dataset.type === "NodeCallout") {
+                        enterCalloutBody(protyle, blockElement);
+                    } else {
+                        focusBlock(calloutTitleElement.closest(".tab-item") || blockElement);
+                    }
                 }
                 event.preventDefault();
                 event.stopPropagation();
@@ -4518,6 +4631,14 @@ export class WYSIWYG {
                     event.stopPropagation();
                     return;
                 }
+            }
+            // 部分软键盘只发送 beforeinput，Android 已转发的退格由 keydown 处理。
+            if (calloutTitleElement && !unidentifiedState && !isComposition && !event.isComposing &&
+                event.inputType === "deleteContentBackward" &&
+                removeEmptyCallout(protyle, calloutTitleElement, getEditorRange(this.element))) {
+                event.preventDefault();
+                event.stopPropagation();
+                return;
             }
             if (crossBlockComposition && isComposition &&
                 ["insertText", "insertReplacementText", "insertCompositionText"].includes(event.inputType)) {
@@ -4571,6 +4692,15 @@ export class WYSIWYG {
             forwardDeleteUndoContext = !event.defaultPrevented && event.inputType === "deleteContentForward" &&
             selection.rangeCount > 0 && selection.getRangeAt(0).collapsed ?
                 getUndoFocusContext(protyle.wysiwyg.element, selection.getRangeAt(0)) : undefined;
+            // input 触发时空格已经删除，需在这里检查原生替换范围。
+            windowsSpaceDeletion = undefined;
+            if (!event.defaultPrevented && !isComposition && !event.isComposing && selection.rangeCount > 0 &&
+                ["deleteContentBackward", "deleteContentForward"].includes(event.inputType) && isWindows()) {
+                const target = event.getTargetRanges()[0] || selection.getRangeAt(0);
+                if (isSingleSpace(target)) {
+                    windowsSpaceDeletion = hasClosestBlock(target.startContainer) || undefined;
+                }
+            }
             if (event.defaultPrevented || !isTextInputType(event.inputType, event.data) ||
                 selection.rangeCount === 0) {
                 return;
@@ -4597,6 +4727,8 @@ export class WYSIWYG {
         });
 
         this.element.addEventListener("input", (event: InputEvent) => {
+            const deletedSpaceBlock = windowsSpaceDeletion;
+            windowsSpaceDeletion = undefined;
             const undoContext = event.inputType === "insertLineBreak" ? lineBreakUndoContext :
                 event.inputType === "deleteContentForward" ? forwardDeleteUndoContext : undefined;
             let inputOperations: Parameters<typeof input>[5];
@@ -4649,6 +4781,8 @@ export class WYSIWYG {
             // 外接键盘的结束事件可能缺失，收到明确提交的文本后恢复输入处理。
             // 跨块组合由其独立事务完成，不能在这里拆开提交。
             if (isComposition && !crossBlockComposition && isCommittedTextInput(event)) {
+                inlineMathComposition?.(true);
+                inlineMathComposition = undefined;
                 isComposition = false;
                 recoveredComposition = true;
                 beforeInputCompositionHandled = false;
@@ -4688,9 +4822,12 @@ export class WYSIWYG {
                     this.scheduleInput(() => input(protyle, blockElement, range, true, event),
                         Constants.TIMEOUT_INPUT, false);
                 } else {
+                    // Windows 替换空格时也可能向前删除，普通 Delete 仍由原任务独立处理。
+                    const space = deletedSpaceBlock === blockElement;
+                    const mergeDeletion = event.inputType === "deleteContentBackward" ||
+                        (event.inputType === "deleteContentForward" && space);
                     this.scheduleInput(() => input(protyle, blockElement, range, true, event,
-                        inputOperations), 0, true,
-                    event.inputType === "deleteContentBackward" ? blockElement : undefined);
+                        inputOperations), 0, true, mergeDeletion ? {block: blockElement, space} : undefined);
                 }
             }
             event.stopPropagation();
@@ -4819,8 +4956,7 @@ export class WYSIWYG {
             }
             const target = event.target as HTMLElement;
             /// #if MOBILE
-            if (isIOSDevice() && usesNativeTextMenu(target, this.element)) {
-                // 双击选词与长按共用系统文字菜单，避免正文浮层覆盖后续触摸位置。
+            if (shouldUseNativeTextMenu(target, this.element) && !isAndroidTouchDoubleClick(event)) {
                 protyle.toolbar.subElement.classList.add("fn__none");
                 return;
             }
@@ -4872,23 +5008,19 @@ export class WYSIWYG {
             // https://github.com/siyuan-note/siyuan/issues/12691
             const diagramElement = getDiagramBlock(hasClosestBlock(target) as HTMLElement);
             if (diagramElement) {
+                if (handleMermaidLink(protyle.app, event)) {
+                    return;
+                }
                 previewDiagram(diagramElement);
                 event.stopPropagation();
                 event.preventDefault();
                 return;
             }
             /// #if MOBILE
-            const nodeElement = hasClosestBlock(target);
-            const selection = getSelection();
-            if (nodeElement && !isNotEditBlock(nodeElement) && !nodeElement.classList.contains("av") &&
-                !target.closest(".protyle-action, .protyle-attr, a, button, input, textarea, select") &&
-                target.closest("[contenteditable]")?.getAttribute("contenteditable") !== "false" &&
-                selection?.rangeCount && !selection.isCollapsed && selection.toString() &&
-                nodeElement.contains(selection.anchorNode) && nodeElement.contains(selection.focusNode)) {
-                if (isAndroidWordSelectionPending(nodeElement)) {
-                    return;
-                }
-                protyle.toolbar.range = expandAndroidWordSelection(nodeElement) || selection.getRangeAt(0);
+            const wordSelection = getMobileWordSelection(target);
+            if (wordSelection && !isAndroidWordSelectionPending(wordSelection.nodeElement)) {
+                const {nodeElement, range} = wordSelection;
+                protyle.toolbar.range = expandAndroidWordSelection(nodeElement) || range;
                 contentMenu(protyle, nodeElement);
             }
             /// #endif
@@ -4900,6 +5032,9 @@ export class WYSIWYG {
             if (protyle.toolbar.isMultiSelectMode()) {
                 event.preventDefault();
                 event.stopPropagation();
+                return;
+            }
+            if (handleFlashcardV2Badge(event, protyle)) {
                 return;
             }
             /// #if MOBILE
@@ -4957,6 +5092,9 @@ export class WYSIWYG {
             const templateInteractiveElement = getAVTemplateInteractiveElement(event.target);
             if (templateInteractiveElement && !isAVTemplateLink(templateInteractiveElement)) {
                 event.stopPropagation();
+                return;
+            }
+            if (handleMermaidLink(protyle.app, event)) {
                 return;
             }
             const ctrlIsPressed = isOnlyMeta(event);

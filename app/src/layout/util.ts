@@ -3,7 +3,9 @@ import {Layout} from "./index";
 import {openStandaloneDatabaseItemByURI} from "../protyle/render/av/openStandaloneDatabaseItem";
 import {withFetchTimeout} from "../util/fetchTimeout";
 import {Wnd} from "./Wnd";
+import {fitAndroidTabletToolbar} from "./androidTabletInsets";
 import {Tab} from "./Tab";
+import {scheduleDocumentTitlePreview} from "../protyle/header/documentTitlePreview";
 import type {Model} from "./Model";
 import {Graph} from "./dock/Graph";
 import {Editor} from "../editor";
@@ -29,6 +31,8 @@ import {isEncryptedBox, parseUriInfo} from "../util/pathName";
 import {Custom} from "./dock/Custom";
 import {newCardModel} from "../card/newCardTab";
 /// #if !MOBILE
+import {newFlashcardManagementModel} from "../card/flashcardV2ManagementTab";
+import {newFlashcardStatisticsModel} from "../card/flashcardV2StatisticsTab";
 import {newDatabaseRowModel} from "../editor/databaseRow";
 import {showDatabaseRowPreview} from "../protyle/render/av/openDatabaseRow";
 /// #endif
@@ -425,8 +429,9 @@ const ensureAgentChatDock = (layout: Pick<Config.IUiLayout, "left" | "right" | "
                     const item = sub[itemIndex];
                     if (item?.type === "agentChat") {
                         const targetSections = layout[key]?.data;
-                        if (targetSections?.[sectionIndex]) {
-                            targetSections[sectionIndex].splice(itemIndex, 0, {...item});
+                        if (targetSections) {
+                            const targetSection = targetSections[sectionIndex] ??= [];
+                            targetSection.splice(itemIndex, 0, {...item});
                         }
                         return;
                     }
@@ -541,15 +546,22 @@ export const JSONToCenter = (
         }
         (layout as Wnd).addTab(child, false, false, json.activeTime);
     } else if (json.instance === "Editor" && json.blockId) {
+        const header = (layout as Tab).headElement;
         if (isSensitiveLayoutData(json)) {
-            (layout as Tab).headElement.removeAttribute("data-init-active");
+            header.removeAttribute("data-init-active");
             removedTabs.push(layout as Tab);
             return;
         }
         if (window.siyuan.config.fileTree.openFilesUseCurrentTab) {
-            (layout as Tab).headElement.classList.add("item--unupdate");
+            header.classList.add("item--unupdate");
         }
-        (layout as Tab).headElement.setAttribute("data-initdata", JSON.stringify(json));
+        const initData = JSON.stringify(json);
+        header.dataset.initdata = initData;
+        // 布局恢复后仅为尚未激活的页签补读标题，激活后由编辑器接管。
+        if (json.rootId && json.notebookId) {
+            scheduleDocumentTitlePreview(header.querySelector(".item__text"), json.rootId, json.notebookId,
+                () => header.dataset.initdata === initData);
+        }
     } else if (json.instance === "Asset") {
         (layout as Tab).addModel(new Asset({
             app,
@@ -981,7 +993,7 @@ export const resizeTopBar = () => {
     }
     barMoreElement.setAttribute("data-hideids", hideIds.join(","));
 
-    if (!window.siyuan.config.appearance.hideToolbar) {
+    if (!fitAndroidTabletToolbar(dragElement) && !window.siyuan.config.appearance.hideToolbar) {
         const width = dragElement.clientWidth;
         const dragRect = dragElement.getBoundingClientRect();
         const left = dragRect.left;
@@ -1006,6 +1018,10 @@ export const newModelByInitData = (app: App, tab: Tab, json: any, afterInitProty
                 data: json.customModelData
             });
         /// #if !MOBILE
+        } else if (json.customModelType === "siyuan-card-management") {
+            model = newFlashcardManagementModel(app, tab, json.customModelData);
+        } else if (json.customModelType === "siyuan-card-statistics") {
+            model = newFlashcardStatisticsModel(app, tab, json.customModelData);
         } else if (json.customModelType === "siyuan-database-row") {
             model = newDatabaseRowModel({
                 app,

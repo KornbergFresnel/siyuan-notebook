@@ -7,7 +7,7 @@
 		"id": "20261122113000-p3wz95s",
 		"title": "Разработка расширений",
 		"type": "doc",
-		"updated": "20261122113000"
+		"updated": "20261217152720"
 	},
 	"Children": [
 		{
@@ -16,7 +16,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20261122113000-nyi84lm",
-				"updated": "20261122113000"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -28,7 +28,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-9015yuu",
-						"updated": "20261122113000"
+						"updated": "20261201155052"
 					},
 					"Children": [
 						{
@@ -36,7 +36,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-1m69nuw",
-								"updated": "20261122113000"
+								"updated": "20261201155052"
 							},
 							"Children": [
 								{
@@ -48,7 +48,13 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": " — пример проекта на GitHub: `siyuan-note/theme-sample`"
+									"Data": " — пример проекта: "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "a",
+									"TextMarkAHref": "https://github.com/siyuan-note/theme-sample",
+									"TextMarkTextContent": "siyuan-note/theme-sample"
 								}
 							]
 						}
@@ -63,7 +69,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-0kipnhk",
-						"updated": "20261122113000"
+						"updated": "20261201155052"
 					},
 					"Children": [
 						{
@@ -71,7 +77,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-dwgpx96",
-								"updated": "20261122113000"
+								"updated": "20261201155052"
 							},
 							"Children": [
 								{
@@ -83,7 +89,13 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": " — пример проекта на GitHub: `siyuan-note/icon-sample`"
+									"Data": " — пример проекта: "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "a",
+									"TextMarkAHref": "https://github.com/siyuan-note/icon-sample",
+									"TextMarkTextContent": "siyuan-note/icon-sample"
 								}
 							]
 						}
@@ -98,7 +110,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-hjrdwcs",
-						"updated": "20261122113000"
+						"updated": "20261201155052"
 					},
 					"Children": [
 						{
@@ -106,7 +118,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-2nedrtr",
-								"updated": "20261122113000"
+								"updated": "20261201155052"
 							},
 							"Children": [
 								{
@@ -118,7 +130,13 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": " — пример проекта на GitHub: `siyuan-note/widget-sample`"
+									"Data": " — пример проекта: "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "a",
+									"TextMarkAHref": "https://github.com/siyuan-note/widget-sample",
+									"TextMarkTextContent": "siyuan-note/widget-sample"
 								}
 							]
 						}
@@ -133,7 +151,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-uugow5q",
-						"updated": "20261122113000"
+						"updated": "20261201155052"
 					},
 					"Children": [
 						{
@@ -141,7 +159,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-sctm0al",
-								"updated": "20261122113000"
+								"updated": "20261201155052"
 							},
 							"Children": [
 								{
@@ -149,11 +167,17 @@
 									"TextMarkType": "block-ref",
 									"TextMarkBlockRefID": "20261122113000-maoruzg",
 									"TextMarkBlockRefSubtype": "s",
-									"TextMarkTextContent": "плагинами"
+									"TextMarkTextContent": "Плагины"
 								},
 								{
 									"Type": "NodeText",
-									"Data": " — пример проекта на GitHub: `siyuan-note/plugin-sample`"
+									"Data": " — пример проекта: "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "a",
+									"TextMarkAHref": "https://github.com/siyuan-note/plugin-sample",
+									"TextMarkTextContent": "siyuan-note/plugin-sample"
 								}
 							]
 						}
@@ -168,7 +192,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-2a6oope",
-						"updated": "20261122113000"
+						"updated": "20261201155052"
 					},
 					"Children": [
 						{
@@ -176,7 +200,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-xjtf90j",
-								"updated": "20261122113000"
+								"updated": "20261201155052"
 							},
 							"Children": [
 								{
@@ -188,7 +212,13 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": " — пример проекта на GitHub: `siyuan-note/template-sample`"
+									"Data": " — пример проекта: "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "a",
+									"TextMarkAHref": "https://github.com/siyuan-note/template-sample",
+									"TextMarkTextContent": "siyuan-note/template-sample"
 								}
 							]
 						}
@@ -203,7 +233,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-8eqm7n6",
-						"updated": "20261122113000"
+						"updated": "20261201155052"
 					},
 					"Children": [
 						{
@@ -211,12 +241,18 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-nf7ca94",
-								"updated": "20261122113000"
+								"updated": "20261201155052"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Репозиторий маркетплейса на GitHub: `siyuan-note/bazaar`"
+									"Data": "Репозиторий маркетплейса: "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "a",
+									"TextMarkAHref": "https://github.com/siyuan-note/bazaar",
+									"TextMarkTextContent": "siyuan-note/bazaar"
 								}
 							]
 						}
@@ -225,25 +261,11 @@
 			]
 		},
 		{
-			"ID": "20261122113000-wj68i84",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261122113000-wj68i84",
-				"updated": "20261122113000"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Мобильные темы могут использовать селектор `#keyboardToolbar.keyboard--sheet-open` для стилизации состояния, когда одновременно отображаются панель инструментов клавиатуры и нижнее меню или диалоговая панель. Это состояние определяется логикой видимости в приложении и не зависит от производных стилей темы. Класс удаляется при скрытии панели инструментов или закрытии всех нижних панелей."
-				}
-			]
-		},
-		{
 			"ID": "20261122113000-s4r32bf",
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-s4r32bf",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -257,7 +279,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​："
+					"Data": "​:"
 				}
 			]
 		},
@@ -267,7 +289,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20261122113000-iesntwx",
-				"updated": "20261122113000"
+				"updated": "20261217152720"
 			},
 			"Children": [
 				{
@@ -279,7 +301,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-jxf2w1c",
-						"updated": "20261122113000"
+						"updated": "20261217152720"
 					},
 					"Children": [
 						{
@@ -287,17 +309,44 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-085m3y7",
-								"updated": "20261122113000"
+								"updated": "20261217152720"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Если плагину или внешнему расширению требуется напрямую читать или записывать файлы в каталоге `data`, делайте это через вызов API ядра; "
+									"Data": "Для чтения и записи файлов в "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "data"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " используйте API ядра "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "/api/file/*"
+								},
+								{
+									"Type": "NodeText",
+									"Data": ", например "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "/api/file/getFile"
+								},
+								{
+									"Type": "NodeText",
+									"Data": ". "
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "strong",
-									"TextMarkTextContent": "не вызывайте напрямую"
+									"TextMarkTextContent": "Не вызывайте напрямую"
 								},
 								{
 									"Type": "NodeText",
@@ -310,38 +359,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "strong",
-									"TextMarkTextContent": " или другие API Electron и Node.js"
-								},
-								{
-									"Type": "NodeText",
-									"Data": ", иначе при синхронизации данных могут потеряться фрагменты, что приведёт к повреждению данных в облаке. Соответствующие API см. в "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "/api/file/*"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ (например, "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "/api/file/getFile"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ и др.)"
-								},
-								{
-									"Type": "NodeText",
-									"Data": ". Файлы зашифрованных блокнотов нельзя читать или изменять через эти низкоуровневые файловые API. После разблокировки используйте соответствующие API документов, блоков или ресурсов, подробнее см. "
+									"Data": " или другие файловые API Electron и Node.js. Из-за этого при синхронизации можно потерять данные и повредить облачную копию. Файловые API не работают с зашифрованными блокнотами. Разблокируйте блокнот и используйте API документов, блоков или ресурсов. Подробнее см. раздел "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -363,7 +381,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-grpdjjn",
-						"updated": "20261122113000"
+						"updated": "20261126150544"
 					},
 					"Children": [
 						{
@@ -376,7 +394,12 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "При создании ежедневной заметки SiYuan автоматически добавляет документу атрибут `custom-dailynote-yyyymmdd`, чтобы отличать ежедневные заметки от обычных документов"
+									"Data": "SiYuan распознаёт ежедневные заметки по атрибуту документа "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "custom-dailynote-yyyymmdd"
 								}
 							]
 						},
@@ -391,20 +414,6 @@
 								{
 									"Type": "NodeBlockquoteMarker",
 									"Data": ">"
-								},
-								{
-									"ID": "20261122113000-b5f11w9",
-									"Type": "NodeParagraph",
-									"Properties": {
-										"id": "20261122113000-b5f11w9",
-										"updated": "20261122113000"
-									},
-									"Children": [
-										{
-											"Type": "NodeText",
-											"Data": "Подробнее см. GitHub Issue #9807"
-										}
-									]
 								}
 							]
 						},
@@ -413,12 +422,26 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-w73wo79",
-								"updated": "20261122113000"
+								"updated": "20261126150544"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Разработчикам, реализующим ручное создание Daily Note, следует учитывать:"
+									"Data": "Например, для заметки за 4 мая 2026 года задайте атрибут "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "custom-dailynote-20260504"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " со значением "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "20260504"
 								}
 							]
 						},
@@ -428,7 +451,7 @@
 							"ListData": {},
 							"Properties": {
 								"id": "20261122113000-i6rrl38",
-								"updated": "20261122113000"
+								"updated": "20261126150544"
 							},
 							"Children": [
 								{
@@ -453,7 +476,7 @@
 											"Children": [
 												{
 													"Type": "NodeText",
-													"Data": "Если вызывается "
+													"Data": "При создании заметки через "
 												},
 												{
 													"Type": "NodeTextMark",
@@ -462,7 +485,7 @@
 												},
 												{
 													"Type": "NodeText",
-													"Data": "​ для создания ежедневной заметки, этот атрибут добавляется документу автоматически и не требует дополнительной обработки"
+													"Data": " атрибут добавляется автоматически"
 												}
 											]
 										}
@@ -477,7 +500,7 @@
 									},
 									"Properties": {
 										"id": "20261122113000-xnc3ls2",
-										"updated": "20261122113000"
+										"updated": "20261126150544"
 									},
 									"Children": [
 										{
@@ -485,12 +508,12 @@
 											"Type": "NodeParagraph",
 											"Properties": {
 												"id": "20261122113000-cfacw2z",
-												"updated": "20261122113000"
+												"updated": "20261126150544"
 											},
 											"Children": [
 												{
 													"Type": "NodeText",
-													"Data": "Если документ создаётся кодом вручную (например, через API "
+													"Data": "При использовании общего API создания документов, например "
 												},
 												{
 													"Type": "NodeTextMark",
@@ -499,7 +522,7 @@
 												},
 												{
 													"Type": "NodeText",
-													"Data": "​), добавьте этот атрибут документу вручную"
+													"Data": ", добавьте атрибут самостоятельно"
 												}
 											]
 										}
@@ -508,6 +531,118 @@
 							]
 						}
 					]
+				}
+			]
+		},
+		{
+			"ID": "20261209090000-sh2194h",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261209090000-sh2194h",
+				"updated": "20261209090000"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Нижние панели для плагинов на мобильных устройствах"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261209090000-sh2194p",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261209090000-sh2194p",
+				"updated": "20261209090000"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Для вывода своего содержимого на нижней панели импортируйте "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "openMobileSheetDialog"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " из "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "siyuan"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". Для подтверждения или ввода передайте "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "mobileSheet: true"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " в параметрах "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "confirm"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " или "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "openInputDialog"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". На компьютере и при прямом вызове "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "new Dialog(...)"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " откроется обычный диалог."
+				}
+			]
+		},
+		{
+			"ID": "20261128154354-y3sr1xy",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128154354-y3sr1xy",
+				"updated": "20261128154354"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Справка по мобильным темам"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261122113000-wj68i84",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-wj68i84",
+				"updated": "20261128154408"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Мобильные темы могут использовать селектор `#keyboardToolbar.keyboard--sheet-open` для стилизации состояния, когда одновременно отображаются панель инструментов клавиатуры и нижнее меню или диалоговая панель. Это состояние определяется логикой видимости в приложении и не зависит от стилей, заданных темой. Класс удаляется при скрытии панели инструментов или закрытии всех нижних панелей."
 				}
 			]
 		}

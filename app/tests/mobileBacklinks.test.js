@@ -4,7 +4,7 @@ const path = require("node:path");
 const os = require("node:os");
 
 const sources = () => {
-    const ts = require("typescript");
+    const ts = require("../src/testSupport/typescript.mts");
     const preprocess = require("ifdef-loader/preprocessor").parse;
     const modules = {};
     for (const name of ["menus/menuToggle", "layout/dock/BacklinkContent", "layout/dock/backlinkRefresh",
@@ -68,11 +68,11 @@ const runCases = async (sources) => {
                 this.protyle = {app, element, notebookId: options.notebookId, block: {rootID: options.blockId}, options,
                     wysiwyg: {element: element.firstElementChild, flushPendingInput: async () => {}}};
             }
-            destroy() {load("mobile/util/secondaryEditors").unregisterMobileSecondaryEditor(this); this.destroyed = true;}
             async flushPendingTransactions() {
                 await this.protyle.wysiwyg.flushPendingInput();
                 await load("protyle/util/transactionQueue").waitForPendingTransactions(this.protyle);
             }
+            destroy() {load("mobile/util/secondaryEditors").unregisterMobileSecondaryEditor(this); this.destroyed = true;}
         }},
         "menus/Menu": {MenuItem: class {}},
         "protyle/render/searchMarkRender": {isSupportCSSHL: () => true, searchMarkRender: noop},

@@ -6,7 +6,7 @@
 		"id": "20201117112518-dott91x",
 		"title": "Embed content blocks",
 		"type": "doc",
-		"updated": "20261030073929"
+		"updated": "20261211132203"
 	},
 	"Children": [
 		{
@@ -15,7 +15,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20201224120448-6jnrawi",
-				"updated": "20261024163828"
+				"updated": "20261211132203"
 			},
 			"Children": [
 				{
@@ -33,12 +33,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20210111230452-5lclhuo",
-				"updated": "20261024163828"
+				"updated": "20261211132203"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Embedded blocks display blocks selected by a query at the current position. Use them to gather tasks, organize a topic, or view notes from several places together."
+					"Data": "To see tasks from several notes in one place, add an embedded block. Enter a query, and SiYuan displays the matching blocks there."
 				}
 			]
 		},
@@ -110,6 +110,214 @@
 			]
 		},
 		{
+			"ID": "20210630172523-9xe9jj2",
+			"Type": "NodeHeading",
+			"HeadingLevel": 3,
+			"Properties": {
+				"id": "20210630172523-9xe9jj2",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Start with unfinished tasks"
+				}
+			]
+		},
+		{
+			"ID": "20261128153026-mokjmh5",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128153026-mokjmh5",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "This query lists open tasks while leaving them in their original notes."
+				}
+			]
+		},
+		{
+			"ID": "20261128153026-ck4xaw6",
+			"Type": "NodeCodeBlock",
+			"Properties": {
+				"id": "20261128153026-ck4xaw6",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeCodeBlockFenceOpenMarker",
+					"Data": "```"
+				},
+				{
+					"Type": "NodeCodeBlockFenceInfoMarker",
+					"CodeBlockInfo": ""
+				},
+				{
+					"Type": "NodeCodeBlockCode",
+					"Data": "{{ SELECT * FROM blocks WHERE markdown LIKE '%[ ]%' AND subtype = 't' AND type = 'i' }}\n"
+				},
+				{
+					"Type": "NodeCodeBlockFenceCloseMarker",
+					"Data": "```"
+				}
+			],
+			"IsFencedCodeBlock": true
+		},
+		{
+			"ID": "20210630172530-nyer3fx",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20210630172530-nyer3fx",
+				"updated": "20261128153037"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "The "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "markdown"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " field contains the unchecked task marker. The "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "content"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " field contains only the text."
+				}
+			]
+		},
+		{
+			"ID": "20210630172551-xbk6xa8",
+			"Type": "NodeBlockQueryEmbed",
+			"Properties": {
+				"id": "20210630172551-xbk6xa8",
+				"updated": "20261128153037"
+			},
+			"Children": [
+				{
+					"Type": "NodeOpenBrace"
+				},
+				{
+					"Type": "NodeOpenBrace"
+				},
+				{
+					"Type": "NodeBlockQueryEmbedScript",
+					"Data": "SELECT * FROM blocks WHERE markdown LIKE '%[ ]%' AND subtype = 't' AND type = 'i'"
+				},
+				{
+					"Type": "NodeCloseBrace"
+				},
+				{
+					"Type": "NodeCloseBrace"
+				}
+			]
+		},
+		{
+			"ID": "20261028115947-9l6y432",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261028115947-9l6y432",
+				"updated": "20261128153037"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Convert embedded results"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261028115947-x0bgqn9",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261028115947-x0bgqn9",
+				"updated": "20261128153037"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "To keep a copy of the current results, choose "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Embed block"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Convert to regular blocks"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " in the block menu. SiYuan copies the blocks in order, including formatting, children and folded content. Headings keep their levels. The embed’s display mode determines which sections are copied. Folding a copied heading may also hide the text that follows it. References, embeds and databases in the copy remain linked to their sources."
+				}
+			]
+		},
+		{
+			"ID": "20261028115947-71843i7",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261028115947-71843i7",
+				"updated": "20261128153037"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "For links that follow the source, choose "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Embed block"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Convert to block references"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". Each result becomes a dynamic reference. You can undo either conversion. Both require the query to return blocks, so a script that only displays custom content cannot be converted."
+				}
+			]
+		},
+		{
+			"ID": "20261128153026-sxnv3xl",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128153026-sxnv3xl",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Reference: SQL query examples"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
 			"ID": "20261024163828-j5puxdz",
 			"Type": "NodeParagraph",
 			"Properties": {
@@ -127,15 +335,15 @@
 		{
 			"ID": "20201224120448-8ew9ane",
 			"Type": "NodeHeading",
-			"HeadingLevel": 2,
+			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20201224120448-8ew9ane",
-				"updated": "20261016111305"
+				"updated": "20261128153037"
 			},
 			"Children": [
 				{
 					"Type": "NodeHeadingC8hMarker",
-					"Data": "## "
+					"Data": "### "
 				},
 				{
 					"Type": "NodeText",
@@ -257,7 +465,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "The query content contains both "
+									"Data": "Find paragraphs containing both "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -272,10 +480,6 @@
 									"Type": "NodeTextMark",
 									"TextMarkType": "code",
 									"TextMarkTextContent": "reference"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " paragraph blocks:"
 								}
 							]
 						},
@@ -344,7 +548,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "The query content contains heading blocks of both "
+									"Data": "Show the two most recently updated headings containing both "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -359,10 +563,6 @@
 									"Type": "NodeTextMark",
 									"TextMarkType": "code",
 									"TextMarkTextContent": "embed"
-								},
-								{
-									"Type": "NodeText",
-									"Data": ", and the first 2 items are selected in descending order of update time:"
 								}
 							]
 						},
@@ -413,16 +613,12 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20201224120448-vagdm2b",
-				"updated": "20260809232000"
+				"updated": "20261128153026"
 			},
 			"Children": [
 				{
-					"Type": "NodeHeadingC8hMarker",
-					"Data": "### "
-				},
-				{
 					"Type": "NodeText",
-					"Data": "Case 1"
+					"Data": "Recently updated paragraphs"
 				}
 			]
 		},
@@ -473,16 +669,12 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20201224120448-gx2xvjh",
-				"updated": "20261016111305"
+				"updated": "20261128153026"
 			},
 			"Children": [
 				{
-					"Type": "NodeHeadingC8hMarker",
-					"Data": "### "
-				},
-				{
 					"Type": "NodeText",
-					"Data": "Case 2"
+					"Data": "Gather by tag"
 				}
 			]
 		},
@@ -549,16 +741,13 @@
 			"Type": "NodeHeading",
 			"HeadingLevel": 3,
 			"Properties": {
-				"id": "20201224120448-508mr48"
+				"id": "20201224120448-508mr48",
+				"updated": "20261128153026"
 			},
 			"Children": [
 				{
-					"Type": "NodeHeadingC8hMarker",
-					"Data": "### "
-				},
-				{
 					"Type": "NodeText",
-					"Data": "Case 3"
+					"Data": "Random review"
 				}
 			]
 		},
@@ -571,7 +760,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Sometimes we may need to randomly roam and display content blocks to facilitate review."
+					"Data": "Use this query to revisit three blocks at random."
 				}
 			]
 		},
@@ -602,169 +791,17 @@
 			]
 		},
 		{
-			"ID": "20210630172523-9xe9jj2",
-			"Type": "NodeHeading",
-			"HeadingLevel": 3,
-			"Properties": {
-				"id": "20210630172523-9xe9jj2",
-				"updated": "20260612202529"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Case 4"
-				}
-			]
-		},
-		{
-			"ID": "20210630172530-nyer3fx",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20210630172530-nyer3fx",
-				"updated": "20210630172540"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "To query the unfinished task list items, you need to use the "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "markdown"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " field instead of the "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "content"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " field:"
-				}
-			]
-		},
-		{
-			"ID": "20210630172551-xbk6xa8",
-			"Type": "NodeBlockQueryEmbed",
-			"Properties": {
-				"id": "20210630172551-xbk6xa8",
-				"updated": "20211008203637"
-			},
-			"Children": [
-				{
-					"Type": "NodeOpenBrace"
-				},
-				{
-					"Type": "NodeOpenBrace"
-				},
-				{
-					"Type": "NodeBlockQueryEmbedScript",
-					"Data": "SELECT * FROM blocks WHERE markdown LIKE '%[ ]%' AND subtype = 't' AND type = 'i'"
-				},
-				{
-					"Type": "NodeCloseBrace"
-				},
-				{
-					"Type": "NodeCloseBrace"
-				}
-			]
-		},
-		{
-			"ID": "20261028115947-9l6y432",
-			"Type": "NodeHeading",
-			"Properties": {
-				"id": "20261028115947-9l6y432",
-				"updated": "20261028115947"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Convert embedded results"
-				}
-			],
-			"HeadingLevel": 2
-		},
-		{
-			"ID": "20261028115947-x0bgqn9",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261028115947-x0bgqn9",
-				"updated": "20261030073929"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Open the embed block menu and choose "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Embed block"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " - "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Convert to regular blocks"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " to replace the embed with independent copies of its current results, in display order. Formatting and child blocks, including folded content, are retained. Heading content follows the embed display mode and keeps the source heading levels. Nested references, embeds, and databases retain their own behavior; this operation does not freeze all linked data. Inserted headings follow normal document folding rules, so later blocks may become part of their folded sections."
-				}
-			]
-		},
-		{
-			"ID": "20261028115947-71843i7",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261028115947-71843i7",
-				"updated": "20261028115947"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Choose "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Embed block"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " - "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Convert to block references"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " to create one dynamic block reference for each current result, in display order. These references still depend on the source blocks. Both conversions can be undone. Empty results and custom JavaScript output without block results cannot be converted."
-				}
-			]
-		},
-		{
 			"ID": "20260612202529-iytdii0",
 			"Type": "NodeHeading",
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20260612202529-iytdii0",
-				"updated": "20261024162311"
+				"updated": "20261128153026"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Embed Block JavaScript Execution"
+					"Data": "Advanced reference: JavaScript embeds"
 				}
 			]
 		},
@@ -787,7 +824,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​ prefix, allowing dynamic determination of which blocks to embed. This is suitable for complex scenarios where SQL queries are insufficient."
+					"Data": "​ prefix, allowing dynamic determination of which blocks to embed. This is suitable for complex scenarios where SQL queries are insufficient. Pasting a JavaScript query embed into a document inserts its source as a regular code block."
 				}
 			]
 		},
@@ -801,7 +838,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "JavaScript embeds are rendered when exporting an image or PDF. Export waits for the script and its block query to finish. Scripts remain disabled in safe mode and when using a remote kernel."
+					"Data": "JavaScript embeds are rendered when exporting an image or PDF. Export waits for the script and its block query to finish. Remote connections require separate permission to run JavaScript query embeds. Safe mode always blocks scripts."
 				}
 			]
 		},
@@ -1266,7 +1303,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "The order of IDs in the returned array determines the final display order."
+					"Data": "SiYuan shows blocks in array order. It skips duplicate and malformed IDs and takes up to 1,024 distinct valid IDs."
 				}
 			]
 		},
@@ -1499,11 +1536,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "No automatic indexing"
-								},
-								{
-									"Type": "NodeText",
-									"Data": ": JS-mode embed blocks require a browser runtime environment, so the backend does not auto-index their content. The frontend handles rendering proactively"
+									"Data": "Scripts run in the browser. SiYuan does not automatically index their output"
 								}
 							]
 						}
@@ -1533,11 +1566,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Maximum 4 levels of nesting"
-								},
-								{
-									"Type": "NodeText",
-									"Data": ": Embed blocks nested inside embed blocks are recursively rendered up to 4 levels deep; deeper levels are not expanded"
+									"Data": "Nested content expands up to four levels deep"
 								}
 							]
 						}
@@ -1567,11 +1596,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "No self-type nesting"
-								},
-								{
-									"Type": "NodeText",
-									"Data": ": Embed blocks will not embed other "
+									"Data": "SiYuan skips embed blocks ("
 								},
 								{
 									"Type": "NodeTextMark",
@@ -1580,7 +1605,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ blocks inside them"
+									"Data": ") returned directly by the query"
 								}
 							]
 						}
@@ -1610,7 +1635,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Rendering and errors: Returning a block ID array renders those blocks automatically; an empty result displays \"Reference expired\". A non-array return preserves the script’s custom DOM and ends loading. An execution error displays the actual error message"
+									"Data": "If the array has no blocks to display, you’ll see a message that no blocks were found. If the script returns something other than an array, SiYuan keeps the content the script created. Script errors appear in the embed block"
 								}
 							]
 						}
@@ -1640,11 +1665,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Security"
-								},
-								{
-									"Type": "NodeText",
-									"Data": ": The backend removes "
+									"Data": "When rendering or exporting content, the kernel filters out items such as "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -1653,16 +1674,12 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ tags and "
+									"Data": " tags and links that start with "
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "code",
 									"TextMarkTextContent": "javascript:"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ protocols and other dangerous content during rendering/export"
 								}
 							]
 						}

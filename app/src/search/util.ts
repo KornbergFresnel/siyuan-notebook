@@ -1,9 +1,10 @@
 import {removeSearchCriterion} from "../config/util/resourceConfig";
 import {toggleMenu} from "../menus/menuToggle";
-import type {FileTreeGetDocRequestInput} from "../types/api";
+import type {FileTreeGetDocRequestInput, FullTextSearchBlockData} from "../types/api";
 import {updateSearchMethodControls} from "./methodCapabilities";
 import {bindSearchInput} from "./input";
 import {getAttr} from "./attrs";
+import {genSearchTip} from "./tip";
 import type {APICallbackResponse, APIPOSTRoutes, BlockQueryRequestInput} from "../types/api";
 import {getAllModels} from "../layout/getAll";
 /// #if !BROWSER
@@ -24,6 +25,7 @@ import {getIconByType} from "../editor/getIcon";
 import {unicode2Emoji} from "../emoji";
 import {getFileTreeIconHTML} from "../emoji/fileTreeIcon";
 import {hasClosestBlock, hasClosestByClassName, hasClosestByTag} from "../protyle/util/hasClosest";
+import {scrollTableRowIntoView} from "../protyle/util/tableHeight";
 import {isDisabledFeature, isIPad, isNotCtrl, isPhablet, setStorageVal, updateHotkeyTip} from "../protyle/util/compatibility";
 import {newFile} from "../util/newFile";
 import {
@@ -62,6 +64,7 @@ import {getContenteditableElement} from "../protyle/wysiwyg/getBlock";
 import {IDatabaseItemOpenData, openDatabaseItem} from "../protyle/render/av/openDatabaseItem";
 import {scheduleSearchRequest} from "./request";
 import {observeSearchResultSnippets} from "./resultSnippet";
+import {getSearchResultCountText, renderSearchMirrors, renderSearchResultContent, toggleSearchMirrors} from "./mirrors";
 import {
     buildSearchRequest,
     cloneSearchConfig,
@@ -150,6 +153,12 @@ export const genSearch = (app: App, config: Config.IUILayoutTabSearchConfig, ele
     });
     const data = window.siyuan.storage[Constants.LOCAL_SEARCHKEYS];
     const unRefLocal = window.siyuan.storage[Constants.LOCAL_SEARCHUNREF];
+    const navigateTip = genSearchTip("↑/↓/PageUp/PageDown", window.siyuan.languages.searchTip1);
+    const openTip = genSearchTip(window.siyuan.languages.enterKey + "/" + window.siyuan.languages.doubleClick, window.siyuan.languages.searchTip2);
+    const openRight = [updateHotkeyTip(window.siyuan.config.keymap.editor.general.insertRight.custom),
+        updateHotkeyTip("⌥" + window.siyuan.languages.click)].filter(Boolean).join("/");
+    const openRightTip = genSearchTip(openRight, window.siyuan.languages.searchTip4);
+    const dismissTip = genSearchTip("Esc", window.siyuan.languages.searchTip5);
     element.innerHTML = `<div class="fn__flex-column" style="height: 100%;${closeCB ? "border-radius: var(--b3-border-radius-b);overflow: hidden;" : ""}">
     <div class="block__icons" style="overflow: auto">
         <span data-position="9south" data-type="previous" class="block__icon block__icon--show ariaLabel" disabled="disabled" aria-label="${window.siyuan.languages.previousLabel}"><svg><use xlink:href='#iconLeft'></use></svg></span>
@@ -248,12 +257,12 @@ export const genSearch = (app: App, config: Config.IUILayoutTabSearchConfig, ele
         <div id="searchPreview" class="fn__flex-1 search__preview"></div>
     </div>
     <div class="search__tip${closeCB ? "" : " fn__none"}">
-        <kbd>↑/↓/PageUp/PageDown</kbd> ${window.siyuan.languages.searchTip1}
-        <kbd>${updateHotkeyTip(window.siyuan.config.keymap.general.newFile.custom)}</kbd> ${window.siyuan.languages.new}
-        <kbd>${window.siyuan.languages.enterKey}/${window.siyuan.languages.doubleClick}</kbd> ${window.siyuan.languages.searchTip2}
-        <kbd>${window.siyuan.languages.click}</kbd> ${window.siyuan.languages.searchTip3}
-        <kbd>${updateHotkeyTip(window.siyuan.config.keymap.editor.general.insertRight.custom)}${window.siyuan.config.keymap.editor.general.insertRight.custom ? "/" : ""}${updateHotkeyTip("⌥" + window.siyuan.languages.click)}</kbd> ${window.siyuan.languages.searchTip4}
-        <kbd>Esc</kbd> ${window.siyuan.languages.searchTip5}
+        ${navigateTip}
+        ${genSearchTip(updateHotkeyTip(window.siyuan.config.keymap.general.newFile.custom), window.siyuan.languages.new)}
+        ${openTip}
+        ${genSearchTip(window.siyuan.languages.click, window.siyuan.languages.searchTip3)}
+        ${openRightTip}
+        ${dismissTip}
     </div>
 </div>
 <div class="fn__flex-column fn__none" id="searchAssets" style="height: 100%;${closeCB ? "border-radius: var(--b3-border-radius-b);overflow: hidden;" : ""}"></div>
@@ -280,10 +289,10 @@ export const genSearch = (app: App, config: Config.IUILayoutTabSearchConfig, ele
         <div id="searchUnRefPreview" class="fn__flex-1 search__preview"></div>
     </div>
     <div class="search__tip${closeCB ? "" : " fn__none"}">
-        <kbd>↑/↓/PageUp/PageDown</kbd> ${window.siyuan.languages.searchTip1}
-        <kbd>${window.siyuan.languages.enterKey}/${window.siyuan.languages.doubleClick}</kbd> ${window.siyuan.languages.searchTip2}
-        <kbd>${updateHotkeyTip(window.siyuan.config.keymap.editor.general.insertRight.custom)}${window.siyuan.config.keymap.editor.general.insertRight.custom ? "/" : ""}${updateHotkeyTip("⌥" + window.siyuan.languages.click)}</kbd> ${window.siyuan.languages.searchTip4}
-        <kbd>Esc</kbd> ${window.siyuan.languages.searchTip5}
+        ${navigateTip}
+        ${openTip}
+        ${openRightTip}
+        ${dismissTip}
     </div>
 </div>
 <div class="fn__loading"><span class="b3-loading b3-loading--large" aria-hidden="true"></span></div>`;
@@ -604,6 +613,11 @@ export const genSearch = (app: App, config: Config.IUILayoutTabSearchConfig, ele
                 config.hasReplace = !config.hasReplace;
                 element.querySelectorAll(".search__header")[1].classList.toggle("fn__none");
                 element.querySelector("#criteria .b3-chip--current")?.classList.remove("b3-chip--current");
+                if (config.method === 0 && config.group === 0 && searchInputElement.value) {
+                    const currentId = element.querySelector("#searchList .b3-list-item--focus")?.getAttribute("data-node-id");
+                    config.page = 1;
+                    inputEvent(element, config, edit, true, {currentId});
+                }
                 event.stopPropagation();
                 event.preventDefault();
                 break;
@@ -870,6 +884,21 @@ export const genSearch = (app: App, config: Config.IUILayoutTabSearchConfig, ele
                 event.stopPropagation();
                 event.preventDefault();
                 break;
+            } else if (type === "search-mirrors" || type === "search-mirror") {
+                if (type === "search-mirrors") {
+                    toggleSearchMirrors(target);
+                } else {
+                    clearTimeout(clickTimeout);
+                    openSearchBlockEditor({
+                        rootId: target.dataset.rootId,
+                        protyle: edit.protyle,
+                        id: target.dataset.mirrorId,
+                        cb: closeCB,
+                    });
+                }
+                event.stopPropagation();
+                event.preventDefault();
+                break;
             } else if (target.classList.contains("b3-list-item__toggle")) {
                 target.parentElement.nextElementSibling.classList.toggle("fn__none");
                 target.firstElementChild.classList.toggle("b3-list-item__arrow--open");
@@ -899,7 +928,8 @@ export const genSearch = (app: App, config: Config.IUILayoutTabSearchConfig, ele
                             const activeElement = document.activeElement;
                             const shouldRestoreFocus = (inputElement: HTMLInputElement | HTMLTextAreaElement) =>
                                 !activeElement || activeElement === document.body ||
-                                activeElement === inputElement || target.contains(activeElement);
+                                activeElement === inputElement || target.contains(activeElement) ||
+                                (searchType === "doc" && activeElement === inputElement.closest(".b3-dialog__container"));
                             if (searchType === "asset") {
                                 if (!target.classList.contains("b3-list-item--focus")) {
                                     assetsElement.querySelector(".b3-list-item--focus").classList.remove("b3-list-item--focus");
@@ -1226,17 +1256,30 @@ export const updateConfig = (element: Element, item: Config.IUILayoutTabSearchCo
 };
 
 const scrollToCurrent = (contentElement: HTMLElement, currentRange: Range, contentRect: DOMRect) => {
-    contentElement.scrollTop = contentElement.scrollTop + currentRange.getBoundingClientRect().top - contentRect.top - contentRect.height / 2;
     const tableElement = hasClosestByClassName(currentRange.startContainer, "table");
     if (tableElement) {
         const cellElement = hasClosestByTag(currentRange.startContainer, "TD") || hasClosestByTag(currentRange.startContainer, "TH");
         if (cellElement) {
-            tableElement.firstElementChild.scrollLeft = cellElement.offsetLeft;
-            if (tableElement.getAttribute("custom-pinthead") === "true") {
-                contentElement.scrollTop = contentElement.scrollTop + tableElement.getBoundingClientRect().top - contentRect.top;
-                tableElement.querySelector("table").scrollTop = cellElement.offsetTop;
+            const table = cellElement.closest("table");
+            const row = cellElement.closest("tr");
+            if (table && row) {
+                table.parentElement.scrollLeft = cellElement.offsetLeft;
+                scrollTableRowIntoView(table, row);
             }
         }
+    }
+    contentElement.scrollTop += currentRange.getBoundingClientRect().top - contentRect.top - contentRect.height / 2;
+};
+
+const renderSearchBreadcrumb = (protyle: IProtyle, node: Node, initialId?: string) => {
+    if (protyle.element.id !== "searchPreview" || !protyle.contentElement.contains(node)) {
+        return;
+    }
+    const isTitle = protyle.title?.element.contains(node);
+    const block = isTitle ? protyle.title.element : hasClosestBlock(node);
+    // onGet 已按结果块渲染面包屑，标题和容器内的实际命中可能需要重新定位。
+    if (block && (isTitle || block.getAttribute("data-node-id") !== initialId)) {
+        void protyle.breadcrumb?.render(protyle, false, block);
     }
 };
 
@@ -1263,6 +1306,7 @@ const renderNextSearchMark = (options: {
             }
         });
         if (currentRange) {
+            renderSearchBreadcrumb(options.edit.protyle, currentRange.startContainer);
             if (!currentRange.toString()) {
                 const itemElement = hasClosestByClassName(currentRange.startContainer, "av__row") ||
                     hasClosestByClassName(currentRange.startContainer, "av__gallery-item") ||
@@ -1292,6 +1336,7 @@ const renderNextSearchMark = (options: {
     }
     if (matchElement) {
         matchElement.classList.add("search-mark--hl");
+        renderSearchBreadcrumb(options.edit.protyle, matchElement);
         options.edit.protyle.contentElement.scrollTop = options.edit.protyle.contentElement.scrollTop + matchElement.getBoundingClientRect().top - contentRect.top - contentRect.height / 2;
     }
 };
@@ -1303,7 +1348,13 @@ export const getArticle = (options: {
     value?: string,
     matches?: IAVSearchMatch[],
 }) => {
-    const isCurrent = beginSearchPreviewRequest(options.edit.protyle);
+    const protyle = options.edit.protyle;
+    const isCurrent = beginSearchPreviewRequest(protyle);
+    const showPreview = () => {
+        if (isCurrent()) {
+            protyle.contentElement.classList.remove("fn__hidden");
+        }
+    };
     checkFold(options.id, (zoomIn) => {
         if (!isCurrent()) {
             return;
@@ -1337,13 +1388,20 @@ export const getArticle = (options: {
                 if (!isCurrent()) {
                     return;
                 }
+                if (getResponse.code !== 0) {
+                    showPreview();
+                }
                 onGet({
                     updateReadonly: true,
+                    suppressFocus: true,
                     isValid: isCurrent,
+                    onAVRenderError: showPreview,
                     data: getResponse,
                     protyle: options.edit.protyle,
                     action: zoomIn ? [Constants.CB_GET_ALL, Constants.CB_GET_HTML] : [Constants.CB_GET_HTML],
                     beforeAVRender: () => {
+                        // 正文换载后等待命中定位，避免在异步渲染期间显示文档开头。
+                        protyle.contentElement.classList.add("fn__hidden");
                         options.edit.protyle.query = {
                             key: options.value || null,
                             method: options.config?.method || null,
@@ -1358,7 +1416,7 @@ export const getArticle = (options: {
                     afterCB: () => {
                         // Title metadata belongs to the document applied by onGet, which may wait for an unsaved title.
                         if (options.edit.protyle.options.render.title) {
-                            options.edit.protyle.title.render(options.edit.protyle, response);
+                            options.edit.protyle.title.render(options.edit.protyle, response, true);
                         }
                     },
                     afterAVRender: async () => {
@@ -1385,6 +1443,7 @@ export const getArticle = (options: {
                             options.edit.protyle.highlight.mark.clear();
                             options.edit.protyle.highlight.markHL.clear();
                             options.edit.protyle.highlight.ranges = [];
+                            showPreview();
                             return;
                         }
                         const contentRect = options.edit.protyle.contentElement.getBoundingClientRect();
@@ -1407,17 +1466,20 @@ export const getArticle = (options: {
                                         } else {
                                             scrollToCurrent(options.edit.protyle.contentElement, currentRange, contentRect);
                                         }
+                                        return currentRange;
                                     } else {
                                         highlightById(options.edit.protyle, options.id, "center");
                                     }
                                 };
-                                if (observer) {
-                                    observer.disconnect();
+                                try {
+                                    const currentRange = highlightKeys();
+                                    if (currentRange) {
+                                        renderSearchBreadcrumb(protyle, currentRange.startContainer, options.id);
+                                    }
+                                } finally {
+                                    showPreview();
                                 }
-                                highlightKeys();
-                                observer = new ResizeObserver(() => {
-                                    highlightKeys();
-                                });
+                                observer = new ResizeObserver(highlightKeys);
                                 observer.observe(options.edit.protyle.wysiwyg.element);
                                 setTimeout(() => {
                                     observer.disconnect();
@@ -1430,17 +1492,21 @@ export const getArticle = (options: {
                                 isValid: isCurrent,
                             });
                         } else {
-                            const matchElements = options.edit.protyle.wysiwyg.element.querySelectorAll('span[data-type~="search-mark"]');
-                            if (matchElements.length === 0) {
-                                return;
+                            const matchSelector = 'span[data-type~="search-mark"]';
+                            const matchElement = protyle.wysiwyg.element.querySelector(`[data-node-id="${options.id}"] ${matchSelector}`) ||
+                                protyle.wysiwyg.element.querySelector(matchSelector);
+                            if (matchElement) {
+                                matchElement.classList.add("search-mark--hl");
+                                renderSearchBreadcrumb(protyle, matchElement, options.id);
+                                protyle.contentElement.scrollTop += matchElement.getBoundingClientRect().top -
+                                    contentRect.top - contentRect.height / 2;
                             }
-                            matchElements[0].classList.add("search-mark--hl");
-                            options.edit.protyle.contentElement.scrollTop = options.edit.protyle.contentElement.scrollTop + matchElements[0].getBoundingClientRect().top - contentRect.top - contentRect.height / 2;
+                            showPreview();
                         }
                     }
                 });
-            });
-        });
+            }, undefined, showPreview);
+        }, undefined, showPreview);
     });
 };
 
@@ -1457,7 +1523,7 @@ export const replace = (element: Element, config: Config.IUILayoutTabSearchConfi
     const searchInputElement = element.querySelector("#searchInput") as HTMLTextAreaElement;
 
     const loadElement = element.querySelector("svg.fn__rotate");
-    if (!loadElement.classList.contains("fn__none")) {
+    if (!loadElement.classList.contains("fn__none") || (element.querySelector("#replaceBtn") as HTMLButtonElement).disabled) {
         return;
     }
     saveKeyList("replaceKeys", replaceInputElement.value, config);
@@ -1545,12 +1611,16 @@ export const inputEvent = (element: Element, config: Config.IUILayoutTabSearchCo
     }
     const loadingElement = element.querySelector(".fn__loading") as HTMLElement;
     loadingElement.classList.remove("fn__none");
+    const replaceButtons = element.querySelectorAll<HTMLButtonElement>("#replaceBtn, #replaceAllBtn");
+    // 搜索结果更新前不允许替换，避免选中的结果已经过期或尚未恢复。
+    replaceButtons.forEach(button => button.disabled = true);
     scheduleSearchRequest({
         element,
         delay: Constants.TIMEOUT_INPUT,
         onIdle: () => {
             if (element.isConnected) {
                 loadingElement.classList.add("fn__none");
+                replaceButtons.forEach(button => button.disabled = false);
             }
         },
         createTask(version) {
@@ -1620,12 +1690,10 @@ export const inputEvent = (element: Element, config: Config.IUILayoutTabSearchCo
                             nextElement.setAttribute("disabled", "disabled");
                         }
                         const blocks = emitBeforeSearchResultsRender(response.data.blocks, edit, requestConfig, searchInputElement);
-                        onSearch(blocks, edit, element, requestConfig, requestFocusId);
+                        onSearch(blocks, edit, element, requestConfig, requestFocusId,
+                            "databaseMirrors" in response.data ? response.data.databaseMirrors : undefined);
                         if (response.data.matchedBlockCount > 0) {
-                            let text = window.siyuan.languages.findInDoc.replace("${x}", String(response.data.matchedRootCount)).replace("${y}", String(response.data.matchedBlockCount));
-                            if ("docMode" in response.data && response.data.docMode) {
-                                text = window.siyuan.languages.matchDoc.replace("${x}", String(response.data.matchedRootCount));
-                            }
+                            const text = getSearchResultCountText(response.data, searchParam.mergeDatabaseMirrors);
                             searchResultElement.innerHTML = `${requestConfig.page}/${response.data.pageCount || 1}<span class="fn__space"></span>
 <span class="ft__on-surface">${text}</span>`;
                         } else {
@@ -1643,7 +1711,7 @@ const onSearch = (data: IBlock[], edit: Protyle, element: Element, config: Confi
                   focusId?: {
                       currentId?: string,
                       newId?: string
-                  }) => {
+                  }, databaseMirrors?: FullTextSearchBlockData["databaseMirrors"]) => {
     const groupFolded = config.group === 1 && Boolean(window.siyuan.config.search?.groupFolded);
     let resultHTML = "";
     let currentData;
@@ -1693,14 +1761,18 @@ ${countHTML}
             if (item.refCount) {
                 countHTML = `<span class="popover__block counter b3-tooltips b3-tooltips__w" aria-label="${window.siyuan.languages.ref}">${item.refCount}</span>`;
             }
-            resultHTML += `<div data-type="search-item" class="b3-list-item" data-node-id="${item.id}" data-root-id="${item.rootID}" data-node-type="${item.type || ""}">
+            const mirrors = renderSearchMirrors(item, databaseMirrors?.[item.id], true);
+            resultHTML += `<div data-type="search-item" class="b3-list-item${mirrors ? " b3-list-item--split search__mirror-group" : ""}" data-node-id="${item.id}" data-root-id="${item.rootID}" data-node-type="${item.type || ""}">
+${mirrors ? '<div class="b3-list-item__summary search__mirror-header fn__flex">' : ""}
 <svg class="b3-list-item__graphic popover__block" data-id="${item.id}"><use xlink:href="#${getIconByType(item.type)}"></use></svg>
 ${unicode2Emoji(item.ial.icon, "b3-list-item__graphic", true)}
-<span class="b3-list-item__text${item.type === "NodeAttributeView" ? " search__av-content" : ""}">${item.content}</span>
+${renderSearchResultContent(item)}
 ${getAttr(item)}
 ${item.tag ? `<span class="b3-list-item__meta b3-list-item__meta--ellipsis">${item.tag.replace(/#/g, "")}</span>` : ""}
-<span class="b3-list-item__meta b3-list-item__meta--ellipsis ariaLabel" data-tooltip-encoding="none" aria-label="${escapeHtmlTextAndAttr(title)}">${title}</span>
+${mirrors?.toggle ?? ""}
+<span class="b3-list-item__meta b3-list-item__meta--ellipsis ariaLabel${mirrors ? " search__mirror-path" : ""}" data-tooltip-encoding="none" aria-label="${escapeHtmlTextAndAttr(title)}">${title}</span>
 ${countHTML}
+${mirrors ? "</div>" + mirrors.list : ""}
 </div>`;
         }
     });

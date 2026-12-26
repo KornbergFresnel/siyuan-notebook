@@ -7,7 +7,7 @@
 		"id": "20240530101000-vql5s27",
 		"title": "受信トレイ",
 		"type": "doc",
-		"updated": "20261016202856"
+		"updated": "20261201155052"
 	},
 	"Children": [
 		{
@@ -17,7 +17,7 @@
 			"Properties": {
 				"ID": "20240530101000-kr937pw",
 				"id": "20240530101000-bfx9n7x",
-				"updated": "20240530101000"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -32,12 +32,105 @@
 			"Properties": {
 				"ID": "20240530101000-u2e537a",
 				"id": "20240530101000-lklmkvg",
-				"updated": "20240530101000"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "受信トレイは外部から収集した情報を一元管理できる便利な機能で、受信トレイパネルからノートブックに情報を直接送信して整理できます。"
+					"Data": "後で整理したい情報は、クラウドの受信トレイに入れておけます。SiYuan に戻ってから、項目ごとに保存先のノートブックや親ドキュメントを選びます。"
+				}
+			]
+		},
+		{
+			"ID": "20261128154110-oyhlf5j",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128154110-oyhlf5j",
+				"updated": "20261128154110"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "収集した内容をノートに取り込む"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261128154110-rgld0o7",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128154110-rgld0o7",
+				"updated": "20261128154110"
+			},
+			"Children": [
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "受信トレイ"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "（"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Alt"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "+"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "6"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "）で項目のメニューから "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "ドキュメントを移動"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " を選び、保存先のノートブックか親ドキュメントを指定します。項目ごとに新しいドキュメントが作成されます。届いたはずの項目がない場合は "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "再読み込み"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " を押してください。"
+				}
+			]
+		},
+		{
+			"ID": "20261128154110-1dsf2s2",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128154110-1dsf2s2",
+				"updated": "20261128154110"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "開いている編集可能なドキュメントの末尾に追加するには、"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "現在の文書に挿入"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " を選びます。どちらの方法でも、取り込みに成功した項目はクラウドの受信トレイから削除されます。"
 				}
 			]
 		},
@@ -48,12 +141,12 @@
 			"Properties": {
 				"ID": "20240530101000-eggiun9",
 				"id": "20240530101000-8u6hlrx",
-				"updated": "20261016202856"
+				"updated": "20261128154408"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "使い方"
+					"Data": "受信トレイに送る"
 				}
 			]
 		},
@@ -68,7 +161,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "現在、以下の方法でデータにアクセスできます。"
+					"Data": "サブスクリプションを利用すると、API から受信トレイに項目を送れます。"
 				}
 			]
 		},
@@ -79,12 +172,12 @@
 			"Properties": {
 				"ID": "20240530101000-3klh481",
 				"id": "20240530101000-4zg20l6",
-				"updated": "20261016202856"
+				"updated": "20261128154110"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "API"
+					"Data": "API から送る"
 				}
 			]
 		},
@@ -161,7 +254,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Body"
+									"Data": "リクエスト本文の例"
 								}
 							]
 						},
@@ -218,8 +311,14 @@
 							},
 							"Children": [
 								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "a",
+									"TextMarkAHref": "https://liuyun.io/settings/account",
+									"TextMarkTextContent": "[LiuYun] - [設定] - [アカウント]"
+								},
+								{
 									"Type": "NodeText",
-									"Data": "認証するには HTTP リクエストヘッダー "
+									"Data": " で API トークンを確認します。大文字と小文字、空白を区別して、HTTP ヘッダー "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -228,7 +327,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ に "
+									"Data": " に "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -237,17 +336,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ の値を設定してください (大文字、小文字、スペースに注意)。API トークンは、 "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "a",
-									"TextMarkAHref": "https://liuyun.io/settings/account",
-									"TextMarkTextContent": "[LiuYun] - [設定] - [アカウント]"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " で確認できます"
+									"Data": " を設定してください"
 								}
 							]
 						}
@@ -313,7 +402,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "レート制限: 24 時間あたり最大 128 件まで挿入できます"
+									"Data": "24 時間に最大 128 件送信できます"
 								}
 							]
 						}

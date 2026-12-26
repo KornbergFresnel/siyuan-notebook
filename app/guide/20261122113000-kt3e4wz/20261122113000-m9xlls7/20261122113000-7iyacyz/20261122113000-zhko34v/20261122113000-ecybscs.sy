@@ -6,7 +6,7 @@
 		"id": "20261122113000-ecybscs",
 		"title": "Входящие",
 		"type": "doc",
-		"updated": "20261122113000"
+		"updated": "20261201155052"
 	},
 	"Children": [
 		{
@@ -15,7 +15,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20261122113000-d31voel",
-				"updated": "20261122113000"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -29,12 +29,109 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-6ht490e",
-				"updated": "20261122113000"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "С помощью облачных «Входящих» можно собирать внешние данные, а затем в SiYuan получать их из облака через панель «Входящие» и отправлять в блокнот для дальнейшей систематизации."
+					"Data": "Сохраняйте материалы, которые разберёте позже, в облачных «Входящих». Вернувшись в SiYuan, выберите для каждого материала блокнот или родительский документ."
+				}
+			]
+		},
+		{
+			"ID": "20261128154110-cs7p0ap",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128154110-cs7p0ap",
+				"updated": "20261128154110"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Перенос собранного содержимого в заметки"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261128154110-4lp01dc",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128154110-4lp01dc",
+				"updated": "20261128154110"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Откройте панель "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Входящие"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " ("
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Alt"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "+"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "6"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "). В меню записи выберите "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Переместить"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " и укажите блокнот или родительский документ. Каждая запись станет отдельным документом. Если новая запись ещё не появилась, нажмите "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Обновить"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "."
+				}
+			]
+		},
+		{
+			"ID": "20261128154110-81968ay",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128154110-81968ay",
+				"updated": "20261128154110"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Чтобы добавить текст в конец открытого документа, доступного для редактирования, выберите "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Вставить в текущий документ"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". В обоих случаях после успешного переноса исходная запись удаляется из облачных «Входящих»."
 				}
 			]
 		},
@@ -44,12 +141,12 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20261122113000-g1i4sau",
-				"updated": "20261122113000"
+				"updated": "20261128154408"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Способ использования"
+					"Data": "Как отправить запись во «Входящие»"
 				}
 			]
 		},
@@ -63,7 +160,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "В настоящее время доступны два способа подключения данных."
+					"Data": "С подпиской можно отправлять материалы через WeChat или API."
 				}
 			]
 		},
@@ -73,7 +170,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-szk7zu3",
-				"updated": "20261122113000"
+				"updated": "20261126172446"
 			},
 			"Children": [
 				{
@@ -90,7 +187,7 @@
 			},
 			"Properties": {
 				"id": "20261122113000-8u8pew9",
-				"updated": "20261122113000"
+				"updated": "20261126172446"
 			},
 			"Children": [
 				{
@@ -144,7 +241,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-8r99gm2",
-						"updated": "20261122113000"
+						"updated": "20261126172446"
 					},
 					"Children": [
 						{
@@ -152,7 +249,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-2parhu4",
-								"updated": "20261122113000"
+								"updated": "20261126172446"
 							},
 							"Children": [
 								{
@@ -163,10 +260,6 @@
 									"Type": "NodeTextMark",
 									"TextMarkType": "code",
 									"TextMarkTextContent": "B3log Open Source"
-								},
-								{
-									"Type": "NodeText",
-									"Data": ""
 								}
 							]
 						},
@@ -278,54 +371,6 @@
 							]
 						}
 					]
-				},
-				{
-					"ID": "20261122113000-8ca5i2b",
-					"Type": "NodeListItem",
-					"ListData": {
-						"Typ": 1,
-						"Delimiter": 46,
-						"Marker": "NS4=",
-						"Num": 5
-					},
-					"Properties": {
-						"id": "20261122113000-8ca5i2b",
-						"updated": "20261122113000"
-					},
-					"Children": [
-						{
-							"ID": "20261122113000-ne9197f",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20261122113000-ne9197f",
-								"updated": "20261122113000"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "Откройте панель «Входящие» в SiYuan ("
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Alt"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "+"
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "6"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "）"
-								}
-							]
-						}
-					]
 				}
 			]
 		},
@@ -410,7 +455,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-gwbh92z",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -424,7 +469,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​："
+					"Data": "​:"
 				}
 			]
 		},
@@ -501,12 +546,12 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-tmaldy4",
-				"updated": "20261122113000"
+				"updated": "20261128154110"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "API"
+					"Data": "Отправка через API"
 				}
 			]
 		},
@@ -587,7 +632,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Body"
+									"Data": "Пример тела запроса"
 								}
 							]
 						},
@@ -693,7 +738,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-am4tpht",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -707,7 +752,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​："
+					"Data": "​:"
 				}
 			]
 		},
@@ -742,7 +787,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Ограничение частоты: не более 128 записей за 24 часа"
+									"Data": "За 24 часа можно отправить до 128 записей"
 								}
 							]
 						}

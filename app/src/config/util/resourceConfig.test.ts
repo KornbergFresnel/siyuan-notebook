@@ -2,7 +2,7 @@ import * as assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {ModuleKind, transpileModule} from "typescript";
+import {ModuleKind, transpileModule} from "../../testSupport/typescript.mjs";
 import {ContractFormData} from "../../util/contractFormData";
 
 const source = readFileSync("src/config/util/resourceConfig.ts", "utf8");
@@ -10,10 +10,11 @@ const fixture = (mobile = false, code = 0) => {
     const requests: Array<{url: string; body: any}> = [];
     const events: unknown[] = [];
     const api = {} as typeof import("./resourceConfig");
+    let dialog: import("../../dialog/confirmDialog").IConfirmDialogOptions;
     const selected = source.replace(/\/\/\/ #if !MOBILE\s+([\s\S]*?)\/\/\/ #endif/g,
         (_match, desktopCode: string) => mobile ? "" : desktopCode);
     runInNewContext(transpileModule(selected, {compilerOptions: {module: ModuleKind.CommonJS}}).outputText, {
-        exports: api, window: {siyuan: {languages: {imported: "Imported"}}}, require: (module: string) => {
+        exports: api, window: {siyuan: {languages: {imported: "Imported", importConfTip: "Import warning"}}}, require: (module: string) => {
             switch (module) {
                 case "../../layout/reloadSnapshot": return {clearReloadSnapshot: () => {}};
                 case "../../util/fetch": return {
@@ -22,10 +23,14 @@ const fixture = (mobile = false, code = 0) => {
                         if (code === -2) throw new Error("Network failed");
                         if (code >= 0) callback?.({code, msg: "Failed"});
                     },
-                    fetchSyncPost: async (url: string, body: any) => { requests.push({url, body}); return {code}; },
+                    fetchSyncPost: async (url: string, body: any) => {
+                        requests.push({url, body});
+                        return {code, msg: "Failed", data: {enabled: body?.enabled ?? true}};
+                    },
                 };
                 case "../../util/contractFormData": return {ContractFormData};
                 case "../../dialog/processSystem": return {exitSiYuan: (save?: boolean) => events.push(["exit", save])};
+                case "../../dialog/confirmDialog": return {confirmDialog: (options: typeof dialog) => { dialog = options; }};
                 case "../../dialog/message": return {showMessage: (text: string) => events.push(text)};
                 case "../setting/maintenance": return {runSettingsMaintenance: async (action: () => Promise<void>) => {
                     events.push("prepare"); await action(); events.push("finish");
@@ -37,7 +42,7 @@ const fixture = (mobile = false, code = 0) => {
             }
         },
     });
-    return {api, requests, events};
+    return {api, requests, events, getDialog: () => dialog};
 };
 
 test("resource writes preserve desktop and mobile payloads and both failure protocols", async () => {
@@ -70,12 +75,32 @@ test("resource writes preserve desktop and mobile payloads and both failure prot
     assert.equal((await failed.api.saveNotebookConfSync("notebook", {})).code, -1);
 });
 
+test("mobile workspace selection reads on omission and writes both boolean values", async () => {
+    const {api, requests} = fixture(true);
+    assert.equal((await api.requestMobileWorkspaceSelection()).enabled, true);
+    for (const enabled of [true, false]) {
+        assert.equal((await api.requestMobileWorkspaceSelection(enabled)).enabled, enabled);
+    }
+    assert.deepEqual(JSON.parse(JSON.stringify(requests)), [
+        {url: "/api/system/getMobileWorkspaceSelection"},
+        {url: "/api/system/setMobileWorkspaceSelection", body: {enabled: true}},
+        {url: "/api/system/setMobileWorkspaceSelection", body: {enabled: false}},
+    ]);
+    const failed = fixture(true, -1);
+    await assert.rejects(failed.api.requestMobileWorkspaceSelection(), /Failed/);
+    await assert.rejects(failed.api.requestMobileWorkspaceSelection(false), /Failed/);
+});
+
 for (const mobile of [false, true]) {
-    test(`${mobile ? "mobile" : "desktop"} configuration import prepares optionally and restarts only after success`, async () => {
+    test(`${mobile ? "mobile" : "desktop"} configuration import waits for confirmation and exits only after success`, async () => {
         const file = new File(["{}"], "conf.json", {type: "application/json"});
         for (const prepared of [false, true]) {
             const f = fixture(mobile);
-            await f.api.importConfiguration(file, prepared);
+            f.api.importConfiguration(file, prepared);
+            assert.equal(f.getDialog().text, "Import warning");
+            assert.deepEqual(f.requests, []);
+            assert.deepEqual(f.events, []);
+            await f.getDialog().confirm();
             assert.equal(f.requests[0].url, "/api/system/importConf");
             assert.equal(f.requests[0].body.getAll("file").length, 1);
             assert.equal(f.requests[0].body.get("file"), file);
@@ -84,12 +109,14 @@ for (const mobile of [false, true]) {
         }
         for (const code of [-1, 1]) {
             const f = fixture(mobile, code);
-            await f.api.importConfiguration(file);
+            f.api.importConfiguration(file);
+            await f.getDialog().confirm();
             assert.deepEqual(f.events, [...(mobile ? [] : ["suspend"]), ...(code > 0 ? ["Failed"] : []),
                 ...(mobile ? [] : ["resume"])]);
         }
         const failed = fixture(mobile, -2);
-        await assert.rejects(failed.api.importConfiguration(file), /Network failed/);
+        failed.api.importConfiguration(file);
+        await assert.rejects(async () => failed.getDialog().confirm(), /Network failed/);
         assert.deepEqual(failed.events, mobile ? [] : ["suspend", "resume"]);
     });
 }

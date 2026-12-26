@@ -8,7 +8,7 @@
 		"id": "20240530101000-bgv304g",
 		"title": "拡張機能の開発",
 		"type": "doc",
-		"updated": "20261016202856"
+		"updated": "20261201155052"
 	},
 	"Children": [
 		{
@@ -17,7 +17,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20240530101000-fsbbc8j",
-				"updated": "20260714132012"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -29,7 +29,7 @@
 					},
 					"Properties": {
 						"id": "20240530101000-oe3hs1t",
-						"updated": "20260714131958"
+						"updated": "20261201155052"
 					},
 					"Children": [
 						{
@@ -37,7 +37,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20240530101000-fcrarv5",
-								"updated": "20260714131958"
+								"updated": "20261201155052"
 							},
 							"Children": [
 								{
@@ -49,7 +49,13 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "プロジェクトのサンプル GitHub リポジトリ: siyuan-note/theme-sample"
+									"Data": "のサンプル："
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "a",
+									"TextMarkAHref": "https://github.com/siyuan-note/theme-sample",
+									"TextMarkTextContent": "siyuan-note/theme-sample"
 								}
 							]
 						}
@@ -64,7 +70,7 @@
 					},
 					"Properties": {
 						"id": "20240530101000-wcrplsz",
-						"updated": "20260714132001"
+						"updated": "20261201155052"
 					},
 					"Children": [
 						{
@@ -72,7 +78,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20240530101000-kq0ujbf",
-								"updated": "20260714132001"
+								"updated": "20261201155052"
 							},
 							"Children": [
 								{
@@ -84,7 +90,13 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "プロジェクトのサンプル GitHub リポジトリ: siyuan-note/icon-sample"
+									"Data": "のサンプル："
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "a",
+									"TextMarkAHref": "https://github.com/siyuan-note/icon-sample",
+									"TextMarkTextContent": "siyuan-note/icon-sample"
 								}
 							]
 						}
@@ -99,7 +111,7 @@
 					},
 					"Properties": {
 						"id": "20240530101000-dboomaq",
-						"updated": "20260714132006"
+						"updated": "20261201155052"
 					},
 					"Children": [
 						{
@@ -107,7 +119,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20240530101000-9bernsq",
-								"updated": "20260714132006"
+								"updated": "20261201155052"
 							},
 							"Children": [
 								{
@@ -119,7 +131,13 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "プロジェクトのサンプル GitHub リポジトリ: siyuan-note/widget-sample"
+									"Data": "のサンプル："
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "a",
+									"TextMarkAHref": "https://github.com/siyuan-note/widget-sample",
+									"TextMarkTextContent": "siyuan-note/widget-sample"
 								}
 							]
 						}
@@ -134,7 +152,7 @@
 					},
 					"Properties": {
 						"id": "20240530101000-iaenqu1",
-						"updated": "20260714132008"
+						"updated": "20261201155052"
 					},
 					"Children": [
 						{
@@ -142,7 +160,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20240530101000-82wzq7c",
-								"updated": "20260714132008"
+								"updated": "20261201155052"
 							},
 							"Children": [
 								{
@@ -154,7 +172,13 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "プロジェクトのサンプル GitHub リポジトリ: siyuan-note/plugin-sample"
+									"Data": "のサンプル："
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "a",
+									"TextMarkAHref": "https://github.com/siyuan-note/plugin-sample",
+									"TextMarkTextContent": "siyuan-note/plugin-sample"
 								}
 							]
 						}
@@ -169,7 +193,7 @@
 					},
 					"Properties": {
 						"id": "20240530101000-flrpo8c",
-						"updated": "20260714132010"
+						"updated": "20261201155052"
 					},
 					"Children": [
 						{
@@ -177,7 +201,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20240530101000-it5d5lp",
-								"updated": "20260714132010"
+								"updated": "20261201155052"
 							},
 							"Children": [
 								{
@@ -189,7 +213,13 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "プロジェクトのサンプル GitHub リポジトリ: siyuan-note/template-sample"
+									"Data": "のサンプル："
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "a",
+									"TextMarkAHref": "https://github.com/siyuan-note/template-sample",
+									"TextMarkTextContent": "siyuan-note/template-sample"
 								}
 							]
 						}
@@ -204,7 +234,7 @@
 					},
 					"Properties": {
 						"id": "20240530101000-ohqu6o7",
-						"updated": "20260714132012"
+						"updated": "20261201155052"
 					},
 					"Children": [
 						{
@@ -212,30 +242,22 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20240530101000-hmleqk8",
-								"updated": "20260714132012"
+								"updated": "20261201155052"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "マーケットプレイスのサンプル GitHub リポジトリ: siyuan-note/bazaar"
+									"Data": "マーケットプレイスのリポジトリ："
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "a",
+									"TextMarkAHref": "https://github.com/siyuan-note/bazaar",
+									"TextMarkTextContent": "siyuan-note/bazaar"
 								}
 							]
 						}
 					]
-				}
-			]
-		},
-		{
-			"ID": "20261107234500-jycrwul",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261107234500-jycrwul",
-				"updated": "20261107234500"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "モバイルテーマでは #keyboardToolbar.keyboard--sheet-open を使用して、アプリがキーボードツールバーと下部メニューまたはダイアログシートを同時に表示する状態のスタイルを設定できます。この状態はアプリの表示設定に従い、このクラスから派生したテーマスタイルには影響されません。ツールバーが非表示になるか、すべてのシートが閉じると、このクラスは削除されます。"
 				}
 			]
 		},
@@ -296,17 +318,31 @@
 							},
 							"Children": [
 								{
-									"Type": "NodeText",
-									"Data": "プラグインや外部拡張機能が "
-								},
-								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "code",
 									"TextMarkTextContent": "data"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ ディレクトリ内のファイルの直接的な読み書きを必要とする場合はカーネル API を使用し、"
+									"Data": " 内のファイルは "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "/api/file/getFile"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " などカーネルの "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "/api/file/*"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " API で読み書きします。同期時のデータ消失やクラウドの破損を防ぐため、"
 								},
 								{
 									"Type": "NodeTextMark",
@@ -320,33 +356,11 @@
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "strong",
-									"TextMarkTextContent": "やその他の electron や nodejs の API を直接呼び出さないでください"
+									"TextMarkTextContent": "などの Electron や Node.js のファイル API を直接使わないでください"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "。そうすると同期中のデータ損失やクラウドデータの破損につながる可能性があります。関連 API は "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "/api/file/*"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ (例: "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "/api/file/getFile"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​) にあります。"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "暗号化ノートブック内の永続ファイルは、これらの raw ファイル API では読み書きできません。ロックを解除してから、対応するドキュメント、ブロック、アセットの API を使用してください。詳しくは"
+									"Data": "。"
 								},
 								{
 									"Type": "NodeTextMark",
@@ -354,6 +368,10 @@
 									"TextMarkBlockRefID": "20260907120000-cryja01",
 									"TextMarkBlockRefSubtype": "d",
 									"TextMarkTextContent": "暗号化ノートブック"
+								},
+								{
+									"Type": "NodeText",
+									"Data": "ではファイルを直接操作できません。ロックを解除し、ドキュメント、ブロック、リソース用の API を使います"
 								}
 							]
 						}
@@ -383,7 +401,16 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "SiYuan でデイリーノートを作成すると、通常のドキュメントと区別するために custom-dailynote-yyyymmdd 属性が自動的にドキュメントに追加されます"
+									"Data": "SiYuan はドキュメント属性 "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "custom-dailynote-yyyymmdd"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " でデイリーノートを識別します"
 								}
 							]
 						},
@@ -399,21 +426,6 @@
 								{
 									"Type": "NodeBlockquoteMarker",
 									"Data": ">"
-								},
-								{
-									"ID": "20240530101000-8vs5yaq",
-									"Type": "NodeParagraph",
-									"Properties": {
-										"ID": "20240530101000-v3xpnln",
-										"id": "20240530101000-8vs5yaq",
-										"updated": "20260804235500"
-									},
-									"Children": [
-										{
-											"Type": "NodeText",
-											"Data": "詳細は GitHub Issue #9807 を参照してください"
-										}
-									]
 								}
 							]
 						},
@@ -428,7 +440,25 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "デイリーノートを作成する機能を開発する場合は以下の点に注意してください:"
+									"Data": "例えば 2026 年 5 月 4 日のデイリーノートなら、属性名は "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "custom-dailynote-20260504"
+								},
+								{
+									"Type": "NodeText",
+									"Data": "、値は "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "20260504"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " です"
 								}
 							]
 						},
@@ -465,17 +495,13 @@
 											},
 											"Children": [
 												{
-													"Type": "NodeText",
-													"Data": "デイリーノートを作成するために "
-												},
-												{
 													"Type": "NodeTextMark",
 													"TextMarkType": "code",
 													"TextMarkTextContent": "/api/filetree/createDailyNote"
 												},
 												{
 													"Type": "NodeText",
-													"Data": "​ を呼び出した場合、この属性は自動的にドキュメントに追加されます"
+													"Data": " で作成すると属性が自動的に追加されます"
 												}
 											]
 										}
@@ -504,17 +530,13 @@
 											},
 											"Children": [
 												{
-													"Type": "NodeText",
-													"Data": "​"
-												},
-												{
 													"Type": "NodeTextMark",
 													"TextMarkType": "code",
 													"TextMarkTextContent": "createDocWithMd"
 												},
 												{
 													"Type": "NodeText",
-													"Data": "​ API を使用してデイリーノートを作成する場合などは、この属性が自動的に追加されません。そのため、この属性を追加するコードも実装してください"
+													"Data": " など通常のドキュメント作成 API を使う場合は、属性を自分で追加してください"
 												}
 											]
 										}
@@ -523,6 +545,127 @@
 							]
 						}
 					]
+				}
+			]
+		},
+		{
+			"ID": "20261209090000-sh2193h",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261209090000-sh2193h",
+				"updated": "20261209090000"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "プラグインのモバイル用ボトムシート"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261209090000-sh2193p",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261209090000-sh2193p",
+				"updated": "20261209090000"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "独自の内容をモバイル版のボトムシートに表示するには、"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "siyuan"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " から "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "openMobileSheetDialog"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " をインポートします。確認や入力には、"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "confirm"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " または "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "openInputDialog"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " のオプションで "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "mobileSheet: true"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " を指定します。デスクトップ版や "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "new Dialog(...)"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " を直接使った場合は通常のダイアログになります。"
+				}
+			]
+		},
+		{
+			"ID": "20261128154354-f0lld81",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128154354-f0lld81",
+				"updated": "20261128154354"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "モバイルテーマの参考"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261107234500-jycrwul",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261107234500-jycrwul",
+				"updated": "20261128154408"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "キーボードツールバーと下部メニューやダイアログシートが同時に表示されるときは、"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "#keyboardToolbar.keyboard--sheet-open"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " でツールバーのスタイルを指定できます。アプリがツールバーを隠すか最後のシートを閉じると、クラスは削除されます。このクラスを使ったテーマのスタイルは、アプリの表示判定に影響しません。"
 				}
 			]
 		},

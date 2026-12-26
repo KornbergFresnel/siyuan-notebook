@@ -7,9 +7,23 @@
 		"id": "20240530101000-xc13cm6",
 		"title": "ブックマークとタグ",
 		"type": "doc",
-		"updated": "20261116220110"
+		"updated": "20261128142011"
 	},
 	"Children": [
+		{
+			"ID": "20261128142011-g05g59y",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128142011-g05g59y",
+				"updated": "20261128142011"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "よく読み返すブロックにはブックマークを付けます。複数のノートの内容をテーマごとにまとめるには、タグが便利です。"
+				}
+			]
+		},
 		{
 			"ID": "20240530101000-hprjkt6",
 			"Type": "NodeHeading",
@@ -37,7 +51,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "コンテンツブロックをブックマークに追加するには、ブロックメニューから属性を開いてブックマークの名前を設定します。"
+					"Data": "ブロックアイコンのメニューから属性パネルを開き、ブックマーク名を入力します。"
 				}
 			]
 		},
@@ -98,7 +112,7 @@
 			"Properties": {
 				"ID": "20240530101000-jxde0hd",
 				"id": "20240530101000-hm4v83l",
-				"updated": "20261116220110"
+				"updated": "20261128144608"
 			},
 			"Children": [
 				{
@@ -108,44 +122,40 @@
 			]
 		},
 		{
+			"ID": "20261128142011-83de1q1",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128142011-83de1q1",
+				"updated": "20261128142011"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "タグを直接入力するには、エディターの設定でインラインタグ構文を有効にします。"
+				}
+			]
+		},
+		{
 			"ID": "20240530101000-3km22xj",
 			"Type": "NodeParagraph",
 			"Properties": {
 				"ID": "20240530101000-qec15ab",
 				"id": "20240530101000-3km22xj",
-				"updated": "20261024163013"
+				"updated": "20261128142011"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "タグはコンテンツブロックにマークを付けるためのもので、タグとなる文字列を選択してフローティングツールバーからタグ付けするか、文字列の前後を "
+					"Data": "タグ名の前後に # を付けます。たとえば "
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "code",
-					"TextMarkTextContent": "#タグ名#"
+					"TextMarkTextContent": "#読書#"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​ のように囲みます (これは、"
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "設定"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " - "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "エディタ"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " の Markdown インラインタグ構文が有効である有効である必要があります)。"
+					"Data": " と入力すると、そのブロックに「読書」タグが付きます。"
 				}
 			]
 		},
@@ -160,7 +170,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "タグは階層構造をサポートしているため、コンテンツブロックを簡単に分類・整理できます。異なる階層を区切るには "
+					"Data": "タグの階層は "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -169,16 +179,16 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​ を使用します (例: "
+					"Data": " で区切ります。たとえば "
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "code",
-					"TextMarkTextContent": "#A/B/C#"
+					"TextMarkTextContent": "#読書/文学#"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​)。"
+					"Data": " と入力すると、「読書」の下に「文学」が表示されます。"
 				}
 			]
 		},
@@ -233,66 +243,25 @@
 			]
 		},
 		{
-			"ID": "20261118205131-28a04da",
+			"ID": "20261124191611-x4j8c1r",
 			"Type": "NodeParagraph",
 			"Properties": {
-				"id": "20261118205131-28a04da",
-				"updated": "20261118205131"
+				"id": "20261124191611-x4j8c1r",
+				"updated": "20261124191611"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "タグパネルで "
+					"Data": "モバイルでは文書上部の "
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "kbd",
-					"TextMarkTextContent": "並べ替え"
+					"TextMarkTextContent": "タグを追加"
 				},
 				{
 					"Type": "NodeText",
-					"Data": " - "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "カスタムソート"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " を選ぶと、タグの行をドラッグして同じ階層内で並べ替えられます。モバイルではタグの行を長押ししてからドラッグします。カスタム順序はワークスペースデータとともに保存されます。タグパネルでタグを削除した後に同じ名前で作成し直すと、同じ階層で並び順が保存されているタグの後に表示されます。タグの絞り込み中は、絞り込みを解除してから並べ替えてください。"
-				}
-			]
-		},
-		{
-			"ID": "20261118220329-f3816c6",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261118220329-f3816c6",
-				"updated": "20261118220329"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "タグパネルで "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "並べ替え"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " - "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "最近追加"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " を選ぶと、同じ階層のタグが文書やコンテンツブロックに最後に追加された順に並びます。追加時刻が不明なタグは末尾に表示されます。"
+					"Data": " から文書全体にタグを付けられます。"
 				}
 			]
 		},
@@ -529,6 +498,85 @@
 				"id": "20240530101000-mncd4tp",
 				"updated": "20240530101000"
 			}
+		},
+		{
+			"ID": "20261128142011-o7z8oon",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128142011-o7z8oon",
+				"updated": "20261128142011"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "タグの並べ替え参照"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261118205131-28a04da",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261118205131-28a04da",
+				"updated": "20261128144608"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "タグパネルで "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "並べ替え"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "カスタムソート"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " を選ぶと、タグの行をドラッグして同じ階層内で並べ替えられます。モバイルではタグの行を長押ししてからドラッグします。カスタム順序はワークスペースデータとともに保存されます。タグパネルでタグを削除した後に同じ名前で作成し直すと、同じ階層で並び順が保存されているタグの後に表示されます。タグの絞り込み中は、絞り込みを解除してから並べ替えてください。"
+				}
+			]
+		},
+		{
+			"ID": "20261118220329-f3816c6",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261118220329-f3816c6",
+				"updated": "20261128144608"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "タグパネルで "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "並べ替え"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "最近追加"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " を選ぶと、同じ階層のタグが文書やコンテンツブロックに最後に追加された順に並びます。追加時刻が不明なタグは末尾に表示されます。"
+				}
+			]
 		}
 	]
 }

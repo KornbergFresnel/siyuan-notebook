@@ -2,19 +2,60 @@ import * as assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {createSourceFile, forEachChild, isCallExpression, isVariableStatement, Node, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, isCallExpression, isVariableStatement, Node, ScriptTarget, transpileModule} from "../../testSupport/typescript.mjs";
 import * as gutterVisibility from "../../protyle/ui/gutterVisibility";
 import * as touchSelection from "./touchSelection";
 
 const {setGutterTouchDragging} = gutterVisibility;
-const source = createSourceFile("keyboardToolbar.ts", readFileSync("src/mobile/util/keyboardToolbar.ts", "utf8"),
-    ScriptTarget.Latest, true);
+const source = createSourceFile("keyboardToolbar.ts", readFileSync("src/mobile/util/keyboardToolbar.ts", "utf8"));
 const declaration = source.statements.find(node => isVariableStatement(node) &&
     node.declarationList.declarations.some(item => item.name.getText(source) === "hideKeyboardToolbarByApp"));
 assert.ok(declaration);
 const compiled = transpileModule(`${declaration.getText(source).replace(/^export /, "")}\nhideKeyboardToolbarByApp;`, {
     compilerOptions: {target: ScriptTarget.ES2021},
 }).outputText;
+
+test("keyboard card creation uses the editable block at the caret only in an ordinary notebook", () => {
+    const declaration = source.statements.find(node => isVariableStatement(node) &&
+        node.declarationList.declarations.some(item => item.name.getText(source) === "getMobileCardCreationBlockID"));
+    assert.ok(declaration);
+    const code = transpileModule(`${declaration.getText(source)}\ngetMobileCardCreationBlockID;`, {
+        compilerOptions: {target: ScriptTarget.ES2021},
+    }).outputText;
+    const editor = {};
+    const node = {isConnected: true};
+    let owner = editor;
+    let embedded = false;
+    let type = "NodeParagraph";
+    const config = {readonly: false};
+    const getBlockID = runInNewContext(code, {
+        window: {siyuan: {config}},
+        isEncryptedBox: (notebookId: string) => notebookId === "encrypted",
+        hasClosestByClassName: () => owner,
+        hasClosestBlock: () => ({
+            getAttribute: (name: string) => name === "data-type" ? type : "sample-block",
+            closest: () => embedded,
+        }),
+    });
+    const protyle = {block: {rootID: "doc"}, notebookId: "ordinary", wysiwyg: {element: editor}};
+    const caret = {startContainer: node, collapsed: true};
+    assert.equal(getBlockID(protyle, caret), "sample-block");
+    assert.equal(getBlockID({...protyle, notebookId: "encrypted"}, caret), undefined);
+    assert.equal(getBlockID(protyle, {...caret, collapsed: false}), undefined);
+    assert.equal(getBlockID({...protyle, disabled: true}, caret), undefined);
+    assert.equal(getBlockID({...protyle, lite: true}, caret), undefined);
+    config.readonly = true;
+    assert.equal(getBlockID(protyle, caret), undefined);
+    config.readonly = false;
+    embedded = true;
+    assert.equal(getBlockID(protyle, caret), undefined);
+    embedded = false;
+    type = "NodeThematicBreak";
+    assert.equal(getBlockID(protyle, caret), undefined);
+    type = "NodeParagraph";
+    owner = {};
+    assert.equal(getBlockID(protyle, caret), undefined);
+});
 
 const fixture = () => {
     const gutter = {} as HTMLElement;
@@ -91,7 +132,7 @@ test("mobile emoji insertion replaces the insert menu without restoring the keyb
             node.arguments[0].getText(source).includes('"touchend"')) {
             handler = node.arguments[1].getText(source);
         }
-        forEachChild(node, visit);
+        node.forEachChild(visit);
     };
     visit(source);
     assert.ok(handler);

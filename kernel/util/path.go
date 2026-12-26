@@ -325,7 +325,7 @@ func IsAssetLinkDest(dest []byte, includeServePath bool) bool {
 }
 
 var (
-	SiYuanAssetsImage = []string{".apng", ".ico", ".cur", ".jpg", ".jpe", ".jpeg", ".jfif", ".pjp", ".pjpeg", ".png", ".gif", ".webp", ".bmp", ".svg", ".avif", ".tiff", ".tif", ".heic", ".heif"}
+	SiYuanAssetsImage = []string{".apng", ".ico", ".cur", ".jpg", ".jpe", ".jpeg", ".jfif", ".pjp", ".pjpeg", ".png", ".gif", ".webp", ".bmp", ".svg", ".avif", ".jxl", ".tiff", ".tif", ".heic", ".heif"}
 	SiYuanAssetsAudio = []string{".mp3", ".wav", ".ogg", ".m4a", ".aac", ".flac"}
 	SiYuanAssetsVideo = []string{".mov", ".weba", ".mkv", ".mp4", ".webm"}
 )
@@ -397,6 +397,31 @@ func GetAbsPathInWorkspace(relPath string) (string, error) {
 
 func IsAbsPathInWorkspace(absPath string) bool {
 	return gulu.File.IsSubPath(WorkspaceDir, absPath)
+}
+
+// WorkspaceAncestor 返回工作空间的父级冲突目录。移动端沙箱根目录可能留有旧版 iOS 配置，不能视为工作空间。
+func WorkspaceAncestor(path string, registered []string, base string) string {
+	for dir := filepath.Dir(path); dir != base && dir != filepath.Dir(dir); dir = filepath.Dir(dir) {
+		for _, other := range registered {
+			if rel, err := filepath.Rel(dir, other); err == nil && rel == "." {
+				return dir
+			}
+		}
+		if IsWorkspaceDir(dir) {
+			return dir
+		}
+	}
+	return ""
+}
+
+// ContainsWorkspace 判断是否包含其他工作空间，避免把同名前缀的兄弟目录当成子目录。
+func ContainsWorkspace(path string, registered []string) bool {
+	for _, other := range registered {
+		if rel, err := filepath.Rel(path, other); err == nil && rel != "." && filepath.IsLocal(rel) {
+			return true
+		}
+	}
+	return false
 }
 
 // IsWorkspaceDir 判断指定目录是否是工作空间目录。
@@ -812,16 +837,7 @@ func isSensitivePath(p string, htmlAsset bool) bool {
 		}
 	}
 
-	// 工作空间/conf 目录（小写比较）
-	workspaceConfPrefix := strings.ToLower(filepath.Join(workspaceDir, "conf"))
-	if strings.HasPrefix(toCheckPathLower, workspaceConfPrefix) {
-		return true
-	}
-
-	// 只允许导出工作空间/temp/export 目录，不允许导出工作空间/temp 目录（小写比较）
-	workspaceTempExportPrefix := strings.ToLower(filepath.Join(workspaceDir, "temp", "export"))
-	workspaceTempPrefix := strings.ToLower(filepath.Join(workspaceDir, "temp"))
-	if strings.HasPrefix(toCheckPathLower, workspaceTempPrefix) && !strings.HasPrefix(toCheckPathLower, workspaceTempExportPrefix) {
+	if isPrivateWorkspacePath(workspaceDir, p) {
 		return true
 	}
 
@@ -875,6 +891,48 @@ func isSensitivePath(p string, htmlAsset bool) bool {
 		if strings.HasPrefix(toCheckNameLower, np) {
 			return true
 		}
+	}
+	return false
+}
+
+func isPrivateWorkspacePath(workspaceDir, p string) bool {
+	const sep = string(filepath.Separator)
+	clean := filepath.Clean(p)
+	rel, err := filepath.Rel(strings.ToLower(workspaceDir), strings.ToLower(clean))
+	if err != nil {
+		return false
+	}
+	first, rest, _ := strings.Cut(rel, sep)
+	if runtime.GOOS == "windows" {
+		// Win32 的尾部点、空格和流名称仍可能引用同一个私有目录。
+		first, _, _ = strings.Cut(first, ":")
+		first = strings.TrimRight(first, ". ")
+	}
+	switch first {
+	case "conf":
+		return true
+	case "temp":
+		export, descendants, _ := strings.Cut(rest, sep)
+		if export != "export" {
+			return true
+		}
+		exportDir := filepath.Join(workspaceDir, "temp", "export")
+		if clean == exportDir || strings.HasPrefix(clean, exportDir+sep) {
+			return false
+		}
+		// 大小写规则取决于实际卷及目录。只有两种拼写指向同一导出目录时才放行。
+		candidate := clean
+		if descendants != "" {
+			for range strings.SplitSeq(descendants, sep) {
+				candidate = filepath.Dir(candidate)
+			}
+		}
+		expected, err := os.Stat(exportDir)
+		if err != nil || !expected.IsDir() {
+			return true
+		}
+		actual, err := os.Stat(candidate)
+		return err != nil || !os.SameFile(expected, actual)
 	}
 	return false
 }

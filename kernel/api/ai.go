@@ -13,6 +13,7 @@ import (
 
 	"github.com/88250/gulu"
 	"github.com/gin-gonic/gin"
+	"github.com/sashabaranov/go-openai"
 	"github.com/siyuan-note/logging"
 	"github.com/siyuan-note/siyuan/kernel/apicontract"
 	"github.com/siyuan-note/siyuan/kernel/chatgpt"
@@ -81,24 +82,65 @@ func resolveAIProvider(request apicontract.AIProviderRequest) (*conf.Provider, e
 	return nil, errors.New("provider not found")
 }
 
-var chatGPT = contractHandler(apicontract.AIChatGPT, chatGPTContract)
+var aiChat = contractHandler(apicontract.AIChat, aiChatContract)
 
-func chatGPTContract(c *gin.Context, req apicontract.AIMessageRequest) apicontract.Response[string] {
-
+func aiChatContract(c *gin.Context, req apicontract.AIMessageRequest) apicontract.Response[string] {
+	if req.ModelID == model.BuiltinAIModelID {
+		if req.Msg == "Clear context" {
+			return apicontract.Success("")
+		}
+		return builtinAILegacyCompletion(c, req.BuiltinRequestKey, req.Msg, false)
+	}
 	return apicontract.Success(model.ChatGPT(req.Msg))
 }
 
-var chatGPTWithAction = contractHandler(apicontract.AIChatGPTWithAction, chatGPTWithActionContract)
+var aiChatWithAction = contractHandler(apicontract.AIChatWithAction, aiChatWithActionContract)
 
-func chatGPTWithActionContract(c *gin.Context, req apicontract.AIActionRequest) apicontract.Response[string] {
+func aiChatWithActionContract(c *gin.Context, req apicontract.AIActionRequest) apicontract.Response[string] {
+	if req.ModelID == model.BuiltinAIModelID {
+		if req.Action == "Clear context" {
+			return apicontract.Success("")
+		}
+		prompt, err := builtinAIEditorPrompt(c, req.IDs, "", req.Action)
+		if err != nil {
+			return apicontract.Failure[string](-1, model.BuiltinAIErrorReason(err))
+		}
+		return builtinAILegacyCompletion(c, req.BuiltinRequestKey, prompt, req.Background)
+	}
+	return apicontract.Success(model.ChatGPTWithAction(req.IDs, req.Action, req.Background))
+}
 
-	return apicontract.Success(model.ChatGPTWithAction(req.IDs, req.Action))
+func builtinAILegacyCompletion(c *gin.Context, key, prompt string, background bool) apicontract.Response[string] {
+	round, err := builtinAIDirectRound(c.Request.Context(), key, "high")
+	if err != nil {
+		return apicontract.Failure[string](-1, model.BuiltinAIErrorReason(err))
+	}
+	response, err := model.ChatGPTWithBuiltinRound(c.Request.Context(), prompt, round, background)
+	if err != nil {
+		return apicontract.Failure[string](-1, model.BuiltinAIErrorReason(err))
+	}
+	return apicontract.Success(response)
 }
 
 var aiEditorChat = contractHandler(apicontract.AIEditorChat, aiEditorChatContract, aiProviderAdmission)
 
 func aiEditorChatContract(c *gin.Context, request apicontract.AIEditorChatRequest) apicontract.Response[apicontract.Null] {
 	req := aiEditorRequest(request)
+	if request.ModelID == model.BuiltinAIModelID {
+		prompt, err := builtinAIEditorPrompt(c, request.IDs, request.Input, request.Action)
+		if err != nil {
+			return apicontract.Failure[apicontract.Null](-1, err.Error())
+		}
+		effort := model.Conf.LoadAI().Editing.ReasoningEffort
+		if request.ReasoningEffort != nil {
+			effort = *request.ReasoningEffort
+		}
+		round, err := builtinAIDirectRound(c.Request.Context(), request.BuiltinRequestKey, effort)
+		if err != nil {
+			return apicontract.Failure[apicontract.Null](-1, err.Error())
+		}
+		req.Options.Builtin = &model.AIEditorBuiltinMaterial{Prompt: prompt, Round: round}
+	}
 	stream, err := model.NewAIEditorChatStream(c.Request.Context(), req.IDs, req.Input, req.Action, req.History, req.Options)
 	if nil != err {
 		return apicontract.Failure[apicontract.Null](-1, err.Error())
@@ -210,24 +252,32 @@ func removeAIEditorActionContract(c *gin.Context, req apicontract.AIEditorAction
 var testModel = contractHandler(apicontract.AITestModel, testModelContract)
 
 func testModelContract(c *gin.Context, req apicontract.AIModelRequest) apicontract.Response[apicontract.AIModelTestData] {
-
-	// 支持已保存的 Provider ID 和详情页尚未保存的草稿配置。
-	provider, err := resolveAIProvider(req.AIProviderRequest)
-	if err != nil {
-		return apicontract.Failure[apicontract.AIModelTestData](-1, err.Error())
-	}
-
-	if util.IsClaudeCodeProtocol(provider.Protocol) {
-		return testClaudeCodeModel(provider, req.Model)
-	}
-
 	var available []string
 	var matched bool
-	if provider.AuthType == "chatgpt" {
-		available, matched, err = testChatGPTModel(c.Request.Context(), provider, req.Model)
+	var err error
+	var provider *conf.Provider
+	if req.ModelID == model.BuiltinAIModelID {
+		available, matched, err = testBuiltinAIModel(c, req)
 	} else {
-		available, matched, err = util.TestModel(
-			provider.APIKey, provider.BaseURL, provider.Protocol, req.Model, provider.RequestTimeout, model.ResolveAIProviderHeaders(provider))
+		// 限制渠道仅允许明确授权的内置检测，拒绝在本入口执行自配检测。
+		if util.CurrentAIModelPolicy() != util.AIModelsFull {
+			return apicontract.Failure[apicontract.AIModelTestData](-1, util.I18nTerm(model.Conf.Lang, "agentCapabilitiesUnavailable"))
+		}
+		// 支持已保存的 Provider ID 和详情页尚未保存的草稿配置。
+		var resolveErr error
+		provider, resolveErr = resolveAIProvider(req.AIProviderRequest)
+		if resolveErr != nil {
+			return apicontract.Failure[apicontract.AIModelTestData](-1, resolveErr.Error())
+		}
+		if util.IsClaudeCodeProtocol(provider.Protocol) {
+			return testClaudeCodeModel(provider, req.Model)
+		}
+		if provider.AuthType == "chatgpt" {
+			available, matched, err = testChatGPTModel(c.Request.Context(), provider, req.Model)
+		} else {
+			available, matched, err = util.TestModel(
+				provider.APIKey, provider.BaseURL, provider.Protocol, req.Model, provider.RequestTimeout, model.ResolveAIProviderHeaders(provider))
+		}
 	}
 	// 可用模型清单裁剪到前 50 条，避免响应体过大
 	if 50 < len(available) {
@@ -238,7 +288,11 @@ func testModelContract(c *gin.Context, req apicontract.AIModelRequest) apicontra
 	result := apicontract.AIModelTestData{Available: available, Matched: matched}
 	if nil != err {
 		// 生成请求失败时如实回传服务端错误，避免与「模型不在可用清单」的提示混淆
-		message := aiTestModelFailureMessage(provider.BaseURL, err)
+		baseURL := ""
+		if nil != provider {
+			baseURL = provider.BaseURL
+		}
+		message := aiTestModelFailureMessage(baseURL, err)
 		result.Msg = &message
 		logging.LogErrorf("test model [%s] failed: %s", req.Model, err)
 	}
@@ -287,10 +341,40 @@ func aiTestModelFailureMessage(baseURL string, err error) string {
 	if !util.IsZhipuCodingPlanBillingError(baseURL, err) {
 		return message
 	}
-	if hint := model.Conf.Language(482); "" != hint {
+	if hint := model.Conf.Language(513); "" != hint {
 		message += " " + hint
 	}
 	return message
+}
+
+func testBuiltinAIModel(c *gin.Context, req apicontract.AIModelRequest) ([]string, bool, error) {
+	available := []string{}
+	if util.ReadOnly {
+		return available, false, &model.BuiltinAICloudError{Reason: "FORBIDDEN"}
+	}
+	if req.Model != model.BuiltinAIModel || req.Provider != "" || req.ProviderConfig != nil || req.ProviderError() != nil {
+		return available, false, &model.BuiltinAICloudError{Reason: "INVALID_REQUEST"}
+	}
+	round, err := builtinAIDirectRound(c.Request.Context(), req.BuiltinRequestKey, "high")
+	if err != nil {
+		return available, false, &model.BuiltinAICloudError{Reason: model.BuiltinAIErrorReason(err)}
+	}
+	provider, selection := model.BuiltinAIProviderModel()
+	client := model.NewBuiltinAIProviderClient(func(context.Context, openai.ChatCompletionRequest) (model.BuiltinAIRound, error) {
+		return round, nil
+	})
+	response, err := util.CreateOpenAICompletion(c.Request.Context(), client, provider.Protocol, openai.ChatCompletionRequest{
+		Model: selection.Name, MaxCompletionTokens: 256,
+		Messages: []openai.ChatCompletionMessage{{Role: openai.ChatMessageRoleUser, Content: builtinAIModelTestPrompt}},
+	}, nil)
+	if err != nil {
+		return available, false, &model.BuiltinAICloudError{Reason: model.BuiltinAIErrorReason(err)}
+	}
+	if len(response.Choices) != 1 || len(response.Choices[0].Message.ToolCalls) != 0 ||
+		(response.Choices[0].FinishReason != openai.FinishReasonStop && response.Choices[0].FinishReason != openai.FinishReasonLength) {
+		return available, false, &model.BuiltinAICloudError{Reason: "INVALID_STREAM"}
+	}
+	return []string{selection.Name}, true, nil
 }
 
 // testEmbeddingModel 测试嵌入模型可用性。直接读取已保存的 Embedding 配置，
@@ -363,7 +447,7 @@ func listModelsContract(c *gin.Context, req apicontract.AIProviderRequest) apico
 
 	if util.IsClaudeCodeProtocol(provider.Protocol) {
 		// 本机命令行的可用模型由命令行自身管理，不提供服务端清单
-		message := model.Conf.Language(479)
+		message := model.Conf.Language(510)
 		return apicontract.Success(apicontract.AIModelsData{Models: []string{}, ContextLengths: map[string]int{}, Msg: &message})
 	}
 

@@ -5,7 +5,7 @@ import {tmpdir} from "node:os";
 import * as path from "node:path";
 import {test} from "node:test";
 import {promisify} from "node:util";
-import {createSourceFile, isClassDeclaration, isVariableStatement, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, getNameOfDeclaration, isClassDeclaration, isVariableStatement, ScriptTarget, transpileModule} from "../../testSupport/typescript.mjs";
 
 const browserCases = async (source: string, css: string) => {
     const check: typeof assert = require("node:assert/strict");
@@ -13,7 +13,8 @@ const browserCases = async (source: string, css: string) => {
         "\nreturn {LargeTableVirtualizer, cleanTableVirtualizationHTML, protectLuteTableVirtualization, " +
         "restoreTableVirtualizationDOM, getTableVirtualizationHTML, getTableVirtualCellIndex, setTableCellRichEventTarget, " +
         "getTableVirtualRowIndex, getVirtualTableGrid, setTableVirtualSelection, TableGridCache, buildTableGrid, getTableGridRect, searchMarkRender, " +
-        "cleanBlockSelectionModeOperations, createEditor: protyle => new VirtualizedEditor(protyle)};")({TIMEOUT_TRANSITION: 0}, () => false) as
+        "cleanBlockSelectionModeOperations, createEditor: protyle => new VirtualizedEditor(protyle)};")(
+        {TIMEOUT_TRANSITION: 0, CUSTOM_SY_TABLE_FIT_WIDTH: "custom-sy-table-fit-width"}, () => false) as
         typeof import("./tableVirtualization") & typeof import("../util/tableVirtualizationDOM") &
         typeof import("../util/tableCellRichContext") & typeof import("../util/tableGridCache") &
         typeof import("../util/table") & typeof import("../render/searchMarkRender") & {
@@ -296,6 +297,30 @@ body {margin:0; --b3-theme-surface-lighter:#ddd; --b3-font-size-editor:16px; --b
         f.destroy();
     }
     {
+        const f = fixture(350);
+        await tick();
+        reduced(f.table);
+        const node = f.table.closest(".table");
+        const naturalWidth = f.table.getBoundingClientRect().width;
+        node.setAttribute("custom-sy-table-fit-width", "true");
+        await tick();
+        const dimensions = () => [Math.round(f.table.getBoundingClientRect().width), f.table.parentElement.clientWidth];
+        const checkFit = (message: string) => {
+            const [tableWidth, viewportWidth] = dimensions();
+            check.ok(Math.abs(tableWidth - viewportWidth) <= 1, `${message}: table=${tableWidth}, viewport=${viewportWidth}`);
+        };
+        checkFit("fit width replaces the cached intrinsic width");
+        f.viewport.style.width = "480px";
+        await new Promise(resolve => setTimeout(resolve, 250));
+        await tick();
+        checkFit("fit width remeasures virtual rows after a viewport resize");
+        node.removeAttribute("custom-sy-table-fit-width");
+        await tick();
+        check.ok(Math.abs(f.table.getBoundingClientRect().width - naturalWidth) <= 1,
+            "turning fit width off restores the intrinsic layout");
+        f.destroy();
+    }
+    {
         const f = fixture();
         await tick();
         const cell = f.table.querySelector<HTMLTableCellElement>("tbody td");
@@ -463,7 +488,7 @@ test("large tables retain complete source, editing, selection, search and layout
     const compile = (source: string) => transpileModule(source.replace(/^import [\s\S]*?;\r?\n/gm, "")
         .replace(/^export /gm, ""), {compilerOptions: {target: ScriptTarget.ES2021}}).outputText;
     const extract = (file: string, name: string) => {
-        const source = createSourceFile(file, read(file), ScriptTarget.Latest, true);
+        const source = createSourceFile(file, read(file));
         return compile(source.statements.filter(isVariableStatement).find(statement =>
             statement.declarationList.declarations.some(declaration => declaration.name.getText(source) === name)).getText(source));
     };
@@ -472,9 +497,9 @@ test("large tables retain complete source, editing, selection, search and layout
         "\nconst cleanListMindmapHTML = value => value; const cleanTableCellRichHTML = value => value; " +
         "const cleanBlockSelectionModeHTML = value => value;\n" +
         extract("../util/table.ts", "buildTableGrid") + extract("transaction.ts", "cleanBlockSelectionModeOperations");
-    const wysiwyg = createSourceFile("index.ts", read("index.ts"), ScriptTarget.Latest, true);
+    const wysiwyg = createSourceFile("index.ts", read("index.ts"));
     const prepare = wysiwyg.statements.find(isClassDeclaration).members.find(member =>
-        member.name?.getText(wysiwyg) === "prepareBlockVirtualization");
+        getNameOfDeclaration(member)?.getText(wysiwyg) === "prepareBlockVirtualization");
     const integration = compile(`class VirtualizedEditor {
         tableControl = {getSelectedCells: () => [], hasVirtualCellSelection: () => false};
         pendingInputTimeouts = new Map();

@@ -517,19 +517,16 @@ func OpenRepoSnapshotFile(fileID string) (title, content string, displayInText b
 						return
 					}
 				}
-				// 保留 boxID 前缀，确保 LockBox 清理和 serveRepoDiff 加密校验能命中
-				file.Path = path.Join(repoBoxID, file.Path[strings.Index(file.Path, "assets/"):])
-				if util.IsDisplayableAsset(file.Path) {
-					dir, f := filepath.Split(file.Path)
-					tempRepoDiffDir := filepath.Join(util.TempDir, "repo", "diff", dir)
-					if mkErr := os.MkdirAll(tempRepoDiffDir, 0755); nil != mkErr {
-						logging.LogErrorf("mkdir [%s] failed: %v", tempRepoDiffDir, mkErr)
-					} else {
-						if wrErr := os.WriteFile(filepath.Join(tempRepoDiffDir, f), data, 0644); nil != wrErr {
-							logging.LogErrorf("write file [%s] failed: %v", filepath.Join(tempRepoDiffDir, file.Path), wrErr)
-						}
+				// 预览路径保留 boxID 供锁定清理和加密校验使用，不能改写仓库缓存中的原始路径。
+				previewPath := path.Join(repoBoxID, file.Path[strings.Index(file.Path, "assets/"):])
+				if util.IsDisplayableAsset(previewPath) {
+					content = path.Join("repo", "diff", previewPath)
+					previewFile := filepath.Join(util.TempDir, content)
+					if mkErr := os.MkdirAll(filepath.Dir(previewFile), 0755); nil != mkErr {
+						logging.LogErrorf("mkdir [%s] failed: %v", filepath.Dir(previewFile), mkErr)
+					} else if wrErr := os.WriteFile(previewFile, data, 0644); nil != wrErr {
+						logging.LogErrorf("write file [%s] failed: %v", previewFile, wrErr)
 					}
-					content = path.Join("repo", "diff", file.Path)
 				}
 			} else {
 				content = file.Path
@@ -1445,7 +1442,8 @@ func checkoutRepo(id string) (err error) {
 	}
 	defer checkoutTask.finish(repo, &err)
 
-	util.PushEndlessProgress(Conf.Language(63))
+	progressContext := repoProgressContext(repo, map[string]any{eventbus.CtxPushMsg: eventbus.CtxPushMsgToStatusBar})
+	pushRepoProgress(progressContext, Conf.Language(63))
 
 	CloseWatchAssets()
 	defer WatchAssets()
@@ -1463,6 +1461,7 @@ func checkoutRepo(id string) (err error) {
 		}
 		return checkoutRepoSnapshot(repo, id, func(checkoutErr error) {
 			release()
+			pushRepoProgress(progressContext, Conf.Language(35))
 			fullReindexWithTxFlush(false)
 			if checkoutErr != nil {
 				util.ReloadUI()
@@ -1470,7 +1469,9 @@ func checkoutRepo(id string) (err error) {
 			}
 			appendAgentRollbackEntries()
 			time.Sleep(time.Second)
-			task.AppendAsyncTaskWithDelay(task.ReloadUI, 1*time.Second, util.ReloadUI)
+			task.AppendAsyncTaskWithDelay(task.ReloadUI, time.Second, func() {
+				util.BroadcastByType("main", "reloadui", 0, "", map[string]any{"snapshotRolledBack": true})
+			})
 		})
 	})
 
@@ -1482,7 +1483,7 @@ func checkoutRepo(id string) (err error) {
 func prepareRepoCheckout(repo *dejavu.Repo) (*syncCheckoutTask, error) {
 	checkout := startSyncCheckout(repo)
 	if checkout == nil {
-		return nil, checkoutPrepareRetry()
+		return nil, errSyncCheckoutBusy
 	}
 	// A full restore refreshes all indexes as one operation. Do not release the
 	// guard through incremental sync Applied callbacks or repeat a partial refresh.
@@ -1503,12 +1504,12 @@ func checkoutRepoSnapshot(repo *dejavu.Repo, id string, refresh func(error)) err
 	finishDocTreeChange := cache.BeginDocTreeMutation("")
 	defer finishDocTreeChange()
 	// 恢复会核对实际内容，备份也必须完整校验，保留随后可能被覆盖的当前数据。
-	if _, err := repo.IndexWithOptions("Backup before checkout", false,
-		map[string]any{eventbus.CtxPushMsg: eventbus.CtxPushMsgToStatusBarAndProgress},
+	ctx := repoProgressContext(repo, map[string]any{eventbus.CtxPushMsg: eventbus.CtxPushMsgToStatusBar})
+	if _, err := repo.IndexWithOptions("Backup before checkout", false, ctx,
 		dejavu.IndexOptions{FullCheck: true}); err != nil {
 		return &dejavu.CheckoutError{Stage: "backup", Err: err}
 	}
-	upserts, removes, err := repo.Checkout(id, map[string]any{eventbus.CtxPushMsg: eventbus.CtxPushMsgToStatusBarAndProgress})
+	upserts, removes, err := repo.Checkout(id, ctx)
 	if err == nil || !repoCheckoutFailedBeforeApply(err) {
 		memorySyncSourcesChanged(&dejavu.MergeResult{Upserts: upserts, Removes: removes})
 		themes, icons := appearanceChangedPackages(&dejavu.MergeResult{Upserts: upserts, Removes: removes})
@@ -1668,6 +1669,10 @@ func UploadCloudSnapshot(tag, id string) (err error) {
 			return
 		}
 		handleCloudError(err)
+		if errors.Is(err, dejavu.ErrRepoFatal) {
+			logging.LogErrorf("upload cloud snapshot failed: %s", err)
+			return
+		}
 		err = fmt.Errorf(Conf.Language(84), formatRepoErrorMsg(err))
 		return
 	}
@@ -2027,6 +2032,12 @@ func pushSyncStatusBar(msg string) {
 	util.PushStatusBar(msg)
 }
 
+func reportSyncCompletion(start time.Time, err *error) {
+	if *err == nil {
+		pushSyncStatusBar(fmt.Sprintf(Conf.Language(149), time.Since(start).Seconds()))
+	}
+}
+
 func newSyncContext() map[string]any {
 	pushTarget := eventbus.CtxPushMsgToStatusBar
 	if syncStatusBarDisabled() {
@@ -2036,7 +2047,10 @@ func newSyncContext() map[string]any {
 }
 
 func formatSyncRepoErrorMsg(err error) string {
-	if errors.Is(err, context.Canceled) {
+	if IsSyncCloudPending(err) {
+		return Conf.Language(482)
+	}
+	if isSyncCanceled(err) {
 		return Conf.Language(433)
 	}
 	if conf.ProviderSiYuan == Conf.Sync.Load().Provider && errors.Is(err, dejavu.ErrCloudStorageSizeExceeded) {
@@ -2082,30 +2096,31 @@ func syncRepoDownloadWithDecision(decisions []SyncSourceDecision) (err error) {
 	if err != nil {
 		return err
 	}
+	start := time.Now()
+	defer reportSyncCompletion(start, &err)
 	checkoutTask := startSyncCheckout(repo)
 	defer checkoutTask.finish(repo, &err)
 	if len(decisions) > 0 {
 		if checkoutTask == nil {
-			return checkoutPrepareRetry()
+			return errSyncCheckoutBusy
 		}
 		if err = checkoutTask.prepareApply(); err != nil {
 			return
 		}
 	}
 	defer finishAssetDownloadRecovery(repo, &err)
-	start := time.Now()
 	indexStart := time.Now()
 	if len(decisions) > 0 {
 		err = indexRepoForSourceDecision(repo, false)
 	} else {
-		_, _, err = indexRepoBeforeCloudSync0(checkoutTask.indexContext(context.Background()), repo)
+		_, err = indexRepoBeforeCloudSync0(checkoutTask.indexContext(context.Background()), repo, nil)
 	}
 	indexElapsed := time.Since(indexStart)
 	if err != nil {
 		planSyncAfter(fixSyncInterval)
 
 		logging.LogErrorf("sync data repo download failed: %s", err)
-		msg := fmt.Sprintf(Conf.Language(80), formatRepoErrorMsg(err))
+		msg := formatSyncRepoErrorMsg(err)
 		UpdateSyncConf(func(s *conf.Sync) { s.Stat = msg })
 		pushSyncStatusBar(msg)
 		err = pushSyncError(msg, err)
@@ -2114,7 +2129,7 @@ func syncRepoDownloadWithDecision(decisions []SyncSourceDecision) (err error) {
 
 	beforeSyncPetals := getPetals()
 
-	syncContext := newSyncContext()
+	syncContext := repoProgressContext(repo, newSyncContext())
 	cloudStart := time.Now()
 	if err = applySyncSourceDecision(syncContext, decisions); err != nil {
 		return
@@ -2134,7 +2149,6 @@ func syncRepoDownloadWithDecision(decisions []SyncSourceDecision) (err error) {
 	}
 
 	resetAutoSyncErrors()
-	pushSyncStatusBar(fmt.Sprintf(Conf.Language(149), elapsed.Seconds()))
 	msg := fmt.Sprintf(Conf.Language(150), trafficStat.UploadFileCount, trafficStat.DownloadFileCount, trafficStat.UploadChunkCount, trafficStat.DownloadChunkCount, humanize.BytesCustomCeil(uint64(trafficStat.UploadBytes), 2), humanize.BytesCustomFloor(uint64(trafficStat.DownloadBytes+trafficStat.PeerDownloadBytes), 2))
 	msg = appendLANSyncTrafficStat(msg, trafficStat)
 	UpdateSyncConf(func(s *conf.Sync) { s.Stat = msg })
@@ -2184,30 +2198,31 @@ func syncRepoUploadWithDecision(decisions []SyncSourceDecision) (err error) {
 	}
 
 	logging.LogInfof("uploading data repo [device=%s, kernel=%s, provider=%d, mode=%s/%t]", Conf.System.Load().ID, KernelID, Conf.Sync.Load().Provider, "u", true)
+	start := time.Now()
+	defer reportSyncCompletion(start, &err)
 	checkoutTask := startSyncCheckout(repo)
 	defer checkoutTask.finish(repo, &err)
 	if len(decisions) > 0 {
 		if checkoutTask == nil {
-			return checkoutPrepareRetry()
+			return errSyncCheckoutBusy
 		}
 		if err = checkoutTask.prepareApply(); err != nil {
 			return
 		}
 	}
 	defer finishAssetDownloadRecovery(repo, &err)
-	start := time.Now()
 	indexStart := time.Now()
 	if len(decisions) > 0 {
 		err = indexRepoForSourceDecision(repo, true)
 	} else {
-		_, _, err = indexRepoBeforeCloudSync(checkoutTask.indexContext(context.Background()), repo)
+		_, err = indexRepoBeforeCloudSync(checkoutTask.indexContext(context.Background()), repo, nil)
 	}
 	indexElapsed := time.Since(indexStart)
 	if err != nil {
 		planSyncAfter(fixSyncInterval)
 
 		logging.LogErrorf("sync data repo upload failed: %s", err)
-		msg := fmt.Sprintf(Conf.Language(80), formatRepoErrorMsg(err))
+		msg := formatSyncRepoErrorMsg(err)
 		UpdateSyncConf(func(s *conf.Sync) { s.Stat = msg })
 		pushSyncStatusBar(msg)
 		if !errors.Is(err, context.Canceled) {
@@ -2216,7 +2231,7 @@ func syncRepoUploadWithDecision(decisions []SyncSourceDecision) (err error) {
 		return
 	}
 
-	syncContext := newSyncContext()
+	syncContext := repoProgressContext(repo, newSyncContext())
 	cloudStart := time.Now()
 	if err = applySyncSourceDecision(syncContext, decisions); err != nil {
 		return
@@ -2238,7 +2253,6 @@ func syncRepoUploadWithDecision(decisions []SyncSourceDecision) (err error) {
 	}
 
 	resetAutoSyncErrors()
-	pushSyncStatusBar(fmt.Sprintf(Conf.Language(149), elapsed.Seconds()))
 	msg := fmt.Sprintf(Conf.Language(150), trafficStat.UploadFileCount, trafficStat.DownloadFileCount, trafficStat.UploadChunkCount, trafficStat.DownloadChunkCount, humanize.BytesCustomCeil(uint64(trafficStat.UploadBytes), 2), humanize.BytesCustomCeil(uint64(trafficStat.DownloadBytes+trafficStat.PeerDownloadBytes), 2))
 	msg = appendLANSyncTrafficStat(msg, trafficStat)
 	UpdateSyncConf(func(s *conf.Sync) { s.Stat = msg })
@@ -2297,7 +2311,7 @@ func bootSyncRepo(complete func(error)) (scheduled bool, err error) {
 		defer logging.Recover()
 
 		start := time.Now()
-		_, _, indexErr = indexRepoBeforeCloudSync(context.Background(), repo)
+		_, indexErr = indexRepoBeforeCloudSync(context.Background(), repo, nil)
 		logging.LogInfof("boot index repo elapsed [%.2fs]", time.Since(start).Seconds())
 	})
 	var cloudLatest *entity.Index
@@ -2308,7 +2322,7 @@ func bootSyncRepo(complete func(error)) (scheduled bool, err error) {
 		start := time.Now()
 		syncContext := newSyncContext()
 		cloudLatest, cloudLatestErr = repo.GetCloudLatestFast(syncContext)
-		if nil != cloudLatestErr && !errors.Is(cloudLatestErr, cloud.ErrCloudObjectNotFound) {
+		if nil != cloudLatestErr {
 			logging.LogErrorf("download cloud latest failed: %s", cloudLatestErr)
 		}
 
@@ -2317,16 +2331,32 @@ func bootSyncRepo(complete func(error)) (scheduled bool, err error) {
 	waitGroup.Wait()
 	if nil != indexErr {
 		err = indexErr
-	} else if nil != cloudLatestErr && !errors.Is(cloudLatestErr, cloud.ErrCloudObjectNotFound) {
+	} else if nil != cloudLatestErr {
 		err = cloudLatestErr
+	} else if cloudLatest == nil {
+		err = cloud.ErrCloudCheckFailed
 	}
 
-	var fetchedFiles []*entity.File
+	// 仅有删除、文件记录已预取或本地有待上传的变更时都可能无需下载文件记录。只有两端快照和已应用的
+	// 同步点一致时才跳过启动后的合并。空云端由仓库返回空 ID，已有引用指向缺失索引时保留读取错误。
+	var upToDate bool
+	if err == nil {
+		var local *entity.Index
+		local, err = repo.Latest()
+		if err == nil && local.ID == cloudLatest.ID {
+			upToDate, err = syncCloudAlreadyApplied(repo.Path, local.ID)
+			if err == nil && upToDate {
+				var changed bool
+				changed, err = repo.SyncSourceChanged()
+				upToDate = !changed
+			}
+		}
+	}
 	var prefetchTraffic *dejavu.DownloadTrafficStat
-	if nil == err {
+	if err == nil && !upToDate && cloudLatest.ID != "" {
 		start := time.Now()
 		syncContext := newSyncContext()
-		fetchedFiles, prefetchTraffic, err = repo.GetSyncCloudFilesWithTraffic(cloudLatest, syncContext)
+		_, prefetchTraffic, err = repo.GetSyncCloudFilesWithTraffic(cloudLatest, syncContext)
 		logging.LogInfof("boot get sync cloud files elapsed [%.2fs]", time.Since(start).Seconds())
 	}
 
@@ -2338,16 +2368,14 @@ func bootSyncRepo(complete func(error)) (scheduled bool, err error) {
 		msg := formatSyncRepoErrorMsg(err)
 		UpdateSyncConf(func(s *conf.Sync) { s.Stat = msg })
 		pushSyncStatusBar(msg)
-		util.PushErrMsg(msg, 0)
+		pushBootSyncError(msg, err)
 		BootSyncSucc.Store(1)
 		return
 	}
 
-	if 1 > len(fetchedFiles) {
+	if upToDate {
 		cleanupSyncedBoxResiduals(nil)
-	}
-
-	if 0 < len(fetchedFiles) {
+	} else {
 		scheduled = true
 		go func() {
 			defer logging.Recover()
@@ -2380,7 +2408,7 @@ func bootSyncRepo(complete func(error)) (scheduled bool, err error) {
 			logging.LogInfof("syncing prepared boot data repo [device=%s, kernel=%s, provider=%d]", Conf.System.Load().ID, KernelID, confSyncSnapshot.Provider)
 			syncStart := time.Now()
 			indexStart := time.Now()
-			_, _, syncErr = indexRepoBeforeCloudSync(context.Background(), repo)
+			_, syncErr = indexRepoBeforeCloudSync(context.Background(), repo, nil)
 			indexElapsed := time.Since(indexStart)
 			if nil == syncErr {
 				syncErr = syncIndexedRepoAfterBootWithDNSRetry(repo, syncStart, indexElapsed, prefetchTraffic)
@@ -2440,46 +2468,8 @@ func syncRepoWithContext(ctx context.Context, exit, byHand bool) (cloudPublished
 		defer finish(&err)
 	}
 	start := time.Now()
-	indexStart := time.Now()
-	_, _, err = indexRepoBeforeCloudSync(ctx, repo)
-	indexElapsed := time.Since(indexStart)
-	if err != nil {
-		recordAutoSyncFailure(err)
-		planSyncAfter(fixSyncInterval)
-
-		logging.LogErrorf("sync data repo failed: %s", err)
-		msg := fmt.Sprintf(Conf.Language(80), formatRepoErrorMsg(err))
-		UpdateSyncConf(func(s *conf.Sync) { s.Stat = msg })
-		pushSyncStatusBar(msg)
-		if !errors.Is(err, context.Canceled) && (1 > autoSyncErrCount.Load() || byHand) {
-			err = pushSyncError(msg, err)
-		}
-		return
-	}
-
-	cloudPublished, err = syncIndexedRepo(repo, exit, byHand, start, indexElapsed, false, nil)
-	return
-}
-
-func syncIndexedRepo(repo *dejavu.Repo, exit, byHand bool, start time.Time, indexElapsed time.Duration, skipCloudPreflight bool, prefetchTraffic *dejavu.DownloadTrafficStat) (cloudPublished bool, err error) {
-	handleCloudError := cloudRepoErrorHandler()
-	defer func() { handleCloudError(err) }()
-	if !exit {
-		checkoutTask := startSyncCheckout(repo)
-		defer checkoutTask.finish(repo, &err)
-		defer finishAssetDownloadRecovery(repo, &err)
-	}
-	beforeSyncPetals := getPetals()
-
 	syncContext := newSyncContext()
-	if skipCloudPreflight {
-		// 启动同步已经读取过云端索引并预取了文件，锁内同步会再次校验最新版本。
-		syncContext["skipCloudPreflight"] = true
-	}
-	cloudStart := time.Now()
-	mergeResult, trafficStat, cloudPublished, err := syncRepoWithPublication(repo, syncContext)
-	cloudElapsed := time.Since(cloudStart)
-	elapsed := time.Since(start)
+	indexElapsed, err := indexRepoBeforeCloudSync(ctx, repo, syncContext)
 	if err != nil {
 		recordAutoSyncFailure(err)
 		planSyncAfter(fixSyncInterval)
@@ -2493,6 +2483,49 @@ func syncIndexedRepo(repo *dejavu.Repo, exit, byHand bool, start time.Time, inde
 		}
 		return
 	}
+
+	cloudPublished, err = syncIndexedRepo(repo, exit, byHand, start, indexElapsed, syncContext, nil)
+	return
+}
+
+func reportSyncRepoFailure(err error, byHand bool) error {
+	logging.LogErrorf("sync data repo failed: %s", err)
+	msg := formatSyncRepoErrorMsg(err)
+	UpdateSyncConf(func(s *conf.Sync) { s.Stat = msg })
+	pushSyncStatusBar(msg)
+	if !errors.Is(err, context.Canceled) && (1 > autoSyncErrCount.Load() || byHand) {
+		return pushSyncError(msg, err)
+	}
+	return err
+}
+
+func syncIndexedRepo(repo *dejavu.Repo, exit, byHand bool, start time.Time, indexElapsed time.Duration, syncContext map[string]any, prefetchTraffic *dejavu.DownloadTrafficStat) (cloudPublished bool, err error) {
+	defer reportSyncCompletion(start, &err)
+	handleCloudError := cloudRepoErrorHandler()
+	defer func() { handleCloudError(err) }()
+	if !exit {
+		checkoutTask := startSyncCheckout(repo)
+		defer checkoutTask.finish(repo, &err)
+		defer finishAssetDownloadRecovery(repo, &err)
+	}
+	beforeSyncPetals := getPetals()
+
+	syncContext = repoProgressContext(repo, syncContext)
+	preflightElapsed := time.Since(start) - indexElapsed
+	cloudStart := time.Now()
+	mergeResult, trafficStat, cloudPublished, err := syncRepoWithPublication(repo, syncContext)
+	cloudElapsed := time.Since(cloudStart)
+	elapsed := time.Since(start)
+	if err != nil {
+		recordAutoSyncFailure(err)
+		planSyncAfter(fixSyncInterval)
+
+		// 启动同步可能重试，由自动同步的调用方决定何时提示写入繁忙。
+		if exit || byHand || !isSyncCheckoutBusy(err) {
+			err = reportSyncRepoFailure(err, byHand)
+		}
+		return
+	}
 	if nil != prefetchTraffic {
 		trafficStat.DownloadFileCount += prefetchTraffic.DownloadFileCount
 		trafficStat.DownloadBytes += prefetchTraffic.DownloadBytes
@@ -2502,7 +2535,6 @@ func syncIndexedRepo(repo *dejavu.Repo, exit, byHand bool, start time.Time, inde
 	}
 
 	resetAutoSyncErrors()
-	pushSyncStatusBar(fmt.Sprintf(Conf.Language(149), elapsed.Seconds()))
 	msg := fmt.Sprintf(Conf.Language(150), trafficStat.UploadFileCount, trafficStat.DownloadFileCount, trafficStat.UploadChunkCount, trafficStat.DownloadChunkCount, humanize.BytesCustomCeil(uint64(trafficStat.UploadBytes), 2), humanize.BytesCustomCeil(uint64(trafficStat.DownloadBytes+trafficStat.PeerDownloadBytes), 2))
 	msg = appendLANSyncTrafficStat(msg, trafficStat)
 	UpdateSyncConf(func(s *conf.Sync) { s.Stat = msg })
@@ -2514,8 +2546,8 @@ func syncIndexedRepo(repo *dejavu.Repo, exit, byHand bool, start time.Time, inde
 		notifyLANSyncCommit(repo)
 	}
 	postProcessElapsed := time.Since(postProcessStart)
-	logging.LogInfof("sync data repo phases [index=%.2fs, cloud=%.2fs, post-process=%.2fs, total=%.2fs]",
-		indexElapsed.Seconds(), cloudElapsed.Seconds(), postProcessElapsed.Seconds(), time.Since(start).Seconds())
+	logging.LogInfof("sync data repo phases [index=%.2fs, cloud=%.2fs, post-process=%.2fs, total=%.2fs, prepare=%.2fs]",
+		indexElapsed.Seconds(), cloudElapsed.Seconds(), postProcessElapsed.Seconds(), time.Since(start).Seconds(), preflightElapsed.Seconds())
 
 	if !exit {
 		go func() {
@@ -2529,7 +2561,10 @@ func syncIndexedRepo(repo *dejavu.Repo, exit, byHand bool, start time.Time, inde
 }
 
 func syncIndexedRepoAfterBootWithDNSRetry(repo *dejavu.Repo, start time.Time, indexElapsed time.Duration, prefetchTraffic *dejavu.DownloadTrafficStat) (err error) {
-	_, err = syncIndexedRepo(repo, false, false, start, indexElapsed, true, prefetchTraffic)
+	// 启动同步已经读取过云端索引并预取了文件，锁内同步会再次校验最新版本。
+	syncContext := newSyncContext()
+	syncContext["skipCloudPreflight"] = true
+	_, err = syncIndexedRepo(repo, false, false, start, indexElapsed, syncContext, prefetchTraffic)
 	if nil != err && flushAndRetryOnDNSError(err) {
 		_, err = syncRepo(false, false)
 	}
@@ -2591,8 +2626,7 @@ func processSyncMergeResult(exit, byHand bool, mergeResult *dejavu.MergeResult, 
 		if 0 < conflictCount && confSyncSnapshot.GenerateConflictDoc {
 			// 云端同步发生冲突时生成副本 https://github.com/siyuan-note/siyuan/issues/5687
 
-			conflictCopyFiles := mergeResult.ConflictCopyFiles()
-			for _, file := range conflictCopyFiles {
+			for _, file := range mergeResult.ConflictCopyFiles() {
 				if !strings.HasSuffix(file.Path, ".sy") {
 					continue
 				}
@@ -2630,18 +2664,29 @@ func processSyncMergeResult(exit, byHand bool, mergeResult *dejavu.MergeResult, 
 				tree.Path = strings.TrimPrefix(file.Path, "/"+boxID)
 
 				previousPath := tree.Path
+				fromBoxDoc := IsBoxDocPath(boxID, previousPath)
 				if resetErr := resetTree(tree, "Conflicted", true); resetErr != nil {
 					logging.LogErrorf("reset conflicted document [%s] failed: %s", absPath, resetErr)
 					continue
 				}
-				createTreeTx(tree)
+				if fromBoxDoc {
+					removeBoxDocHiddenAttr(tree)
+					tree.Root.RemoveIALAttr(boxDocTitleSourceAttr)
+				}
+				if createErr := createTreeTxSync(tree); createErr != nil {
+					logging.LogErrorf("create conflicted document [%s] failed: %s", absPath, createErr)
+					continue
+				}
+				needReloadFiletree = true
 				box := Conf.Box(boxID)
 				if nil != box {
-					box.addSort(previousPath, tree.ID)
+					if fromBoxDoc {
+						box.setSortByConf(path.Dir(tree.Path), tree.ID)
+					} else {
+						box.addSort(previousPath, tree.ID)
+					}
 				}
 			}
-
-			needReloadFiletree = 0 < len(conflictCopyFiles)
 		}
 
 		if mergeResult.HasHistory() {
@@ -2871,7 +2916,8 @@ func processSyncMergeResult(exit, byHand bool, mergeResult *dejavu.MergeResult, 
 	}
 
 	if needReloadFlashcard {
-		LoadFlashcards()
+		// 同步合并已经完成，但生命周期标记要到本函数末尾才清除，此处不能再次等待自身。
+		loadFlashcards(false)
 	}
 
 	var changedOCRAssets map[string]bool
@@ -3023,9 +3069,6 @@ func processSyncMergeResult(exit, byHand bool, mergeResult *dejavu.MergeResult, 
 		util.WaitForUILoaded()
 
 		time.Sleep(2 * time.Second)
-		if mode != "c" {
-			pushSyncStatusBar(fmt.Sprintf(Conf.Language(149), elapsed.Seconds()))
-		}
 
 		if 0 < mergeResult.ConflictCount() {
 			syConflict := false
@@ -3160,22 +3203,36 @@ func needFullReindex(upsertTrees int) bool {
 
 var promotedPurgeDataRepo bool
 
-func indexRepoBeforeCloudSync(ctx context.Context, repo *dejavu.Repo) (beforeIndex, afterIndex *entity.Index, err error) {
-	if err = checkRepositoryPasswordMigration(); err != nil {
-		return
+func indexRepoBeforeCloudSync(ctx context.Context, repo *dejavu.Repo, syncContext map[string]any) (time.Duration, error) {
+	if err := checkRepositoryPasswordMigration(); err != nil {
+		return 0, err
 	}
-	return indexRepoBeforeCloudSync0(ctx, repo)
+	return indexRepoBeforeCloudSync0(ctx, repo, syncContext)
 }
 
-// Download-only recovery keeps the existing local safety index, without publishing it.
-func indexRepoBeforeCloudSync0(ctx context.Context, repo *dejavu.Repo) (beforeIndex, afterIndex *entity.Index, err error) {
+// 小快照的扫描时间很短，远端已更新时预检旧索引反而会多发一次请求。
+const minSyncIndexCheckFiles = 1000
+
+func startSyncIndexCheck(repo *dejavu.Repo, syncContext map[string]any, previous *entity.Index) func() {
+	if syncContext == nil || previous == nil || len(previous.Files) < minSyncIndexCheckFiles {
+		return func() {}
+	}
+	return repo.StartSyncIndexCheck(syncContext)
+}
+
+// 单向同步和独立内核启动已单独处理云端读取，只有常规双向同步传入 syncContext。
+func indexRepoBeforeCloudSync0(ctx context.Context, repo *dejavu.Repo, syncContext map[string]any) (elapsed time.Duration, err error) {
 	start := time.Now()
 
-	beforeIndex, _ = repo.Latest()
+	beforeIndex, _ := repo.Latest()
 	FlushTxQueue()
 	if err = processAssetDownloadRecovery(repo, true); err != nil {
 		return
 	}
+
+	// 只预检已同步的索引对象，扫描结束后再读取云端最新引用。等待时间单独计入同步准备阶段。
+	wait := startSyncIndexCheck(repo, syncContext, beforeIndex)
+	defer wait()
 
 	checkChunks := true
 	if util.IsMobileContainer() {
@@ -3183,7 +3240,7 @@ func indexRepoBeforeCloudSync0(ctx context.Context, repo *dejavu.Repo) (beforeIn
 		checkChunks = false
 	}
 
-	afterIndex, err = repo.Index("[Sync] Cloud sync", checkChunks, newSyncContext())
+	afterIndex, err := repo.Index("[Sync] Cloud sync", checkChunks, repoProgressContext(repo, newSyncContext()))
 	if errors.Is(err, dejavu.ErrIndexFileChanged) {
 		logging.LogWarnf("index data repo before cloud sync aborted because files changed, retry once: %s", err)
 		afterIndex, err = retrySyncIndex(ctx, repo, checkChunks)
@@ -3192,7 +3249,7 @@ func indexRepoBeforeCloudSync0(ctx context.Context, repo *dejavu.Repo) (beforeIn
 		logging.LogErrorf("index data repo before cloud sync failed: %s", err)
 		return
 	}
-	elapsed := time.Since(start)
+	elapsed = time.Since(start)
 
 	if nil == beforeIndex || beforeIndex.ID != afterIndex.ID {
 		// 对新创建的快照需要更新备注，加入耗时统计
@@ -3284,7 +3341,7 @@ func newRepositoryWithAssetSourceLocked() (ret *dejavu.Repo, err error) {
 		webdavClient.SetHeader("Authorization", auth)
 		webdavClient.SetHeader("User-Agent", util.UserAgent)
 		webdavClient.SetTimeout(time.Duration(cloudConf.WebDAV.Timeout) * time.Second)
-		webdavClient.SetTransport(httpclient.NewTransport(cloudConf.WebDAV.SkipTlsVerify))
+		webdavClient.SetTransport(newSyncWebDAVTransport(cloudConf.WebDAV.SkipTlsVerify))
 		cloudRepo = cloud.NewWebDAV(&cloud.BaseCloud{Conf: cloudConf}, webdavClient)
 	case conf.ProviderLocal:
 		cloudRepo = cloud.NewLocal(&cloud.BaseCloud{Conf: cloudConf})
@@ -3304,7 +3361,9 @@ func newRepositoryWithAssetSourceLocked() (ret *dejavu.Repo, err error) {
 		DeviceID: confSystemSnapshot.ID, DeviceName: confSystemSnapshot.Name, DeviceOS: confSystemSnapshot.OS,
 		AESKey: confRepoSnapshot.Key, IgnoreLines: ignoreLines, Cloud: cloudRepo,
 		IgnoreRulePath: syncIgnoreRulePath, HiddenDirectoryNames: []string{".siyuan"},
-		OnCloudIndexList: newSyncCloudIndexListObserver(scope, confSyncSnapshot.Provider),
+		RepairWidgetPathsOnDownload:    true,
+		PreferCanonicalPathsOnDownload: true,
+		OnCloudIndexList:               newSyncCloudIndexListObserver(scope, confSyncSnapshot.Provider),
 		PathFilter: func(info os.FileInfo, absPath string) (bool, error) {
 			return syncPathFilter(dataDir, info, absPath)
 		},
@@ -3341,7 +3400,7 @@ func subscribeRepoEvents() {
 	eventbus.Subscribe(eventbus.EvtIndexBeforeWalkData, func(context map[string]any, path string) {
 		msg := fmt.Sprintf(Conf.Language(158), path)
 		util.SetBootStage(util.BootStageIndexingDocuments)
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 
 	indexWalkDataCount := 0
@@ -3349,33 +3408,33 @@ func subscribeRepoEvents() {
 		msg := fmt.Sprintf(Conf.Language(158), filepath.Base(path))
 		if 0 == indexWalkDataCount%1024 {
 			util.UpdateBootProgress(0, util.BootStageIndexingDocuments, int64(indexWalkDataCount+1), 0)
-			util.ContextPushMsg(context, msg)
+			pushRepoProgress(context, msg)
 		}
 		indexWalkDataCount++
 	})
 	eventbus.Subscribe(eventbus.EvtIndexBeforeGetLatestFiles, func(context map[string]any, total int) {
 		msg := fmt.Sprintf(Conf.Language(159), 0, total)
 		util.UpdateBootProgress(0, util.BootStageIndexingDocuments, 0, int64(total))
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 
 	eventbus.Subscribe(eventbus.EvtIndexGetLatestFile, func(context map[string]any, count int, total int) {
 		msg := fmt.Sprintf(Conf.Language(159), count, total)
 		if 0 == count%64 {
 			util.UpdateBootProgress(0, util.BootStageIndexingDocuments, int64(count), int64(total))
-			util.ContextPushMsg(context, msg)
+			pushRepoProgress(context, msg)
 		}
 	})
 	eventbus.Subscribe(eventbus.EvtIndexUpsertFiles, func(context map[string]any, total int) {
 		msg := fmt.Sprintf(Conf.Language(160), 0, total)
 		util.UpdateBootProgress(0, util.BootStageIndexingDocuments, 0, int64(total))
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 	eventbus.Subscribe(eventbus.EvtIndexUpsertFile, func(context map[string]any, count int, total int) {
 		msg := fmt.Sprintf(Conf.Language(160), count, total)
 		if 0 == count%32 {
 			util.UpdateBootProgress(0, util.BootStageIndexingDocuments, int64(count), int64(total))
-			util.ContextPushMsg(context, msg)
+			pushRepoProgress(context, msg)
 		}
 	})
 
@@ -3384,105 +3443,105 @@ func subscribeRepoEvents() {
 		checkoutWalkCount.Store(0)
 		msg := fmt.Sprintf(Conf.Language(161), path)
 		util.SetBootStage(util.BootStageSyncing)
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 	eventbus.Subscribe(eventbus.EvtCheckoutWalkData, func(context map[string]any, path string) {
 		msg := fmt.Sprintf(Conf.Language(161), filepath.Base(path))
 		count := checkoutWalkCount.Add(1)
 		if repoProgressDue("checkout-walk", false) {
 			util.UpdateBootProgress(0, util.BootStageSyncing, count, 0)
-			util.ContextPushMsg(context, msg)
+			pushRepoProgress(context, msg)
 		}
 	})
 	eventbus.Subscribe(eventbus.EvtCheckoutUpsertFiles, func(context map[string]any, total int) {
 		msg := fmt.Sprintf(Conf.Language(162), 0, total)
 		util.UpdateBootProgress(0, util.BootStageSyncing, 0, int64(total))
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 	eventbus.Subscribe(eventbus.EvtCheckoutUpsertFile, func(context map[string]any, count, total int) {
 		msg := fmt.Sprintf(Conf.Language(162), count, total)
 		util.UpdateBootProgress(repoBootIncrement(count, total), util.BootStageSyncing, int64(count), int64(total))
 		if repoProgressDue("checkout-upsert", count >= total) {
-			util.ContextPushMsg(context, msg)
+			pushRepoProgress(context, msg)
 		}
 	})
 	eventbus.Subscribe(eventbus.EvtCheckoutRemoveFiles, func(context map[string]any, total int) {
 		msg := fmt.Sprintf(Conf.Language(163), 0, total)
 		util.UpdateBootProgress(0, util.BootStageSyncing, 0, int64(total))
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 
 	eventbus.Subscribe(eventbus.EvtCheckoutRemoveFile, func(context map[string]any, count, total int) {
 		msg := fmt.Sprintf(Conf.Language(163), count, total)
 		util.UpdateBootProgress(repoBootIncrement(count, total), util.BootStageSyncing, int64(count), int64(total))
 		if repoProgressDue("checkout-remove", count >= total) {
-			util.ContextPushMsg(context, msg)
+			pushRepoProgress(context, msg)
 		}
 	})
 
 	eventbus.Subscribe(eventbus.EvtCloudBeforeDownloadIndex, func(context map[string]any, id string) {
 		msg := fmt.Sprintf(Conf.Language(164), id[:7])
 		util.IncBootProgress(1, util.BootStageSyncing)
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 
 	eventbus.Subscribe(eventbus.EvtCloudBeforeDownloadFiles, func(context map[string]any, total int) {
 		msg := fmt.Sprintf(Conf.Language(165), 0, total)
 		util.UpdateBootProgress(0, util.BootStageSyncing, 0, int64(total))
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 
 	eventbus.Subscribe(eventbus.EvtCloudBeforeDownloadFile, func(context map[string]any, count, total int) {
 		msg := fmt.Sprintf(Conf.Language(165), count, total)
 		util.UpdateBootProgress(repoBootIncrement(count, total), util.BootStageSyncing, int64(count), int64(total))
 		if repoProgressDue("download-files", count >= total) {
-			util.ContextPushMsg(context, msg)
+			pushRepoProgress(context, msg)
 		}
 	})
 	eventbus.Subscribe(eventbus.EvtCloudBeforeDownloadChunks, func(context map[string]any, total int) {
 		msg := fmt.Sprintf(Conf.Language(166), 0, total)
 		util.UpdateBootProgress(0, util.BootStageSyncing, 0, int64(total))
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 	eventbus.Subscribe(eventbus.EvtCloudBeforeDownloadChunk, func(context map[string]any, count, total int) {
 		msg := fmt.Sprintf(Conf.Language(166), count, total)
 		util.UpdateBootProgress(repoBootIncrement(count, total), util.BootStageSyncing, int64(count), int64(total))
 		if repoProgressDue("download-chunks", count >= total) {
-			util.ContextPushMsg(context, msg)
+			pushRepoProgress(context, msg)
 		}
 	})
 	eventbus.Subscribe(eventbus.EvtCloudBeforeDownloadRef, func(context map[string]any, ref string) {
 		msg := fmt.Sprintf(Conf.Language(167), ref)
 		util.IncBootProgress(1, util.BootStageSyncing)
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 	eventbus.Subscribe(eventbus.EvtCloudBeforeUploadIndex, func(context map[string]any, id string) {
 		msg := fmt.Sprintf(Conf.Language(168), id[:7])
 		util.IncBootProgress(1, util.BootStageSyncing)
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 	eventbus.Subscribe(eventbus.EvtCloudBeforeUploadFiles, func(context map[string]any, total int) {
 		msg := fmt.Sprintf(Conf.Language(169), 0, total)
 		util.UpdateBootProgress(0, util.BootStageSyncing, 0, int64(total))
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 	eventbus.Subscribe(eventbus.EvtCloudBeforeUploadFile, func(context map[string]any, count, total int) {
 		msg := fmt.Sprintf(Conf.Language(169), count, total)
 		if 0 == count%8 {
 			util.UpdateBootProgress(0, util.BootStageSyncing, int64(count), int64(total))
-			util.ContextPushMsg(context, msg)
+			pushRepoProgress(context, msg)
 		}
 	})
 	eventbus.Subscribe(eventbus.EvtCloudBeforeUploadChunks, func(context map[string]any, total int) {
 		msg := fmt.Sprintf(Conf.Language(170), 0, total)
 		util.UpdateBootProgress(0, util.BootStageSyncing, 0, int64(total))
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 	eventbus.Subscribe(eventbus.EvtCloudBeforeUploadChunk, func(context map[string]any, count, total int) {
 		msg := fmt.Sprintf(Conf.Language(170), count, total)
 		if 0 == count%8 {
 			util.UpdateBootProgress(0, util.BootStageSyncing, int64(count), int64(total))
-			util.ContextPushMsg(context, msg)
+			pushRepoProgress(context, msg)
 		}
 	})
 	eventbus.Subscribe(eventbus.EvtCloudBeforeUploadRef, func(context map[string]any, ref string) {
@@ -3491,37 +3550,37 @@ func subscribeRepoEvents() {
 		}
 		msg := fmt.Sprintf(Conf.Language(171), ref)
 		util.SetBootStage(util.BootStageSyncing)
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 	eventbus.Subscribe(eventbus.EvtCloudLock, func(context map[string]any) {
 		msg := Conf.Language(186)
 		util.SetBootStage(util.BootStageSyncing)
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 	eventbus.Subscribe(eventbus.EvtCloudUnlock, func(context map[string]any) {
 		msg := Conf.Language(187)
 		util.SetBootStage(util.BootStageSyncing)
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 	eventbus.Subscribe(eventbus.EvtCloudBeforeUploadIndexes, func(context map[string]any) {
 		msg := Conf.Language(208)
 		util.SetBootStage(util.BootStageSyncing)
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 	eventbus.Subscribe(eventbus.EvtCloudBeforeUploadCheckIndex, func(context map[string]any) {
 		msg := Conf.Language(209)
 		util.SetBootStage(util.BootStageSyncing)
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 	eventbus.Subscribe(eventbus.EvtCloudBeforeFixObjects, func(context map[string]any, count, total int) {
 		msg := fmt.Sprintf(Conf.Language(210), count, total)
 		util.UpdateBootProgress(0, util.BootStageSyncing, int64(count), int64(total))
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 	eventbus.Subscribe(eventbus.EvtCloudAfterFixObjects, func(context map[string]any) {
 		msg := Conf.Language(211)
 		util.SetBootStage(util.BootStageSyncing)
-		util.ContextPushMsg(context, msg)
+		pushRepoProgress(context, msg)
 	})
 	eventbus.Subscribe(eventbus.EvtCloudCorrupted, func() {
 		util.PushErrMsg(Conf.language(220), 30000)

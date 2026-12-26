@@ -224,6 +224,53 @@ func TestSubItemsDeletePromotesAndUndoRestores(t *testing.T) {
 	}
 }
 
+func TestSubItemsCascadeDeleteAndUndoRestores(t *testing.T) {
+	for _, bound := range []bool{false, true} {
+		t.Run(map[bool]string{true: "bound", false: "detached"}[bound], func(t *testing.T) {
+			fixture, source, op, undo := setupSubItemsTest(t, bound)
+			ids := slices.Clone(source.Views[0].ItemIDs)
+			op.SrcIDs = []string{ids[1], ids[2]}
+			op.Context = map[string]any{"cascadeSubItems": true}
+			tx := &Transaction{DoOperations: []*Operation{op}, UndoOperations: undo, fromAPI: true}
+			if err := PerformTxSync(tx); err != nil {
+				t.Fatal(err)
+			}
+			assertDeleted := func() {
+				t.Helper()
+				current := readAttributeViewItemsTest(t, source.ID)
+				if !slices.Equal(current.Views[0].ItemIDs, ids[:1]) {
+					t.Fatalf("unexpected survivors: %v", current.Views[0].ItemIDs)
+				}
+				if bound {
+					if _, err := LoadTreeByBlockID(fixture.targetID); err != nil {
+						t.Fatalf("bound source was removed: %v", err)
+					}
+				}
+			}
+			assertDeleted()
+			if !slices.Equal(op.SrcIDs, ids[1:]) {
+				t.Fatalf("incorrect cascading operation IDs: %v", op.SrcIDs)
+			}
+			for range 2 {
+				if err := PerformTxSync(&Transaction{isReplay: true, DoOperations: cloneOperations(tx.UndoOperations)}); err != nil {
+					t.Fatal(err)
+				}
+				current := readAttributeViewItemsTest(t, source.ID)
+				if !slices.Equal(current.Views[0].ItemIDs, ids) {
+					t.Fatalf("undo changed order: %v", current.Views[0].ItemIDs)
+				}
+				for i := 1; i < len(ids); i++ {
+					assertSubItemsParent(t, source.ID, ids[i], ids[i-1])
+				}
+				if err := PerformTxSync(&Transaction{isReplay: true, DoOperations: cloneOperations(tx.DoOperations)}); err != nil {
+					t.Fatal(err)
+				}
+				assertDeleted()
+			}
+		})
+	}
+}
+
 func TestSubItemsCellBatchAndAtomicRejection(t *testing.T) {
 	fixture, source, _, _ := setupSubItemsTest(t, false)
 	ids := source.Views[0].ItemIDs
@@ -251,6 +298,39 @@ func TestSubItemsCellBatchAndAtomicRejection(t *testing.T) {
 	if !bytes.Equal(before, after) {
 		t.Fatal("rejected batch changed source")
 	}
+}
+
+func TestSubItemsFilterRootsOnlyTransaction(t *testing.T) {
+	fixture, db, _, _ := setupSubItemsTest(t, false)
+	op := &Operation{Action: "setAttrViewSubItemsFilterRootsOnly", AvID: db.ID, BlockID: fixture.sourceID, ViewID: db.Views[0].ID, Data: true}
+	if err := (&Transaction{}).changeAttributeViewSubItems(op); err == nil {
+		t.Fatal("accepted flat view")
+	}
+	runSubItemsOperation(t, &Operation{Action: "setAttrViewSubItemsDisplay", AvID: db.ID, BlockID: fixture.sourceID, ViewID: op.ViewID, Data: "nested"})
+	invalid := *op
+	invalid.Data = "true"
+	if err := (&Transaction{}).changeAttributeViewSubItems(&invalid); err == nil {
+		t.Fatal("accepted string scope")
+	}
+	tx := runSubItemsOperation(t, op)
+	check := func(want bool) {
+		t.Helper()
+		current := readAttributeViewItemsTest(t, db.ID)
+		if current.Views[0].SubItemsFilterRootsOnly != want || current.Views[1].SubItemsFilterRootsOnly {
+			t.Fatal("unexpected filter scope after transaction")
+		}
+	}
+	check(true)
+	if err := PerformTxSync(&Transaction{isReplay: true, DoOperations: cloneOperations(tx.UndoOperations)}); err != nil {
+		t.Fatal(err)
+	}
+	check(false)
+	if err := PerformTxSync(&Transaction{isReplay: true, DoOperations: cloneOperations(tx.DoOperations)}); err != nil {
+		t.Fatal(err)
+	}
+	check(true)
+	runSubItemsOperation(t, &Operation{Action: op.Action, AvID: db.ID, BlockID: fixture.sourceID, ViewID: op.ViewID, Data: false})
+	check(false)
 }
 
 func TestSubItemsEnableUndoRetainsFormat(t *testing.T) {
@@ -770,5 +850,69 @@ func TestSubItemsRootPromotionAndSiblingAnchors(t *testing.T) {
 	runSubItemsOperation(t, &Operation{Action: "reparentAttrViewItems", AvID: source.ID, BlockID: fixture.sourceID, ViewID: source.Views[0].ID, SrcIDs: []string{ids[2]}, ParentID: ids[1]})
 	if !slices.Equal(readAttributeViewItemsTest(t, source.ID).Views[0].ItemIDs, ids) {
 		t.Fatal("automatic sorting rewrote manual order")
+	}
+}
+
+func TestInsertBoundDocumentsAtNestedSibling(t *testing.T) {
+	for _, scenario := range []string{"before root", "before child", "after child"} {
+		t.Run(scenario, func(t *testing.T) {
+			fixture, source, _, _ := setupSubItemsTest(t, false)
+			view := source.Views[0]
+			parent, root, first, second := view.ItemIDs[0], view.ItemIDs[1], view.ItemIDs[2], view.ItemIDs[3]
+			if err := source.SetSubItemsParents(map[string]string{root: "", first: parent, second: parent}); err != nil {
+				t.Fatal(err)
+			}
+			original := []string{first, second, parent, root}
+			view.ItemIDs = slices.Clone(original)
+			view.SubItemsDisplay = "nested"
+			if err := av.SaveAttributeView(source); err != nil {
+				t.Fatal(err)
+			}
+
+			a, b := ast.NewNodeID(), ast.NewNodeID()
+			op := &Operation{Action: "insertAttrViewBlock", AvID: source.ID, BlockID: fixture.sourceID, ViewID: view.ID,
+				Srcs: []map[string]any{
+					{"id": fixture.sourceID, "itemID": a, "isDetached": false},
+					{"id": fixture.targetID, "itemID": b, "isDetached": false},
+				}}
+			var expected []string
+			switch scenario {
+			case "before root":
+				op.PreviousID, op.NextID = second, root
+				expected = []string{first, second, parent, a, b, root}
+			case "before child":
+				op.ParentID, op.PreviousID, op.NextID = parent, first, second
+				expected = []string{first, a, b, second, parent, root}
+			case "after child":
+				op.ParentID, op.PreviousID = parent, first
+				expected = []string{first, a, b, second, parent, root}
+			}
+			tx := &Transaction{fromAPI: true, DoOperations: []*Operation{op}, UndoOperations: []*Operation{
+				{Action: "removeAttrViewBlock", AvID: source.ID, BlockID: fixture.sourceID, SrcIDs: []string{a, b}},
+			}}
+			if err := PerformTxSync(tx); err != nil {
+				t.Fatal(err)
+			}
+			assertPlacement := func() {
+				t.Helper()
+				got := readAttributeViewItemsTest(t, source.ID).GetView(view.ID).ItemIDs
+				if !slices.Equal(got, expected) {
+					t.Fatalf("item order: got %v, want %v", got, expected)
+				}
+				assertSubItemsParent(t, source.ID, a, op.ParentID)
+				assertSubItemsParent(t, source.ID, b, op.ParentID)
+			}
+			assertPlacement()
+			if err := PerformTxSync(&Transaction{isReplay: true, DoOperations: cloneOperations(tx.UndoOperations)}); err != nil {
+				t.Fatal(err)
+			}
+			if got := readAttributeViewItemsTest(t, source.ID).GetView(view.ID).ItemIDs; !slices.Equal(got, original) {
+				t.Fatalf("undo order: got %v, want %v", got, original)
+			}
+			if err := PerformTxSync(&Transaction{isReplay: true, DoOperations: cloneOperations(tx.DoOperations)}); err != nil {
+				t.Fatal(err)
+			}
+			assertPlacement()
+		})
 	}
 }

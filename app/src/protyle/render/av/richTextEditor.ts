@@ -20,6 +20,7 @@ import {focusBlock} from "../../util/selection";
 import {configureAVRichTextEditorLute, createAVRichTextEditorLute} from "./richTextEditorLute";
 import {createAVPrimaryEditValue, getAVPrimaryInitialDOM} from "./primaryRich";
 import {renderImageDisplay} from "../imageDisplay";
+import {isAVTextConfirmKey} from "./continuousInput";
 import {
     createAVRichTextValue,
     getAVRichTextBlockDOM,
@@ -31,6 +32,7 @@ import {
 
 const SAFE_SLASH_IDS = new Set([
     "ref",
+    "emoji",
     "heading1",
     "heading2",
     "heading3",
@@ -67,6 +69,7 @@ interface AVRichTextEditorOptions {
     onSave: (value: IAVCellValue, nodeElement: HTMLElement,
              stableCells: import("./selectionState").IAVSelectedCell[]) => void | Promise<void>;
     onDestroy?: () => void;
+    allowSingleCellConfirm?: boolean;
     prepareNextInput?: (anchorElement: HTMLElement, rangeOnly?: boolean) => (() => void) | undefined;
 }
 
@@ -115,6 +118,7 @@ export const openAVRichTextEditor = (options: AVRichTextEditorOptions) => {
         <button type="button" class="b3-button b3-button--text" data-type="confirm">${escapeHtml(window.siyuan.languages.confirm)}</button>
     </div>` : ""}`;
     const dialog = mobile ? new AdaptiveDialog({
+        titleIcon: "iconEdit",
         title: primary ? window.siyuan.languages._attrView.key : window.siyuan.languages.text,
         content,
         containerClassName: "mobile-av-richtext-sheet",
@@ -144,7 +148,7 @@ export const openAVRichTextEditor = (options: AVRichTextEditorOptions) => {
     const hint: IProtyleOptions["hint"] = {
         extend: [{key: "((", hint: hintAVRef}, {key: "【【", hint: hintAVRef},
             {key: "（（", hint: hintAVRef}, {key: "[[", hint: hintAVRef},
-            {key: "/", hint: hintAVSlash}, {key: "、", hint: hintAVSlash}],
+            {key: "/", hint: hintAVSlash}, {key: "、", hint: hintAVSlash}, {key: ":"}],
     };
     const fragment = mountProtyleLiteFragment(hostElement, {
         initialBlockHTML: primary ? getAVPrimaryInitialDOM(options.value) : source.kind === "rich" ? getAVRichTextBlockDOM(source.content) : undefined,
@@ -175,6 +179,8 @@ export const openAVRichTextEditor = (options: AVRichTextEditorOptions) => {
             protyle.undo.clear();
         },
     });
+    // 冒号提示直接显示表情面板，不会经过斜杠和块引提示的回调。
+    prepareHint(fragment.protyle);
     // 临时块不在块树中，块引搜索和新建文档使用所属文档及真实载体块的上下文。
     fragment.protyle.block.rootID = options.protyle.block.rootID;
     fragment.protyle.block.parentID = getAVHostBlockID(options.nodeElement);
@@ -302,14 +308,14 @@ export const openAVRichTextEditor = (options: AVRichTextEditorOptions) => {
         }
         // 桌面保存期间阻止重复结束，但允许失效标记取消迟到提交。
         finishing = true;
-        panelElement.inert = true;
         const active = document.activeElement;
+        panelElement.inert = true;
         try {
             if (save) await saveContent();
-            const canContinue = !continueInput || document.activeElement === active ||
+            const canRestoreFocus = document.activeElement === active ||
                 document.activeElement === document.body || panelElement.contains(document.activeElement);
             cleanup();
-            if (restoreFocus && canContinue && !cancelled && !activeEditor && isOwnerConnected() &&
+            if (restoreFocus && canRestoreFocus && !cancelled && !activeEditor && isOwnerConnected() &&
                 options.protyle.wysiwyg.element.contains(options.nodeElement)) {
                 focusBlock(options.nodeElement);
                 continueInput?.();
@@ -334,26 +340,22 @@ export const openAVRichTextEditor = (options: AVRichTextEditorOptions) => {
         maskElement.querySelector('[data-type="confirm"]')?.addEventListener("click", () =>
             void finish(true, true, options.prepareNextInput?.(options.anchorElement, true)));
     }
-    const continueInput = (event: Event, repeat = false, rangeOnly = false) => {
-        if (fragment.wysiwyg.contains(event.target as Node) && fragment.hintElement.classList.contains("fn__none") &&
-            fragment.protyle.toolbar.element.classList.contains("fn__none") &&
-            fragment.protyle.toolbar.subElement.classList.contains("fn__none")) {
-            const next = options.prepareNextInput?.(options.anchorElement, rangeOnly);
-            if (next) {
+    panelElement.addEventListener("keydown", (event: KeyboardEvent) => {
+        if (!fragment.hintElement.classList.contains("fn__none") ||
+            !fragment.protyle.toolbar.element.classList.contains("fn__none") ||
+            !fragment.protyle.toolbar.subElement.classList.contains("fn__none")) {
+            return;
+        }
+        if (isAVTextConfirmKey(event) && fragment.wysiwyg.contains(event.target as Node)) {
+            const next = options.prepareNextInput?.(options.anchorElement, true);
+            if (next || options.allowSingleCellConfirm) {
                 event.preventDefault();
                 event.stopPropagation();
-                if (!repeat) void finish(true, true, next);
-                return true;
+                if (!event.repeat) void finish(true, true, next);
             }
+            return;
         }
-        return false;
-    };
-    panelElement.addEventListener("keydown", (event: KeyboardEvent) => {
-        if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey &&
-            !event.isComposing && event.keyCode !== 229 && continueInput(event, event.repeat, true)) return;
-        if (event.key === "Escape" && fragment.hintElement.classList.contains("fn__none") &&
-            fragment.protyle.toolbar.element.classList.contains("fn__none") &&
-            fragment.protyle.toolbar.subElement.classList.contains("fn__none")) {
+        if (event.key === "Escape") {
             event.preventDefault();
             event.stopPropagation();
             void finish(true, true);

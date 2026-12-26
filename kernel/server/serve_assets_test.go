@@ -16,6 +16,10 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
+	"github.com/siyuan-note/siyuan/kernel/conf"
+	"github.com/siyuan-note/siyuan/kernel/filesys"
+	"github.com/siyuan-note/siyuan/kernel/model"
+	"github.com/siyuan-note/siyuan/kernel/treenode"
 	"github.com/siyuan-note/siyuan/kernel/util"
 )
 
@@ -354,8 +358,21 @@ func TestSecureAssetContentHeadersIgnoresHostMIME(t *testing.T) {
 
 func TestSecureAssetContentHeadersAllowsInlineSafeAssets(t *testing.T) {
 	// 图片、音视频、PDF 等安全类型保持内联渲染，但仍需 nosniff
-	cases := []string{"test.png", "test.jpg", "test.webp", "test.mp4", "test.mp3", "test.pdf", "test.txt"}
-	for _, name := range cases {
+	cases := map[string]string{
+
+		"test.png":  "image/png",
+		"test.jpg":  "image/jpeg",
+		"test.webp": "image/webp",
+		"test.JXL":  "image/jxl",
+
+		"test.mp4": "video/mp4",
+
+		"test.mp3": "audio/mpeg",
+
+		"test.pdf": "application/pdf",
+		"test.txt": "text/plain; charset=utf-8",
+	}
+	for name, wantType := range cases {
 		recorder := httptest.NewRecorder()
 		context, _ := gin.CreateTestContext(recorder)
 		context.Request = httptest.NewRequest(http.MethodGet, "/assets/"+name, nil)
@@ -364,6 +381,9 @@ func TestSecureAssetContentHeadersAllowsInlineSafeAssets(t *testing.T) {
 			t.Fatalf("write test asset failed: %v", err)
 		}
 		secureAssetContentHeaders(context, assetPath, assetPath)
+		if got := recorder.Header().Get("Content-Type"); got != wantType {
+			t.Fatalf("safe asset [%s] has Content-Type %q, want %q", name, got, wantType)
+		}
 		if cd := recorder.Header().Get("Content-Disposition"); strings.HasPrefix(cd, "attachment") {
 			t.Fatalf("safe asset [%s] must stay inline, got Content-Disposition %q", name, cd)
 		}
@@ -412,5 +432,72 @@ func TestEncryptedAssetCacheHeaders(t *testing.T) {
 	setEncryptedAssetCacheHeaders(context)
 	if got := recorder.Header().Get("Cache-Control"); got != "private, no-store" {
 		t.Fatalf("unexpected encrypted asset cache policy: %q", got)
+	}
+}
+
+func TestPublishReaderAssetCacheHeaders(t *testing.T) {
+	const (
+		boxID    = "20261130001001-arsbox1"
+		docID    = "20261130001002-arsdoc1"
+		password = "sample-password"
+		asset    = "assets/sample.txt"
+		content  = "sample text"
+	)
+	oldWorkspace, oldData, oldConfDir := util.WorkspaceDir, util.DataDir, util.ConfDir
+	oldDBPath, oldConf := util.BlockTreeDBPath, model.Conf
+	util.WorkspaceDir = t.TempDir()
+	util.DataDir = filepath.Join(util.WorkspaceDir, "data")
+	util.ConfDir = filepath.Join(util.WorkspaceDir, "conf")
+	util.BlockTreeDBPath = filepath.Join(util.WorkspaceDir, "blocks.db")
+	model.Conf = model.NewAppConf()
+	model.Conf.Sync.Store(conf.NewSync())
+	model.Conf.FileTree.Store(conf.NewFileTree())
+	model.Conf.Editor.Store(conf.NewEditor())
+	for _, dir := range []string{util.ConfDir, filepath.Join(util.DataDir, "assets"), filepath.Join(util.DataDir, boxID)} {
+		if err := os.MkdirAll(dir, 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	treenode.InitBlockTree(true)
+	t.Cleanup(func() {
+		if err := model.SetPublishAccess(model.PublishAccess{}); err != nil {
+			t.Error(err)
+		}
+		treenode.CloseDatabase()
+		util.WorkspaceDir, util.DataDir, util.ConfDir = oldWorkspace, oldData, oldConfDir
+		util.BlockTreeDBPath, model.Conf = oldDBPath, oldConf
+	})
+	if err := os.WriteFile(filepath.Join(util.DataDir, asset), []byte(content), 0600); err != nil {
+		t.Fatal(err)
+	}
+	tree := treenode.NewTree(boxID, "/"+docID+".sy", "/"+docID, docID)
+	tree.Root.SetIALAttr("title-img", `background-image: url(&quot;`+asset+`&quot;); background-position: center;`)
+	if _, err := filesys.WriteTree(tree); err != nil {
+		t.Fatal(err)
+	}
+	treenode.IndexBlockTree(tree)
+	if err := model.SetPublishAccess(model.PublishAccess{{ID: docID, Visible: true, Password: password}}); err != nil {
+		t.Fatal(err)
+	}
+	engine := gin.New()
+	engine.Use(func(c *gin.Context) { c.Set(model.RoleContextKey, model.RoleReader) })
+	serveAssets(engine)
+	request := func(authorized bool) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(http.MethodGet, "/"+asset, nil)
+		if authorized {
+			r.AddCookie(&http.Cookie{Name: "publish-auth-" + docID, Value: model.PublishAuthCookieValue(docID, password)})
+		}
+		recorder := httptest.NewRecorder()
+		engine.ServeHTTP(recorder, r)
+		if cache := recorder.Header().Get("Cache-Control"); cache != "private, no-store" {
+			t.Errorf("reader asset cache policy = %q", cache)
+		}
+		return recorder
+	}
+	if recorder := request(true); recorder.Code != http.StatusOK || recorder.Body.String() != content {
+		t.Fatalf("authorized asset response = %d, %q", recorder.Code, recorder.Body.String())
+	}
+	if recorder := request(false); recorder.Code != http.StatusForbidden || recorder.Body.Len() != 0 {
+		t.Fatalf("unauthorized asset response = %d, %q", recorder.Code, recorder.Body.String())
 	}
 }

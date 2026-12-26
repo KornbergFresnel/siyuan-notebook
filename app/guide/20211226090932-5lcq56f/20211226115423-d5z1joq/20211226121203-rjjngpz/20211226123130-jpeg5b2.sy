@@ -6,9 +6,23 @@
 		"id": "20211226123130-jpeg5b2",
 		"title": "書籤和標籤",
 		"type": "doc",
-		"updated": "20261116220110"
+		"updated": "20261128142011"
 	},
 	"Children": [
+		{
+			"ID": "20261128142011-4m4file",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128142011-4m4file",
+				"updated": "20261128142011"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "經常要回看某段內容，可以給它加個書籤。想把不同筆記裡的內容按主題歸類，可以用標籤。"
+				}
+			]
+		},
 		{
 			"ID": "20211226123145-atmx4pn",
 			"Type": "NodeHeading",
@@ -20,7 +34,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "書簽"
+					"Data": "書籤"
 				}
 			]
 		},
@@ -34,7 +48,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "如果你需要“收藏”內容區塊，請通過區塊標菜單打開屬性面板，然後就可以在屬性面板中設置書簽了。"
+					"Data": "從區塊圖示選單開啟屬性面板，輸入書籤名稱。"
 				}
 			]
 		},
@@ -94,12 +108,26 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20211226123145-fgyfo0x",
-				"updated": "20261116220110"
+				"updated": "20261128144607"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "標簽"
+					"Data": "標籤"
+				}
+			]
+		},
+		{
+			"ID": "20261128142011-xi3kni2",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128142011-xi3kni2",
+				"updated": "20261128142011"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "要直接輸入標籤，請先在編輯器設定中啟用行內標籤語法。"
 				}
 			]
 		},
@@ -113,7 +141,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "標簽用於在內容區塊中對該區塊進行標記。語法是通過一前一後兩個 "
+					"Data": "在標籤名稱前後各加一個 "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -122,16 +150,16 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " 將標簽標識包裹起來，像這樣 "
+					"Data": "。例如，輸入 "
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "code",
-					"TextMarkTextContent": "#標簽#"
+					"TextMarkTextContent": "#閱讀#"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。"
+					"Data": "，就能為這個區塊加上「閱讀」標籤。"
 				}
 			]
 		},
@@ -145,7 +173,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "標簽支援層級，這樣可以更方便地對內容區塊進行分類整理。不同層級之間使用 "
+					"Data": "用 "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -154,16 +182,16 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " 分隔，像這樣 "
+					"Data": " 分隔不同層級。例如，"
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "code",
-					"TextMarkTextContent": "#A/B/C#"
+					"TextMarkTextContent": "#閱讀/文學#"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。"
+					"Data": " 會把「文學」放在「閱讀」下面。"
 				}
 			]
 		},
@@ -218,66 +246,25 @@
 			]
 		},
 		{
-			"ID": "20261118205131-60be77f",
+			"ID": "20261124191611-q7b8e3p",
 			"Type": "NodeParagraph",
 			"Properties": {
-				"id": "20261118205131-60be77f",
-				"updated": "20261118205131"
+				"id": "20261124191611-q7b8e3p",
+				"updated": "20261124191611"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "在標籤面板中選擇 "
+					"Data": "行動版可在文件頂部點 "
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "kbd",
-					"TextMarkTextContent": "排序"
+					"TextMarkTextContent": "新增標籤"
 				},
 				{
 					"Type": "NodeText",
-					"Data": " - "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "自訂排序"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "，即可直接拖曳標籤列調整同層順序。行動裝置請長按標籤列後拖曳。自訂順序隨工作空間資料儲存。從標籤面板刪除標籤後重新建立同名標籤，該標籤會排在已有排序位置的同層標籤之後。篩選標籤時，請先清除篩選條件再排序。"
-				}
-			]
-		},
-		{
-			"ID": "20261118220329-b5e193c",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261118220329-b5e193c",
-				"updated": "20261118220329"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "在標籤面板中選擇 "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "排序"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " - "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "最近新增"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "，即可依標籤最近一次新增到文件或內容區塊的時間排列同層標籤。新增時間未知的標籤排在最後。"
+					"Data": "，給整篇文件加標籤。"
 				}
 			]
 		},
@@ -338,7 +325,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "請勿在書籤或標籤中使用特殊符號，否則會導致無法全域搜索，也無法在書籤/標籤面板中重新命名和刪除。 這裡的「特殊符號」包括："
+					"Data": "書籤和標籤名稱若含有以下符號，可能無法透過全域搜尋找到，也無法在相應的面板中重新命名或刪除。請避免使用 "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -347,7 +334,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "、"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -356,7 +343,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "、"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -365,7 +352,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "、"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -374,7 +361,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "、"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -383,7 +370,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "、"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -392,7 +379,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "、"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -401,7 +388,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "、"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -410,7 +397,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "、"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -419,7 +406,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "、"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -428,16 +415,16 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "、"
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "code",
-					"TextMarkTextContent": "~ "
+					"TextMarkTextContent": "~"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "、"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -446,7 +433,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "、"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -455,7 +442,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "、"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -464,7 +451,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "、"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -473,7 +460,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "、"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -482,7 +469,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "、"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -491,7 +478,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​ 和"
+					"Data": " 和 "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -500,7 +487,86 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​。"
+					"Data": "。"
+				}
+			]
+		},
+		{
+			"ID": "20261128142011-g8v37fh",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128142011-g8v37fh",
+				"updated": "20261128142011"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "標籤排序參考"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261118205131-60be77f",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261118205131-60be77f",
+				"updated": "20261128144607"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "在標籤面板中清除篩選條件，選擇 "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "排序"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "自訂排序"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "，再拖曳同一級的標籤調整順序。行動版要先長按再拖曳。排序會隨工作空間資料儲存。刪除標籤後再新增同名標籤，它會排在同級已排序的標籤之後。"
+				}
+			]
+		},
+		{
+			"ID": "20261118220329-b5e193c",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261118220329-b5e193c",
+				"updated": "20261128144607"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "在標籤面板中選擇 "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "排序"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "最近新增"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "，即可依標籤最近一次新增到文件或內容區塊的時間排列同層標籤。新增時間未知的標籤排在最後。"
 				}
 			]
 		}

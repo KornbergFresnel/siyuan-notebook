@@ -18,7 +18,8 @@
 <a title="GitHub Commits" target="_blank" href="https://github.com/siyuan-note/siyuan/commits/master"><img src="https://img.shields.io/github/commit-activity/m/siyuan-note/siyuan.svg?style=flat-square"></a>
 <a title="Last Commit" target="_blank" href="https://github.com/siyuan-note/siyuan/commits/master"><img src="https://img.shields.io/github/last-commit/siyuan-note/siyuan.svg?style=flat-square&color=FF9900"></a>
 <br><br>
-<a title="X" target="_blank" href="https://x.com/b3logos"><img alt="X Follow" src="https://img.shields.io/twitter/follow/b3logos?label=Follow&style=social"></a>
+<a title="X" target="_blank" href="https://x.com/siyuan_note"><img alt="X Follow" src="https://img.shields.io/badge/%40siyuan__note-000000?logo=x&style=flat-square"></a>
+<a title="YouTube" target="_blank" href="https://www.youtube.com/channel/UCAWYVSVjuRFdebBjAUrfnkw"><img alt="SiYuan YouTube" src="https://img.shields.io/badge/YouTube-FF0000?logo=youtube&logoColor=white&style=flat-square"></a>
 <br><br>
 <a href="https://trendshift.io/repositories/3949" target="_blank"><img src="https://trendshift.io/api/badge/repositories/3949" alt="siyuan-note%2Fsiyuan | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 </p>
@@ -30,6 +31,7 @@
 | <a href="README.tr.md">Türkçe</a>
 | <a href="README.pt-BR.md">Português</a>
 | <a href="README.vi.md">Tiếng Việt</a>
+| <a href="README.ar.md">العربية</a>
 </p>
 
 ---
@@ -69,9 +71,9 @@
 
 SiYuanは、プライバシーを最優先とする個人の知識管理システムであり、細かいブロックレベルの参照とMarkdown WYSIWYGをサポートしています。
 
-![feature0.png](screenshots/feature0.png)
+![デスクトップ版とモバイル版の SiYuan で今週の読書計画を表示](https://b3log.org/siyuan/static/feature0.png)
 
-![feature5-1.png](screenshots/feature5-1.png)
+![著者と書籍を関連付けたデータベースと、表紙を並べたカードビュー](https://b3log.org/siyuan/static/feature2-5.png)
 
 詳細については、[オンラインユーザーガイド](https://siyuan-en.b3log.org/)をご覧いただくか、[SiYuan英語ディスカッションフォーラム](https://liuyun.io)をご利用ください。
 
@@ -296,6 +298,7 @@ NGINXリバースプロキシを使用してポート6806を隠します。注�
 - WebSocketリバースプロキシ `/ws` を設定します
 - 通常のリクエストと `/ws` の両方で、ポートを含む元の `Host` ヘッダーを保持してください。NGINX の両方のプロキシ設定に `proxy_set_header Host $http_host;` を指定します。`$host` を使用すると標準以外のポート（例：`8443`）が失われ、Origin の検証に失敗する場合があります。その結果、ログイン後にロゴ画面で再読み込みを繰り返す、API が `401` を返す、WebSocket 接続に失敗するなどの問題が発生します
 - 両方のプロキシ設定で `proxy_set_header X-Forwarded-For $remote_addr;` を設定し、カーネルが実際のクライアントアドレスを取得できるようにします。呼び出し元が指定した `X-Forwarded-For` をそのまま転送しないでください。転送すると、リモートクライアントがローカル管理者として扱われる可能性があります
+- プロキシがループバック以外の IP アドレスからカーネルに接続する場合は、カーネルの環境変数 `SIYUAN_TRUSTED_PROXY_IPS` にプロキシの IP アドレスを設定し、SiYuan を再起動します。複数のプロキシ IP アドレスはカンマで区切ります
 
 #### 注意
 

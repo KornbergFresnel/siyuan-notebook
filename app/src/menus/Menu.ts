@@ -89,15 +89,15 @@ export class Menu {
             }
         }).observe(this.element, {childList: true, subtree: true, characterData: true});
         this.element.querySelector(".b3-menu__title .b3-menu__label").innerHTML = window.siyuan.languages.back;
-        const activateKeymapInput = (event: Event) => {
+        const activateMenuControl = (event: Event) => {
             const target = event.target as HTMLElement;
-            if (["INPUT", "TEXTAREA"].includes(target.tagName) &&
-                target.hasAttribute(Constants.ATTRIBUTE_MENU_KEYMAP)) {
+            if ((["INPUT", "TEXTAREA"].includes(target.tagName) && target.hasAttribute(Constants.ATTRIBUTE_MENU_KEYMAP)) ||
+                (event.type === "focusin" && target.matches("button.b3-menu__item:not(.b3-menu__item--readonly):not(.b3-menu__item--current)"))) {
                 setMenuInputCurrent(this.element, target);
             }
         };
-        this.element.addEventListener("focusin", activateKeymapInput);
-        this.element.addEventListener("pointerdown", activateKeymapInput);
+        this.element.addEventListener("focusin", activateMenuControl);
+        this.element.addEventListener("pointerdown", activateMenuControl);
         if (isMobile()) {
             const preserveBlockMenuFocus = (event: MouseEvent) => {
                 const name = this.element.getAttribute("data-name");
@@ -568,11 +568,11 @@ export class Menu {
         (this.element.firstElementChild.querySelector(".b3-menu__label") as HTMLElement).innerHTML =
             window.siyuan.languages.back;
         this.element.lastElementChild.innerHTML = "";
-        this.element.lastElementChild.classList.remove("b3-menu__items--menu", "b3-menu__items--inner-scroll");
+        this.element.lastElementChild.classList.remove("b3-menu__items--menu", "b3-menu__items--inner-scroll", "b3-menu__items--no-leading-icons");
         this.element.lastElementChild.removeAttribute("style");  // 输入框 focus 后 boxShadow 显示不全
         this.element.classList.add("fn__none");
         setPopoverMenuOpen(this.element, false);
-        this.element.classList.remove("b3-menu--list", "b3-menu--fullscreen", "b3-menu--sheet", "b3-menu--expanded");
+        this.element.classList.remove("b3-menu--list", "b3-menu--fullscreen", "b3-menu--sheet", "b3-menu--expanded", "b3-menu--compact-icons");
         this.element.removeAttribute("style");  // zIndex
         this.element.removeAttribute("data-name");    // 标识再次点击不消失
         this.element.removeAttribute("data-from");    // 标识菜单入口
@@ -904,7 +904,9 @@ export class MenuItem {
             if (typeof options.iconHTML === "string") {
                 html = options.iconHTML + html;
             } else {
-                html = `<svg class="b3-menu__icon ${options.iconClass || ""}"><use xlink:href="#${options.icon || ""}"></use></svg>${html}`;
+                const iconClass = options.iconClass ? ` ${options.iconClass}` : "";
+                const placeholder = options.icon || options.iconClass ? "" : " b3-menu__icon--placeholder";
+                html = `<svg class="b3-menu__icon${iconClass}${placeholder}"><use xlink:href="#${options.icon || ""}"></use></svg>${html}`;
             }
             if (options.accelerator) {
                 html += `<span class="b3-menu__accelerator b3-menu__accelerator--hotkey">${updateHotkeyTip(options.accelerator)}</span>`;
@@ -1090,6 +1092,9 @@ export const bindMenuKeydown = (event: KeyboardEvent) => {
             const inputElement = actionMenuElement.querySelector(":scope > .b3-text-field") as HTMLInputElement || keymapInputElement;
             if (inputElement) {
                 inputElement.focus();
+            } else if (target.localName === "button" && target.classList.contains("b3-menu__item") &&
+                window.siyuan.menus.menu.element.contains(target) && actionMenuElement instanceof HTMLButtonElement) {
+                actionMenuElement.focus({preventScroll: true});
             }
             actionMenuElement.classList.remove("b3-menu__item--show");
             const parentRect = actionMenuElement.parentElement.getBoundingClientRect();

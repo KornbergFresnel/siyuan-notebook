@@ -675,19 +675,19 @@ export class Dock {
             this.layout.element.setAttribute("data-temp", this.layout.element.style.transform);
             this.layout.element.style.transform = "none";
             // 窗口控制按钮保持在全屏浮动面板上方。
-            if (window.siyuan.config.system.os !== "darwin" && !isWindow()) {
-                const windowControlsElement = document.getElementById("windowControls");
-                if (windowControlsElement) {
-                    windowControlsElement.style.zIndex = (++window.siyuan.zIndex).toString();
-                }
+            if (!document.body.classList.contains("body--mac") && !isWindow()) {
+                const zIndex = (++window.siyuan.zIndex).toString();
+                document.querySelectorAll<HTMLElement>("#windowControls, #windowControlsLeft").forEach(item => {
+                    item.style.zIndex = zIndex;
+                });
             }
         }
     }
 
     public hideDock(reset = false, preferredSize?: number) {
         this.clearDockHoverTimeout();
-        // 原生拖拽会触发指针离开事件，文档树作为拖拽来源时仍需保持可见以完成放置。
-        if (!reset && this.layout.element.querySelector(".sy__file--disablehover")) {
+        // 原生拖拽会触发指针离开事件，拖拽来源所在面板需保持可见以完成放置。
+        if (!reset && this.layout.element.querySelector(".sy__file--disablehover, .tag-tree--dragging")) {
             return;
         }
         const barVisible = this.position !== "Bottom" && this.elements[0].parentElement.classList.contains("dock--float");

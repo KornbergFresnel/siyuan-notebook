@@ -8,6 +8,9 @@ import {isMobile} from "../../util/functions";
 import {processSync} from "../../dialog/processSystem";
 import {getCloudURL, getIndexURL} from "../util/about";
 import {iOSPurchase} from "../../util/iOSPurchase";
+import {mountBuiltinAIHistoryEntry} from "./ai/builtinAIWallet";
+import {restorePendingBuiltinAIRequests} from "../../ai/builtinPending";
+import {refreshBuiltinAIAccount} from "../../ai/builtinAccount";
 import {hideElements} from "../../protyle/ui/hideElements";
 /// #if MOBILE
 import {closePanel} from "../../mobile/util/closePanel";
@@ -66,6 +69,9 @@ export const refreshCloudUser = async (force = false, root?: Element) => {
     icon?.classList.add("fn__rotate");
     try {
         const result = await requestCloudUserRefresh(key, force);
+        if (force && result?.code === 0 && key === getCloudUserRefreshKey()) {
+            void refreshBuiltinAIAccount();
+        }
         if (result && root?.isConnected) {
             if (result.code !== 0) {
                 showMessage(result.msg);
@@ -102,6 +108,14 @@ export const registerAccountGroup = (tab: SettingTabBuilder) => {
         ],
         html: genAccountMainHTML,
         afterMount: bindAccountMainEvent,
+    });
+    group.slot({
+        key: "builtinAIHistory",
+        keywords: [window.siyuan.languages.aiBuiltinBills],
+        html: () => `<div class="b3-label config-item fn__none">
+<button type="button" class="b3-button b3-button--outline" data-builtin-ai-history>${window.siyuan.languages.aiBuiltinBills}</button>
+</div>`,
+        afterMount: mountBuiltinAIHistoryEntry,
     });
     group.slot({
         key: "accountPayment",
@@ -263,12 +277,13 @@ const bindAccountMainEvent = (accountSettingsRoot: Element) => {
 };
 
 const showDeactivateConfirm = (callback: () => void) => {
-    confirmDialog({title: "⚠️ " + window.siyuan.languages.deactivateUser, text: window.siyuan.languages.deactivateUserTip, confirm: callback});
+    confirmDialog({titleIcon: "iconTriangleAlert", title: window.siyuan.languages.deactivateUser, text: window.siyuan.languages.deactivateUserTip, confirm: callback});
 };
 
 const openAccountDeactivateAuthDialog = () => {
     const dialog = new AdaptiveDialog({
-        title: "⚠️ " + window.siyuan.languages.deactivateUser,
+        titleIcon: "iconTriangleAlert",
+        title: window.siyuan.languages.deactivateUser,
         width: isMobile() ? "92vw" : "520px",
         content: `<div class="config-account--auth">${genAccountAuthHTML("deactivate")}</div>`,
     });
@@ -309,6 +324,7 @@ const bindAccountPaymentEvent = (accountSettingsRoot: Element) => {
                 activationCodeInput.value = "";
             }
             confirmDialog({
+                titleIcon: "iconKey",
                 title: window.siyuan.languages.activationCode,
                 text: response.msg,
                 confirm: () => {
@@ -578,11 +594,10 @@ const confirmDeactivateAccount = () => {
     hideElements(["dialog"]);
     showDeactivateConfirm(() => {
         fetchPost("/api/account/deactivate", {}, () => {
-            window.siyuan.user = null;
+            applyCloudUserState(null);
             /// #if MOBILE
             closePanel();
             /// #endif
-            processSync();
         });
     });
 };
@@ -607,6 +622,7 @@ const renderAccount = (accountSettingsRoot: Element) => {
 
 export const applyCloudUserState = (user: TCloudUser | null, userName = "", accountSettingsRoot?: Element) => {
     const loggedIn = setCloudUser(user, userName);
+    restorePendingBuiltinAIRequests();
     const root = accountSettingsRoot || syncTabElement;
     if (root) {
         renderAccount(root);

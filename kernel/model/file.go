@@ -32,6 +32,7 @@ import (
 	"github.com/siyuan-note/riff"
 	"github.com/siyuan-note/siyuan/kernel/av"
 	"github.com/siyuan-note/siyuan/kernel/cache"
+	"github.com/siyuan-note/siyuan/kernel/conf"
 	"github.com/siyuan-note/siyuan/kernel/filesys"
 	"github.com/siyuan-note/siyuan/kernel/search"
 	"github.com/siyuan-note/siyuan/kernel/sql"
@@ -70,7 +71,15 @@ type File struct {
 	FlashcardCount    int `json:"flashcardCount"`
 }
 
-func (box *Box) docFromFileInfo(fileInfo *FileInfo, ial map[string]string) (ret *File) {
+func (box *Box) docFromFileInfo(fileInfo *FileInfo, ial map[string]string) *File {
+	ret := newDocTreeFile(fileInfo, ial)
+	if ret != nil {
+		box.hydrateDocTreeFile(ret)
+	}
+	return ret
+}
+
+func newDocTreeFile(fileInfo *FileInfo, ial map[string]string) (ret *File) {
 	// 文档路径以根块 ID 命名，使用路径 ID 避免异常文档属性导致越界或返回错误的文档 ID。
 	pathID := util.GetTreeID(fileInfo.path)
 	if !ast.IsNodeIDPattern(pathID) {
@@ -86,13 +95,6 @@ func (box *Box) docFromFileInfo(fileInfo *FileInfo, ial map[string]string) (ret 
 	ret.Size = uint64(fileInfo.size)
 	ret.Name = ial["title"]
 	ret.TitleEmpty = ial[NodeAttrTitleEmpty] == "true"
-	if metadata, err := treenode.GetDocumentMetadata(box.ID, pathID); err == nil {
-		ret.TitleFormat = metadata.Title.Format
-		ret.TitleRevision = metadata.SourceRevision
-		if metadata.Title.Format == "plain" {
-			ret.TitleRevision = treenode.DocumentRevision(metadata.Title)
-		}
-	}
 	if icon, ok := util.FilterIconValue(ial["icon"]); ok {
 		ret.Icon = icon
 	}
@@ -104,8 +106,6 @@ func (box *Box) docFromFileInfo(fileInfo *FileInfo, ial map[string]string) (ret 
 	ret.ChildrenSortMode = docSortModeFromIAL(ial)
 	t, _ := time.ParseInLocation("20060102150405", ret.ID[:14], time.Local)
 	ret.CTime = t.Unix()
-	ret.HCtime = t.Format("2006-01-02 15:04:05") + ", " + util.HumanizeTime(t, Conf.Lang)
-	ret.HSize = humanize.BytesCustomCeil(ret.Size, 2)
 
 	mTime := t
 	if updated := ial["updated"]; "" != updated {
@@ -115,8 +115,27 @@ func (box *Box) docFromFileInfo(fileInfo *FileInfo, ial map[string]string) (ret 
 	}
 
 	ret.Mtime = mTime.Unix()
-	ret.HMtime = mTime.Format("2006-01-02 15:04:05") + ", " + util.HumanizeTime(mTime, Conf.Lang)
 	return
+}
+
+func (box *Box) hydrateDocTreeFile(file *File) {
+	if metadata, err := treenode.GetDocumentMetadata(box.ID, file.ID); err == nil {
+		file.TitleFormat = metadata.Title.Format
+		file.TitleRevision = metadata.SourceRevision
+		if metadata.Title.Format == "plain" {
+			file.TitleRevision = treenode.DocumentRevision(metadata.Title)
+		}
+	}
+	created, updated := time.Unix(file.CTime, 0), time.Unix(file.Mtime, 0)
+	if zeroTime := (time.Time{}); file.CTime == zeroTime.Unix() {
+		created = zeroTime
+		if file.Mtime == file.CTime {
+			updated = zeroTime
+		}
+	}
+	file.HCtime = created.Format("2006-01-02 15:04:05") + ", " + util.HumanizeTime(created, Conf.Lang)
+	file.HMtime = updated.Format("2006-01-02 15:04:05") + ", " + util.HumanizeTime(updated, Conf.Lang)
+	file.HSize = humanize.BytesCustomCeil(file.Size, 2)
 }
 
 const DocSortModeAttr = "custom-sy-subdoc-sort-mode"
@@ -284,7 +303,7 @@ func SearchDocs(keyword string, flashcard bool, excludeIDs []string) (ret []map[
 				}
 			}
 		}
-		appendBlocks(sql.QueryRootBlockByCondition(condition, exactKeyword, limit, args...))
+		appendBlocks(sql.QueryRootBlockByCondition(condition, exactKeyword, confSearchSnapshot.CaseSensitive, limit, args...))
 		if len(ret) >= limit {
 			return ret[:limit]
 		}
@@ -292,7 +311,7 @@ func SearchDocs(keyword string, flashcard bool, excludeIDs []string) (ret []map[
 			if !IsEncryptedBox(boxID) {
 				continue
 			}
-			appendBlocks(sql.QueryRootBlockByConditionInBox(condition, exactKeyword, limit-len(ret), boxID, args...))
+			appendBlocks(sql.QueryRootBlockByConditionInBox(condition, exactKeyword, confSearchSnapshot.CaseSensitive, limit-len(ret), boxID, args...))
 			if len(ret) >= limit {
 				break
 			}
@@ -324,7 +343,7 @@ func SearchDocs(keyword string, flashcard bool, excludeIDs []string) (ret []map[
 				}
 			}
 
-			condition, args := buildSearchDocsCondition(keywords, excludeIDs, confSearchSnapshot.Name, confSearchSnapshot.Alias, confSearchSnapshot.Memo)
+			condition, args := buildSearchDocsCondition(keywords, excludeIDs, confSearchSnapshot)
 			rootBlocks = queryRootBlocks(condition, keyword, confSearchSnapshot.Limit, args...)
 		} else {
 			for _, box := range boxes {
@@ -389,11 +408,11 @@ type searchDocResult struct {
 
 func containsSearchDocKeyword(value string, keywords []string, caseSensitive bool) bool {
 	if !caseSensitive {
-		value = strings.ToLower(value)
+		value = search.FoldCase(value)
 	}
 	for _, keyword := range keywords {
 		if !caseSensitive {
-			keyword = strings.ToLower(keyword)
+			keyword = search.FoldCase(keyword)
 		}
 		if strings.Contains(value, keyword) {
 			return true
@@ -423,28 +442,40 @@ func isExactSearchDocBlockMatch(block *sql.Block, keyword string, caseSensitive 
 	return false
 }
 
-func buildSearchDocsCondition(keywords, excludeIDs []string, searchName, searchAlias, searchMemo bool) (condition string, args []any) {
+func buildSearchDocsCondition(keywords, excludeIDs []string, settings *conf.Search) (condition string, args []any) {
+	fields := []string{"hpath"}
+	if settings.Name {
+		fields = append(fields, "name")
+	}
+	if settings.Alias {
+		fields = append(fields, "alias")
+	}
+	if settings.Memo {
+		fields = append(fields, "memo")
+	}
+	if !settings.CaseSensitive {
+		for i, field := range fields {
+			fields[i] = "search_casefold(COALESCE(" + field + ", ''))"
+		}
+	}
+
 	var ret strings.Builder
 	for i, keyword := range keywords {
-		pattern := "%" + escapeSearchDocLikePattern(keyword) + "%"
-		ret.WriteString("(hpath LIKE ? ESCAPE '\\'")
-		args = append(args, pattern)
-		if searchName {
-			ret.WriteString(" OR name LIKE ? ESCAPE '\\'")
-			args = append(args, pattern)
-		}
-		if searchAlias {
-			ret.WriteString(" OR alias LIKE ? ESCAPE '\\'")
-			args = append(args, pattern)
-		}
-		if searchMemo {
-			ret.WriteString(" OR memo LIKE ? ESCAPE '\\'")
-			args = append(args, pattern)
-		}
-		ret.WriteString(")")
-		if i < len(keywords)-1 {
+		if i > 0 {
 			ret.WriteString(" AND ")
 		}
+		if !settings.CaseSensitive {
+			keyword = search.FoldCase(keyword)
+		}
+		ret.WriteByte('(')
+		for j, field := range fields {
+			if j > 0 {
+				ret.WriteString(" OR ")
+			}
+			ret.WriteString("instr(" + field + ", ?) > 0")
+			args = append(args, keyword)
+		}
+		ret.WriteByte(')')
 	}
 	for _, excludeID := range excludeIDs {
 		ret.WriteString(" AND path NOT LIKE ? ESCAPE '\\'")
@@ -516,6 +547,11 @@ func ResolveDocTreeSortMode(boxID, listPath string) (sortMode int, err error) {
 }
 
 func ListDocTree(boxID, listPath string, sortMode int, flashcard, showHidden bool, maxListCount int) (ret []*File, totals int, err error) {
+	return ListDocTreePage(boxID, listPath, sortMode, flashcard, showHidden, 0, maxListCount)
+}
+
+// ListDocTreePage 在过滤隐藏文档并排序后分页，只补全本页文档的引用数等信息。
+func ListDocTreePage(boxID, listPath string, sortMode int, flashcard, showHidden bool, offset, maxListCount int) (ret []*File, totals int, err error) {
 	//os.MkdirAll("pprof", 0755)
 	//cpuProfile, _ := os.Create("pprof/cpu_profile_list_doc_tree")
 	//pprof.StartCPUProfile(cpuProfile)
@@ -560,7 +596,13 @@ func ListDocTree(boxID, listPath string, sortMode int, flashcard, showHidden boo
 	}
 
 	start = time.Now()
-	boxLocalPath := filepath.Join(util.DataDir, box.ID)
+	sortBySubDocCount := sortMode == util.SortModeSubDocCountASC || sortMode == util.SortModeSubDocCountDESC
+	directories := make(map[string]struct{})
+	for _, file := range files {
+		if file.isdir {
+			directories[strings.TrimSuffix(file.path, "/")] = struct{}{}
+		}
+	}
 	var docs []*File
 	for _, file := range files {
 		if "/" == listPath && box.ID == util.GetTreeID(file.path) {
@@ -581,7 +623,7 @@ func ListDocTree(boxID, listPath string, sortMode int, flashcard, showHidden boo
 					continue
 				}
 
-				doc := box.docFromFileInfo(parentDocFile, ial)
+				doc := newDocTreeFile(parentDocFile, ial)
 				if nil == doc {
 					continue
 				}
@@ -589,7 +631,9 @@ func ListDocTree(boxID, listPath string, sortMode int, flashcard, showHidden boo
 				if specTooNew && "" == doc.Name {
 					doc.TitleEmpty = true
 				}
-				doc.SubFileCount, _ = visibleDocCount(box.ID, file.path, box.docIAL, nil)
+				if sortBySubDocCount {
+					doc.SubFileCount, _ = visibleDocCount(box.ID, file.path, box.docIAL, nil)
+				}
 
 				if flashcard {
 					rootID := util.GetTreeID(parentDocPath)
@@ -613,8 +657,7 @@ func ListDocTree(boxID, listPath string, sortMode int, flashcard, showHidden boo
 			}
 		}
 
-		subFolder := filepath.Join(boxLocalPath, strings.TrimSuffix(file.path, ".sy"))
-		if gulu.File.IsDir(subFolder) {
+		if _, hasSubFolder := directories[strings.TrimSuffix(file.path, ".sy")]; hasSubFolder {
 			continue
 		}
 
@@ -623,7 +666,7 @@ func ListDocTree(boxID, listPath string, sortMode int, flashcard, showHidden boo
 				continue
 			}
 
-			doc := box.docFromFileInfo(file, ial)
+			doc := newDocTreeFile(file, ial)
 			if nil == doc {
 				continue
 			}
@@ -651,44 +694,60 @@ func ListDocTree(boxID, listPath string, sortMode int, flashcard, showHidden boo
 		logging.LogWarnf("list doc tree [%s] build docs [%d] elapsed [%dms]", listPath, len(docs), elapsed)
 	}
 
-	start = time.Now()
-	refCount := sql.QueryRootBlockRefCount()
-	for _, doc := range docs {
-		if count := refCount[doc.ID]; 0 < count {
-			doc.Count = count
-		}
-	}
-	elapsed = time.Since(start).Milliseconds()
-	if 500 < elapsed {
-		logging.LogWarnf("query root block ref count elapsed [%dms]", elapsed)
+	sortByRefCount := sortMode == util.SortModeRefCountASC || sortMode == util.SortModeRefCountDESC
+	if sortByRefCount {
+		fillDocTreeRefCounts(docs)
 	}
 
 	start = time.Now()
 	box.fillSort(&docs)
 	sortDocTreeFiles(docs, sortMode)
-	ret = append(ret, docs...)
-
-	totals = len(ret)
-	if maxListCount < len(ret) {
-		ret = ret[:maxListCount]
-	}
-	ret = ret[:]
-
+	totals = len(docs)
+	offset = min(max(offset, 0), totals)
+	count := min(max(maxListCount, 0), totals-offset)
+	ret = append(ret, docs[offset:offset+count]...)
 	elapsed = time.Since(start).Milliseconds()
 	if 200 < elapsed {
 		logging.LogInfof("sort docs elapsed [%dms]", elapsed)
 	}
+	if !sortByRefCount {
+		fillDocTreeRefCounts(ret)
+	}
+	for _, doc := range ret {
+		box.hydrateDocTreeFile(doc)
+		if !sortBySubDocCount {
+			dir := strings.TrimSuffix(doc.Path, ".sy")
+			if _, hasChildren := directories[dir]; hasChildren {
+				doc.SubFileCount, _ = visibleDocCount(box.ID, dir+"/", box.docIAL, nil)
+			}
+		}
+	}
 	return
 }
 
-func GetDoc(startID, endID, id string, index int, query string, queryTypes, querySubTypes map[string]bool, queryMethod, mode int, size int, isBacklink bool, originalRefBlockIDs map[string]string, highlight, includeDocInfo bool, publishDocAccess, publishRefAccess func(string, string) bool) (
+func fillDocTreeRefCounts(docs []*File) {
+	start := time.Now()
+	ids := make([]string, 0, len(docs))
+	for _, doc := range docs {
+		ids = append(ids, doc.ID)
+	}
+	refCount := sql.QueryRootBlockRefCounts(ids)
+	for _, doc := range docs {
+		doc.Count = refCount[doc.ID]
+	}
+	if elapsed := time.Since(start).Milliseconds(); 500 < elapsed {
+		logging.LogWarnf("query root block ref count elapsed [%dms]", elapsed)
+	}
+}
+
+func GetDoc(startID, endID, id string, index int, query string, queryTypes, querySubTypes map[string]bool, queryMethod, mode int, size int, isBacklink bool, originalRefBlockIDs map[string]string, highlight, includeDocInfo bool, publishDocAccess, publishRefAccess func(string, string) bool, publishBlocks ...*BlockDOMPublishAccess) (
 	blockCount int, dom, parentID, parent2ID, rootID, typ string, eof, scroll bool, boxID, docPath string, isBacklinkExpand bool, keywords []string, headingNumbers map[string]string, docInfo *BlockInfo, err error) {
-	return GetDocInBox(startID, endID, id, index, query, queryTypes, querySubTypes, queryMethod, mode, size, isBacklink, originalRefBlockIDs, highlight, includeDocInfo, "", publishDocAccess, publishRefAccess)
+	return GetDocInBox(startID, endID, id, index, query, queryTypes, querySubTypes, queryMethod, mode, size, isBacklink, originalRefBlockIDs, highlight, includeDocInfo, "", publishDocAccess, publishRefAccess, publishBlocks...)
 }
 
 // GetDocInBox 与 GetDoc 一致，但按 boxID 路由到加密 db 或全局 db。
 // 加密笔记本打开文档时传入 boxID，blocktree/content 查询走加密 db；boxID 为空时 fall-through 全局 db。
-func GetDocInBox(startID, endID, id string, index int, query string, queryTypes, querySubTypes map[string]bool, queryMethod, mode int, size int, isBacklink bool, originalRefBlockIDs map[string]string, highlight, includeDocInfo bool, boxID string, publishDocAccess, publishRefAccess func(string, string) bool) (
+func GetDocInBox(startID, endID, id string, index int, query string, queryTypes, querySubTypes map[string]bool, queryMethod, mode int, size int, isBacklink bool, originalRefBlockIDs map[string]string, highlight, includeDocInfo bool, boxID string, publishDocAccess, publishRefAccess func(string, string) bool, publishBlocks ...*BlockDOMPublishAccess) (
 	blockCount int, dom, parentID, parent2ID, rootID, typ string, eof, scroll bool, boxIDOut, docPath string, isBacklinkExpand bool, keywords []string, headingNumbers map[string]string, docInfo *BlockInfo, err error) {
 	timing := util.BeginPerformance("document.load")
 	defer func() {
@@ -725,6 +784,20 @@ func GetDocInBox(startID, endID, id string, index int, query string, queryTypes,
 		}
 		return
 	}
+	var blockAccess *BlockDOMPublishAccess
+	if len(publishBlocks) > 0 {
+		blockAccess = publishBlocks[0]
+	}
+	if blockAccess != nil {
+		if target := treenode.GetNodeInTree(tree, id); target != nil && !blockAccess.allowsNode(target) {
+			err = ErrBlockNotFound
+			if mode == 0 {
+				err = ErrTreeNotFound
+			}
+			return
+		}
+		blockAccess.removeDeniedDescendants(tree.Root)
+	}
 	if includeDocInfo {
 		docInfo = getDocInfoByTree(tree.Root.ID, tree)
 	}
@@ -748,6 +821,10 @@ func GetDocInBox(startID, endID, id string, index int, query string, queryTypes,
 	boxIDOut = node.Box
 	docPath = node.Path
 	if isDoc {
+		if node.FirstChild == nil {
+			rootID, parentID, parent2ID, typ, eof = node.ID, node.ID, node.ID, ast.NodeDocument.String(), true
+			return
+		}
 		if 4 == mode { // 加载文档末尾
 			node = node.LastChild
 			located = true
@@ -866,6 +943,7 @@ func GetDocInBox(startID, endID, id string, index int, query string, queryTypes,
 		return ast.WalkContinue
 	})
 
+	folds := pageFolds{}
 	var nodes []*ast.Node
 	if isBacklink {
 		// 引用计数浮窗请求，需要按照反链逻辑组装 https://github.com/siyuan-note/siyuan/issues/6853
@@ -873,10 +951,10 @@ func GetDocInBox(startID, endID, id string, index int, query string, queryTypes,
 	} else {
 		// 如果同时存在 startID 和 endID，并且是动态加载的情况，则只加载 startID 和 endID 之间的块 [startID, endID]
 		if "" != startID && "" != endID && scroll {
-			nodes, eof = loadNodesByStartEnd(tree, startID, endID)
+			nodes, eof = folds.loadNodesByStartEnd(tree, startID, endID)
 			if 1 > len(nodes) {
 				// 按 mode 加载兜底
-				nodes, eof = loadNodesByMode(node, inputIndex, mode, size, isDoc, isHeading)
+				nodes, eof = folds.loadNodesByMode(node, inputIndex, mode, size, isDoc, isHeading)
 			} else {
 				// 文档块没有指定 index 时需要计算 index，否则初次打开文档时 node-index 会为 0，导致首次 Ctrl+Home 无法回到顶部
 				ast.Walk(tree.Root, func(n *ast.Node, entering bool) ast.WalkStatus {
@@ -892,7 +970,7 @@ func GetDocInBox(startID, endID, id string, index int, query string, queryTypes,
 				})
 			}
 		} else {
-			nodes, eof = loadNodesByMode(node, inputIndex, mode, size, isDoc, isHeading)
+			nodes, eof = folds.loadNodesByMode(node, inputIndex, mode, size, isDoc, isHeading)
 		}
 	}
 
@@ -912,32 +990,19 @@ func GetDocInBox(startID, endID, id string, index int, query string, queryTypes,
 		switch queryMethod {
 		case 0:
 			query = stringQuery(query)
-			keywords = highlightByFTSInBox(query, typeFilter, rootID, boxID)
+			keywords = highlightByFTSInBox(query, typeFilter, rootID, boxID, blockAccess)
 		case 1:
-			keywords = highlightByFTSInBox(query, typeFilter, rootID, boxID)
+			keywords = highlightByFTSInBox(query, typeFilter, rootID, boxID, blockAccess)
 		case 3:
-			keywords = highlightByRegexpInBox(query, typeFilter, rootID, boxID)
+			keywords = highlightByRegexpInBox(query, typeFilter, rootID, boxID, blockAccess)
 		}
 	}
 
 	existKeywords := 0 < len(keywords)
-	// 在 AppendChild 搬移节点前先做完顶层单点查询，避免兄弟链被改写后 IsInFoldedHeading 误判
-	topInFoldedHeading := map[string]bool{}
-	for _, n := range nodes {
-		if treenode.IsInFoldedHeading(n, nil) {
-			topInFoldedHeading[n.ID] = true
-		}
-	}
+	// 必须在 AppendChild 搬移节点之前按原始兄弟链确定可见性。
+	nodes = folds.visibleNodes(nodes, mode, isDoc, id)
 	for _, n := range nodes {
 		var unlinks []*ast.Node
-
-		// 顶层块整体位于折叠标题下方时用单点查询判断（不依赖子块 heading-fold）：
-		// 非当前 ID 的悬浮或文档加载场景整块剔除；当前 ID 的悬浮保留
-		// The referenced block under the folded heading cannot be hovered to view https://github.com/siyuan-note/siyuan/issues/9582
-		nInFoldedHeading := topInFoldedHeading[n.ID]
-		if nInFoldedHeading && ((0 != mode && id != n.ID) || isDoc) {
-			continue
-		}
 
 		// 一次正向扫描收集 n 子树内被折叠标题盖住的后代，避免逐块 O(N²) 回溯 IsInFoldedHeading
 		foldHidden := map[*ast.Node]bool{}
@@ -975,7 +1040,7 @@ func GetDocInBox(startID, endID, id string, index int, query string, queryTypes,
 					}
 				}
 
-				if existKeywords && id == n.ID {
+				if blockAccess == nil && existKeywords && id == n.ID {
 					inlines := n.ChildrenByType(ast.NodeTextMark)
 					for _, inline := range inlines {
 						if inline.IsTextMarkType("inline-memo") && util.ContainsSubStr(inline.TextMarkInlineMemoContent, keywords) {
@@ -1024,6 +1089,15 @@ func GetDocInBox(startID, endID, id string, index int, query string, queryTypes,
 
 	luteEngine.RenderOptions.NodeIndexStart = index
 	timing.Stage("render")
+	if publishRefAccess == nil && !IsEncryptedBox(boxID) {
+		rootID := ""
+		if docInfo != nil {
+			rootID = docInfo.RootID
+		}
+		if marker := fillFlashcardSourceMarkers([]*ast.Node{subTree.Root}, rootID); docInfo != nil {
+			setDocFlashcardSourceMarker(docInfo, marker)
+		}
+	}
 	if publishRefAccess != nil {
 		clearPublishDOMMemos(subTree.Root)
 	}
@@ -1041,47 +1115,56 @@ func GetDocInBox(startID, endID, id string, index int, query string, queryTypes,
 	return
 }
 
-func foldedHiddenSiblings(anchor *ast.Node) (hidden map[string]bool) {
-	hidden = map[string]bool{}
-	if nil == anchor || nil == anchor.Parent {
-		return
-	}
+// pageFolds 在一次加载中按父节点记录被同级折叠标题覆盖的块，供分页和渲染前过滤共用。
+type pageFolds map[*ast.Node]map[*ast.Node]bool
 
+func (folds pageFolds) hiddenSiblings(node *ast.Node) map[*ast.Node]bool {
+	parent := node.Parent
+	if parent == nil {
+		return nil
+	}
+	if hidden, ok := folds[parent]; ok {
+		return hidden
+	}
+	hidden := map[*ast.Node]bool{}
 	var stack treenode.FoldHeadingStack
-	for n := anchor.Parent.FirstChild; nil != n; n = n.Next {
+	for n := parent.FirstChild; n != nil; n = n.Next {
 		stack.Enter(n)
 		if stack.Hidden() {
-			hidden[n.ID] = true
+			hidden[n] = true
 		}
 	}
-	return
+	folds[parent] = hidden
+	return hidden
 }
 
-// foldHeadingStackBefore 通过扫描 node 之前的同级兄弟节点，构造到达 node 之前（不含 node）的折叠层级栈。
-func foldHeadingStackBefore(node *ast.Node) (stack treenode.FoldHeadingStack) {
-	if nil == node || nil == node.Parent {
-		return
+func (folds pageFolds) visibleNodes(nodes []*ast.Node, mode int, isDoc bool, id string) []*ast.Node {
+	// 聚焦和悬浮预览保留目标块，即使它位于折叠标题下。
+	if mode == 0 && !isDoc {
+		return nodes
 	}
-
-	for n := node.Parent.FirstChild; nil != n && n != node; n = n.Next {
-		stack.Enter(n)
-	}
-	return
+	return slices.DeleteFunc(nodes, func(n *ast.Node) bool {
+		if !isDoc && n.ID == id {
+			return false
+		}
+		if n.Parent != nil && n.Parent.Type == ast.NodeDocument {
+			return folds.hiddenSiblings(n)[n]
+		}
+		// 容器内的块还可能被外层折叠标题覆盖。
+		return treenode.IsInFoldedHeading(n, nil)
+	})
 }
 
-func loadNodesByStartEnd(tree *parse.Tree, startID, endID string) (nodes []*ast.Node, eof bool) {
+func (folds pageFolds) loadNodesByStartEnd(tree *parse.Tree, startID, endID string) (nodes []*ast.Node, eof bool) {
 	node := treenode.GetNodeInTree(tree, startID)
 	if nil == node {
 		return
 	}
 
-	// 用折叠层级栈正向扫描跳过被折叠标题盖住的块
-	stack := foldHeadingStackBefore(node)
-	stack.Enter(node)
+	hidden := folds.hiddenSiblings(node)
 	nodes = append(nodes, node)
 	for n := node.Next; nil != n; n = n.Next {
-		stack.Enter(n)
-		if stack.Hidden() {
+		if hidden[n] {
 			continue
 		}
 		nodes = append(nodes, n)
@@ -1103,7 +1186,7 @@ func loadNodesByStartEnd(tree *parse.Tree, startID, endID string) (nodes []*ast.
 	return
 }
 
-func loadNodesByMode(node *ast.Node, inputIndex, mode, size int, isDoc, isHeading bool) (nodes []*ast.Node, eof bool) {
+func (folds pageFolds) loadNodesByMode(node *ast.Node, inputIndex, mode, size int, isDoc, isHeading bool) (nodes []*ast.Node, eof bool) {
 	if 2 == mode /* 向下 */ {
 		next := node.Next
 		if ast.NodeHeading == node.Type && treenode.IsSelfFolded(node) {
@@ -1120,8 +1203,10 @@ func loadNodesByMode(node *ast.Node, inputIndex, mode, size int, isDoc, isHeadin
 		}
 	}
 
-	// 一次正向扫描顶层同级子块，标记被折叠标题盖住的隐藏块，向上 / 双向遍历据此判断，避免逐块 O(N²) 回溯
-	hidden := foldedHiddenSiblings(node)
+	var hidden map[*ast.Node]bool
+	if mode != 0 || isDoc {
+		hidden = folds.hiddenSiblings(node)
+	}
 
 	count := 0
 	switch mode {
@@ -1133,12 +1218,8 @@ func loadNodesByMode(node *ast.Node, inputIndex, mode, size int, isDoc, isHeadin
 			nodes = append(nodes, node)
 		}
 		if isDoc {
-			// 用折叠层级栈正向扫描顶层同级子块（含 node 自身折叠），避免嵌套折叠漏网
-			stack := foldHeadingStackBefore(node)
-			stack.Enter(node)
 			for n := node.Next; nil != n; n = n.Next {
-				stack.Enter(n)
-				if stack.Hidden() {
+				if hidden[n] {
 					continue
 				}
 				nodes = append(nodes, n)
@@ -1174,10 +1255,10 @@ func loadNodesByMode(node *ast.Node, inputIndex, mode, size int, isDoc, isHeadin
 		}
 	case 4: // Ctrl+End 跳转到末尾后向上加载
 		for n := node; nil != n; n = n.Previous {
-			if hidden[n.ID] {
+			if hidden[n] {
 				continue
 			}
-			nodes = append([]*ast.Node{n}, nodes...)
+			nodes = append(nodes, n)
 			if 1 > count {
 				count++
 			} else {
@@ -1187,13 +1268,14 @@ func loadNodesByMode(node *ast.Node, inputIndex, mode, size int, isDoc, isHeadin
 				break
 			}
 		}
+		slices.Reverse(nodes)
 		eof = true
 	case 1: // 向上加载
 		for n := node.Previous; /* 从上一个节点开始加载 */ nil != n; n = n.Previous {
-			if hidden[n.ID] {
+			if hidden[n] {
 				continue
 			}
-			nodes = append([]*ast.Node{n}, nodes...)
+			nodes = append(nodes, n)
 			if 1 > count {
 				count++
 			} else {
@@ -1203,15 +1285,11 @@ func loadNodesByMode(node *ast.Node, inputIndex, mode, size int, isDoc, isHeadin
 				break
 			}
 		}
+		slices.Reverse(nodes)
 		eof = nil == node.Previous
 	case 2: // 向下加载
-		// 先恢复到 node 处的折叠栈（含 node 自身），与旧 IsInFoldedHeading(n, node) 一致：
-		// 若 node 为折叠标题，则跳过其下方被盖住的块
-		stack := foldHeadingStackBefore(node)
-		stack.Enter(node)
-		for n := node.Next; /* 从下一个节点开始加载 */ nil != n; n = n.Next {
-			stack.Enter(n)
-			if stack.Hidden() {
+		for n := node.Next; nil != n; n = n.Next {
+			if hidden[n] {
 				continue
 			}
 			nodes = append(nodes, n)
@@ -1226,10 +1304,10 @@ func loadNodesByMode(node *ast.Node, inputIndex, mode, size int, isDoc, isHeadin
 		}
 	case 3: // 上下都加载
 		for n := node; nil != n; n = n.Previous {
-			if hidden[n.ID] {
+			if hidden[n] {
 				continue
 			}
-			nodes = append([]*ast.Node{n}, nodes...)
+			nodes = append(nodes, n)
 			if 1 > count {
 				count++
 			} else {
@@ -1245,6 +1323,7 @@ func loadNodesByMode(node *ast.Node, inputIndex, mode, size int, isDoc, isHeadin
 				}
 			}
 		}
+		slices.Reverse(nodes)
 		if size/2 < count {
 			size = size / 2
 		} else {
@@ -1252,7 +1331,7 @@ func loadNodesByMode(node *ast.Node, inputIndex, mode, size int, isDoc, isHeadin
 		}
 		count = 0
 		for n := node.Next; nil != n; n = n.Next {
-			if hidden[n.ID] {
+			if hidden[n] {
 				continue
 			}
 			nodes = append(nodes, n)
@@ -1368,10 +1447,10 @@ func DuplicateDoc(tree *parse.Tree) error {
 	return nil
 }
 
-// Repository recovery rebuilds existing data and must not trigger user automations.
-func createTreeTx(tree *parse.Tree) {
+// 同步冲突副本需先落盘再参与排序，且不触发用户自动化。
+func createTreeTxSync(tree *parse.Tree) error {
 	transaction := &Transaction{DoOperations: []*Operation{{Action: "create", Tree: tree}}}
-	PerformTransactions(&[]*Transaction{transaction})
+	return PerformTxSync(transaction)
 }
 
 var createDocLock = sync.Mutex{}
@@ -1671,9 +1750,19 @@ func GetHPathByPath(boxID, p string) (hPath string, err error) {
 	return
 }
 
-func GetHPathsByPaths(paths []string) (hPaths []string, err error) {
+func GetHPathsByPaths(paths []string, allowed func(*treenode.BlockTree) bool) (hPaths []string, err error) {
+	var requested map[string]bool
+	if allowed != nil {
+		requested = make(map[string]bool, len(paths))
+		for _, p := range paths {
+			requested[p] = true
+		}
+	}
 	pathsBoxes := getBoxesByPaths(paths)
 	for p, box := range pathsBoxes {
+		if requested != nil && !requested[p] {
+			continue
+		}
 		if nil == box {
 			logging.LogWarnf("box not found by path [%s]", p)
 			continue
@@ -1682,6 +1771,9 @@ func GetHPathsByPaths(paths []string) (hPaths []string, err error) {
 		bt := treenode.GetBlockTreeRootByPath(box.ID, p)
 		if nil == bt {
 			logging.LogWarnf("block tree not found by path [%s]", p)
+			continue
+		}
+		if allowed != nil && !allowed(bt) {
 			continue
 		}
 
@@ -1909,10 +2001,11 @@ func moveDocs(fromPaths []string, toBoxID, toPath string, callback any, placeByC
 	}
 
 	// 检查路径深度是否超过限制
+	destinationDepth := strings.Count(strings.TrimSuffix(toPath, "/"), "/") + 1
 	for _, fromPath := range fromPaths {
 		fromBox := pathsBoxes[fromPath]
 		childDepth := util.GetChildDocDepth(filepath.Join(util.DataDir, fromBox.ID, fromPath))
-		if depth := strings.Count(toPath, "/") + childDepth; 6 < depth && !Conf.FileTree.Load().AllowCreateDeeper {
+		if 7 < destinationDepth+childDepth && !Conf.FileTree.Load().AllowCreateDeeper {
 			err = errors.New(Conf.Language(118))
 			return
 		}
@@ -2817,11 +2910,6 @@ func performCreateDocTransaction(tree *parse.Tree, syncWrite bool) (err error) {
 	PerformTransactions(&[]*Transaction{transaction})
 	transaction.WaitForCommit()
 	return
-}
-
-func normalizeDocTitle(title string) string {
-	title = strings.ReplaceAll(title, "/", "")
-	return normalizeTitleText(title)
 }
 
 func normalizeTitleText(title string) string {

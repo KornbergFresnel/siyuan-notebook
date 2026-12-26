@@ -7,9 +7,102 @@
 		"id": "20210808180303-l3qg72k",
 		"title": "Advanced search",
 		"type": "doc",
-		"updated": "20261118224805"
+		"updated": "20261203143030"
 	},
 	"Children": [
+		{
+			"ID": "20261128140431-vsb6coz",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128140431-vsb6coz",
+				"updated": "20261128140431"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Find a passage first"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261128140431-gqmcawn",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128140431-gqmcawn",
+				"updated": "20261128140431"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Open global search with "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Ctrl+P"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " ("
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Cmd+P"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " on macOS). On mobile, tap the search icon."
+				}
+			]
+		},
+		{
+			"ID": "20261128140431-2lriidr",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128140431-2lriidr",
+				"updated": "20261128140431"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "To search the current document, press "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Ctrl+F"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " ("
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Cmd+F"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " on macOS). For text inside attachments, choose Search asset content."
+				}
+			]
+		},
+		{
+			"ID": "20261128140431-sthp1oo",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128140431-sthp1oo",
+				"updated": "20261128140431"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Check the search scope before using Replace all. It also affects matches on other pages."
+				}
+			]
+		},
 		{
 			"ID": "20260613193423-e3tpcuq",
 			"Type": "NodeHeading",
@@ -21,7 +114,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Overview"
+					"Data": "Choosing a search method"
 				}
 			]
 		},
@@ -35,179 +128,21 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Global search finds content blocks in your workspace using keywords, query syntax, regular expressions, or SQL. Semantic search is also available after configuring a semantic index. Open search, choose a method, then enter your keywords or query. This chapter explains the available controls and how to configure indexing and search scope."
+					"Data": "If you remember the words, use keyword search. Use query syntax to combine conditions, a regular expression to match a pattern or SQL to query the index directly. If you remember the idea but not the wording, build a semantic index and use semantic search."
 				}
 			]
 		},
 		{
-			"ID": "20261009182324-t1r641c",
-			"Type": "NodeHeading",
-			"Properties": {
-				"id": "20261009182324-t1r641c",
-				"updated": "20261114162405"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Controls by search method"
-				}
-			],
-			"HeadingLevel": 2
-		},
-		{
-			"ID": "20261009182324-1ulhib3",
+			"ID": "20261130093000-avmshen",
 			"Type": "NodeParagraph",
 			"Properties": {
-				"id": "20261009182324-1ulhib3",
-				"updated": "20261026182843"
+				"id": "20261130093000-avmshen",
+				"updated": "20261130093000"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Keyword and query syntax searches support block-type, notebook and document-path filters, including child documents, as well as sorting, grouping and replacement. Content-order sorting is available only when grouping by document. An exact block ID follows the same notebook, document-path, block-type, subtype and ignore filters. Multi-keyword searches in keyword mode match %, _ and backslashes literally. Grouping by document organizes only the current page and keeps the pagination unit of the selected search method; with block-based pagination, matches from one document can span several pages."
-				}
-			]
-		},
-		{
-			"ID": "20261114162405-28b48a6",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261114162405-28b48a6",
-				"updated": "20261115223610"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "In the search panel, use "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "More"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " - "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Grouped results"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " to choose "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Expand by default"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " or "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Collapse by default"
-				},
-				{
-					"Type": "NodeText",
-					"Data": ". Groups are expanded by default. This preference applies only when grouping by document. New searches and refreshed results follow this preference; you can still expand or collapse groups manually. The first result remains available in the desktop preview, and keyboard navigation expands the group containing the selected result."
-				}
-			]
-		},
-		{
-			"ID": "20261118224805-tz4wptt",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261118224805-tz4wptt",
-				"updated": "20261118224805"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "If the first highlighted match would be cut off in a single-line search result, the list shortens the text before it to bring the match into view."
-				}
-			]
-		},
-		{
-			"ID": "20261009182324-49vls9t",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261009182324-49vls9t",
-				"updated": "20261009182324"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Regular expression search supports the same filters, grouping and replacement, plus type, creation-time and update-time sorting. Relevance sorting is unavailable; content-order sorting applies only within document groups."
-				}
-			]
-		},
-		{
-			"ID": "20261009182324-5ryxgkw",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261009182324-5ryxgkw",
-				"updated": "20261009182324"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "SQL search uses the filters and result order written in the SQL statement. The panel's block-type and path filters, including the current-document scope and child-document option, do not apply. Replacement is unavailable. Grouping by document remains available; in grouped results, type, creation-time, update-time and content-order sorting remain available, but relevance sorting does not apply."
-				}
-			]
-		},
-		{
-			"ID": "20261010113646-apg2y00",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261010113646-apg2y00",
-				"updated": "20261113013235"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Desktop and mobile SQL search support pasted multiline statements and preserve comments. In SQL mode, press "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Enter"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " to insert a newline. Keep the newline after a -- line comment so that the following statement is not treated as a comment. Other search methods use a single line: pasted line breaks and line breaks remaining after leaving SQL mode become spaces. The search window requires complete block columns, such as SELECT b.* FROM blocks b; use the agent's sql.query for projections or aggregates."
-				}
-			]
-		},
-		{
-			"ID": "20261009182324-seagl6e",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261009182324-seagl6e",
-				"updated": "20261009182324"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Semantic search supports block-type, notebook and document-path filters, including child documents. Results follow semantic relevance; panel sorting, grouping and replacement are unavailable."
-				}
-			]
-		},
-		{
-			"ID": "20261009182324-87b7poz",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261009182324-87b7poz",
-				"updated": "20261009182324"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Controls that do not apply to the selected method are disabled with an explanatory tooltip. SQL and semantic search hide the replacement row while keeping its text and expanded state, which are restored when returning to a method that supports replacement. Saving and resetting query conditions remain available through the buttons in desktop search and the More menu on mobile. Sorting and grouping are remembered when search is reopened and are included in saved query conditions; the desktop result layout is remembered separately. Turning off document grouping switches content-order sorting to type sorting; other sort orders are retained."
+					"Data": "When you search for a single keyword in content blocks with grouping off, matching mirrors of the same database take up one result. Select Other mirrors to see the matching documents, then select a document to open its database block."
 				}
 			]
 		},
@@ -236,7 +171,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "In "
+					"Data": "To find a whole map by the text of a node, select Mind map block under Search type in global search. For reference and embed suggestions, use "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -254,7 +189,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": ", enable Mind map block to find a whole mind map by its node text in block reference and embed suggestions. In global search, select Mind map block in Search type. Mind map item block can be enabled separately to find individual branches."
+					"Data": "."
 				}
 			]
 		},
@@ -268,7 +203,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Mind map block is enabled by default; Mind map item block is disabled by default. Older search configurations inherit these options from the global search settings, while explicit choices are preserved."
+					"Data": "To find individual branches, enable Mind map item block. By default only whole maps are included."
 				}
 			]
 		},
@@ -278,12 +213,12 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20260613193423-4fjlvrg",
-				"updated": "20261024163013"
+				"updated": "20261203143030"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Case Sensitivity"
+					"Data": "Case sensitivity"
 				}
 			]
 		},
@@ -292,12 +227,30 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20260613193423-qw5e4r0",
-				"updated": "20261024163013"
+				"updated": "20261203143030"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Configurable in "
+					"Data": "By default, searching for "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "Hello"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " and "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "hello"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " gives the same results. To distinguish them, enable "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -324,7 +277,16 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": ". Disabled by default, meaning searching "
+					"Data": " and wait for the index to rebuild. Regular expressions control their own case sensitivity. For example, "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "(?i)hello"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " matches "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -333,16 +295,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​ and "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "hello"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "​ returns the same results. When enabled, search strictly differentiates case. After toggling this option, you must wait for index rebuilding to complete before it takes effect."
+					"Data": "."
 				}
 			]
 		},
@@ -357,7 +310,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Simplified/Traditional Sensitivity"
+					"Data": "Simplified and traditional Chinese"
 				}
 			]
 		},
@@ -371,7 +324,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Configurable in "
+					"Data": "By default, searching for 经济 does not find 經濟. To match both forms, turn off "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -394,11 +347,11 @@
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Distinguish Simplified/Traditional"
+					"TextMarkTextContent": "Distinguish Simplified/Traditional Chinese"
 				},
 				{
 					"Type": "NodeText",
-					"Data": ". Enabled by default, meaning searching \"经济\" will not match \"經濟\". When disabled, searching \"经济\" matches both \"经济\" and \"經濟\". After toggling this option, you must wait for index rebuilding to complete before it takes effect."
+					"Data": " and wait for the index to rebuild."
 				}
 			]
 		},
@@ -427,7 +380,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "The search dialog integrates a text replacement feature, allowing batch replacement of search results."
+					"Data": "If a project changes its name, you can find the old name in your notes and replace some or all occurrences."
 				}
 			]
 		},
@@ -461,13 +414,8 @@
 							},
 							"Children": [
 								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "strong",
-									"TextMarkTextContent": "Entry"
-								},
-								{
 									"Type": "NodeText",
-									"Data": ": Click the replace icon button in the search dialog ("
+									"Data": "Press "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -485,7 +433,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​) to expand the replace input row"
+									"Data": ", search for the old name, then click the replace icon and enter the new name"
 								}
 							]
 						}
@@ -512,13 +460,8 @@
 							},
 							"Children": [
 								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "strong",
-									"TextMarkTextContent": "Replace Operations"
-								},
-								{
 									"Type": "NodeText",
-									"Data": ":"
+									"Data": "Check which matches you want to replace"
 								}
 							]
 						},
@@ -553,7 +496,7 @@
 											"Children": [
 												{
 													"Type": "NodeText",
-													"Data": "Select a record in the search result list and click \"↵ Replace\" to replace that individual entry"
+													"Data": "To change one match, select it and choose “↵ Replace”"
 												}
 											]
 										}
@@ -581,7 +524,7 @@
 											"Children": [
 												{
 													"Type": "NodeText",
-													"Data": "Click \"Replace All\" to replace all matches in the current search results at once"
+													"Data": "“Replace All” changes every match in the current results"
 												}
 											]
 										}
@@ -612,13 +555,8 @@
 							},
 							"Children": [
 								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "strong",
-									"TextMarkTextContent": "Replace Types"
-								},
-								{
 									"Type": "NodeText",
-									"Data": ": Click the replace filter to select the replacement scope (content block text, name, alias, memo, etc.)"
+									"Data": "Use the replacement filter to choose whether to change the text, block names, aliases or memos"
 								}
 							]
 						}
@@ -651,7 +589,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": ": "
+									"Data": " — You cannot undo a global replacement with "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -669,11 +607,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ undo is not supported after replacement. The system automatically generates file history before execution; use data history rollback to restore if needed"
-								},
-								{
-									"Type": "NodeText",
-									"Data": ". Ordinary and encrypted documents preserve edits made during replacement. If a document changes or is deleted before saving, replacement stops with an error and preserves the current document; documents already saved keep their replacement results. Finish editing before retrying"
+									"Data": ". SiYuan saves a version first, so you can restore it from Data history. If a document changes or is deleted before it can be saved, replacement stops and leaves that document as it is. Earlier replacements already saved remain in effect. Check the results before trying again"
 								}
 							]
 						}
@@ -763,6 +697,220 @@
 					"TextMarkBlockRefID": "20240119212048-0huuevw",
 					"TextMarkBlockRefSubtype": "d",
 					"TextMarkTextContent": "Ignore search"
+				}
+			]
+		},
+		{
+			"ID": "20261128142554-lxxt1q2",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128142554-lxxt1q2",
+				"updated": "20261128142554"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Filters, sorting and grouping"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261009182324-t1r641c",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261009182324-t1r641c",
+				"updated": "20261128142554"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Available options by search method"
+				}
+			],
+			"HeadingLevel": 3
+		},
+		{
+			"ID": "20261009182324-1ulhib3",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261009182324-1ulhib3",
+				"updated": "20261128144607"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Keyword and query syntax searches support block-type, notebook and document-path filters, including child documents, as well as sorting, grouping and replacement. Content-order sorting is available only when grouping by document. An exact block ID follows the same notebook, document-path, block-type, subtype and ignore filters. Multi-keyword searches in keyword mode match %, _ and backslashes literally. Grouping by document organizes only the current page and keeps the pagination unit of the selected search method; with block-based pagination, matches from one document can span several pages."
+				}
+			]
+		},
+		{
+			"ID": "20261114162405-28b48a6",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261114162405-28b48a6",
+				"updated": "20261128144607"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "When grouping by document, open "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "More"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Grouped results"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " and choose "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Expand by default"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " or "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Collapse by default"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "."
+				}
+			]
+		},
+		{
+			"ID": "20261118224805-tz4wptt",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261118224805-tz4wptt",
+				"updated": "20261128144607"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "If the first highlighted match would be cut off in a single-line search result, the list shortens the text before it to bring the match into view."
+				}
+			]
+		},
+		{
+			"ID": "20261009182324-49vls9t",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261009182324-49vls9t",
+				"updated": "20261128144607"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Regular expression search supports the same filters, grouping and replacement, plus type, creation-time and update-time sorting. Relevance sorting is unavailable; content-order sorting applies only within document groups."
+				}
+			]
+		},
+		{
+			"ID": "20261009182324-5ryxgkw",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261009182324-5ryxgkw",
+				"updated": "20261128144607"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "SQL search uses the filters and result order written in the SQL statement. The panel's block-type and path filters, including the current-document scope and child-document option, do not apply. Replacement is unavailable. Grouping by document remains available; in grouped results, type, creation-time, update-time and content-order sorting remain available, but relevance sorting does not apply."
+				}
+			]
+		},
+		{
+			"ID": "20261010113646-apg2y00",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261010113646-apg2y00",
+				"updated": "20261128144607"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Search needs all block columns, for example "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "SELECT b.* FROM blocks b"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". For a few columns or a summary, use the agent’s "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "sql.query"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". You can paste multiline SQL or press "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Enter"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " for a new line. Keep the line break after a "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "--"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " comment so the next line runs. Other search modes turn line breaks into spaces."
+				}
+			]
+		},
+		{
+			"ID": "20261009182324-seagl6e",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261009182324-seagl6e",
+				"updated": "20261128144607"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Semantic search supports block-type, notebook and document-path filters, including child documents. Results follow semantic relevance; panel sorting, grouping and replacement are unavailable."
+				}
+			]
+		},
+		{
+			"ID": "20261009182324-87b7poz",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261009182324-87b7poz",
+				"updated": "20261128144607"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Saved searches include the sort and grouping options. On mobile, open the More menu to save or reset a search."
 				}
 			]
 		}

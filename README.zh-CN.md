@@ -18,7 +18,8 @@
 <a title="GitHub Commits" target="_blank" href="https://github.com/siyuan-note/siyuan/commits/master"><img src="https://img.shields.io/github/commit-activity/m/siyuan-note/siyuan.svg?style=flat-square"></a>
 <a title="Last Commit" target="_blank" href="https://github.com/siyuan-note/siyuan/commits/master"><img src="https://img.shields.io/github/last-commit/siyuan-note/siyuan.svg?style=flat-square&color=FF9900"></a>
 <br><br>
-<a title="X" target="_blank" href="https://x.com/b3logos"><img alt="X Follow" src="https://img.shields.io/twitter/follow/b3logos?label=Follow&style=social"></a>
+<a title="X" target="_blank" href="https://x.com/siyuan_note"><img alt="X Follow" src="https://img.shields.io/badge/%40siyuan__note-000000?logo=x&style=flat-square"></a>
+<a title="YouTube" target="_blank" href="https://www.youtube.com/channel/UCAWYVSVjuRFdebBjAUrfnkw"><img alt="SiYuan YouTube" src="https://img.shields.io/badge/YouTube-FF0000?logo=youtube&logoColor=white&style=flat-square"></a>
 <br><br>
 <a href="https://trendshift.io/repositories/3949" target="_blank"><img src="https://trendshift.io/api/badge/repositories/3949" alt="siyuan-note%2Fsiyuan | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 </p>
@@ -30,6 +31,7 @@
 | <a href="README.tr.md">Türkçe</a>
 | <a href="README.pt-BR.md">Português</a>
 | <a href="README.vi.md">Tiếng Việt</a>
+| <a href="README.ar.md">العربية</a>
 </p>
 
 ---
@@ -72,9 +74,9 @@
 
 思源笔记是一款隐私优先的个人知识管理系统，支持细粒度块级引用和 Markdown 所见即所得。
 
-![feature0.png](screenshots/feature0.png)
+![在思源桌面端和手机端查看本周共读计划](https://b3log.org/siyuan/static/zh/feature0.png)
 
-![feature5-1.png](screenshots/feature5-1.png)
+![用数据库关联作者和书籍，在书架上查看作品](https://b3log.org/siyuan/static/zh/feature2-5.png)
 
 如需了解更多，请阅读[在线用户指南](https://siyuan-cn.b3log.org/)或前往[思源笔记官方讨论区](https://ld246.com/domain/siyuan)交流。
 
@@ -301,6 +303,7 @@ chown -R 1001:1002 /siyuan/workspace
 - 配置 WebSocket 反代 `/ws`
 - 普通请求和 `/ws` 的反向代理都需要保留原始 `Host` 请求头及端口，在 NGINX 的两处代理配置中均设置 `proxy_set_header Host $http_host;`。使用 `$host` 会丢失非标准端口（如 `8443`），可能导致来源校验失败，表现为登录后停留在 LOGO 并反复刷新、接口返回 `401` 或 WebSocket 连接失败
 - 在两处代理配置中设置 `proxy_set_header X-Forwarded-For $remote_addr;`，让内核获取真实客户端地址。不要原样透传调用方提供的 `X-Forwarded-For`，否则远程客户端可能被误判为本机管理员
+- 如果代理通过非环回 IP 地址连接内核，在内核环境变量 `SIYUAN_TRUSTED_PROXY_IPS` 中设置代理 IP 地址后重启思源。多个代理 IP 地址用逗号分隔
 
 #### 注意
 

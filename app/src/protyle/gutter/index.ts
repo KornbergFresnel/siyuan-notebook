@@ -1,3 +1,4 @@
+import {getEditorContextFontSize} from "../util/backlinkFontSize";
 import {toggleMenu} from "../../menus/menuToggle";
 import {copyBlockSelection, cutBlockSelection} from "../util/blockClipboard";
 import {
@@ -43,14 +44,15 @@ import {focusBlock, getBlockElementsByRange, getEditorRange, selectBlocksByRange
 import {focusByRange} from "../util/selectionOffsets";
 import {getHeadingConversionElements} from "../wysiwyg/headingConversion";
 import {hideElements} from "../ui/hideElements";
-import {isGutterTouchDragging, markGutterForFoldRestore} from "../ui/gutterVisibility";
+import {getGutterFoldButton, isGutterTouchDragging, markGutterForFoldRestore} from "../ui/gutterVisibility";
 import {highlightRender} from "../render/highlightRender";
 import {blockRender} from "../render/blockRender";
 import {embedBreadcrumbMenu} from "./embedBreadcrumbMenu";
 import {embedOpenMenu} from "./embedOpenMenu";
 import {embedConversionMenu} from "./embedConversion";
 import {toggleListMindmap} from "../render/listMindmap";
-import {getBlockHeightTarget, setBlockHeight} from "./height";
+import {createBlockHeightMenu, getBlockHeightTarget, setBlockHeight} from "./height";
+import {createTableHeightMenu} from "../util/tableHeight";
 import {orderGutterTurnIntoItems} from "./turnIntoMenu";
 import {
     getContenteditableElement,
@@ -82,7 +84,8 @@ import {mathRender} from "../render/mathRender";
 import {duplicateBlock} from "../wysiwyg/commonHotkey";
 import {isEncryptedBox, movePathTo, useShell} from "../../util/pathName";
 import {hintMoveBlock} from "../hint/extend";
-import {makeCard, quickMakeCard} from "../../card/makeCard";
+import {flashcardCreationMenu} from "../../card/makeCard";
+import {confirmFlashcardV2RemovalByBlocks, openFlashcardV2BlockScope, openFlashcardV2ManagementByBlocks} from "../../card/flashcardV2";
 import {transferBlockRef} from "../../menus/block";
 import {isMobile} from "../../util/functions";
 import {AIActions} from "../../ai/actions";
@@ -92,9 +95,8 @@ import {hideTooltip} from "../../dialog/tooltip";
 import {appearanceMenu, limitRecentFontStyleRows} from "../toolbar/Font";
 import {setPosition} from "../../util/setPosition";
 import {emitOpenMenu} from "../../plugin/EventBus";
-import {insertAttrViewBlockAnimation} from "../render/av/row";
+import {insertSiblingRow} from "../render/av/row";
 import {getAVSelectedItemPoints} from "../render/av/virtualScroll";
-import {getAVFilteredTipContext, getAVViewID} from "../render/av/filteredTip";
 import {avContextmenu, duplicateCompletely} from "../render/av/action";
 import {genCellValueByElement} from "../render/av/cell";
 import {getPlainText} from "../util/paste";
@@ -452,7 +454,8 @@ export class Gutter {
                 if (buttonElement.getAttribute("disabled")) {
                     return;
                 }
-                const blockButtonElement = buttonElement.previousElementSibling || buttonElement.nextElementSibling;
+                // 精简模式空间不足时会反转按钮顺序，按块 ID 区分同一行的列表项和提示块。
+                const blockButtonElement = this.element.querySelector(`button[data-node-id="${CSS.escape(buttonElement.dataset.foldId)}"]`);
                 const foldElement = this.getNodeElement(protyle, blockButtonElement);
                 if (!foldElement) {
                     hideElements(["gutter"], protyle);
@@ -463,7 +466,10 @@ export class Gutter {
                     buttonElement.setAttribute("disabled", "disabled");
                 }
                 let foldStatus = -1;
-                if (event.altKey && foldElement.getAttribute("data-type") === "NodeHeading") {
+                if (foldElement.getAttribute("data-type") === "NodeCallout") {
+                    foldStatus = setFold(protyle, foldElement).fold;
+                    this.render(protyle, foldElement);
+                } else if (event.altKey && foldElement.getAttribute("data-type") === "NodeHeading") {
                     foldHeadingGroup(protyle, foldElement, "children").finally(() => {
                         buttonElement.removeAttribute("disabled");
                     });
@@ -503,11 +509,10 @@ export class Gutter {
                 return;
             }
             if (buttonElement.dataset.type === "NodeAttributeViewRowMenu" || buttonElement.dataset.type === "NodeAttributeViewRow") {
-                const rowElement = Array.from(protyle.wysiwyg.element.querySelectorAll(`.av[data-node-id="${buttonElement.dataset.nodeId}"] .av__row[data-id="${buttonElement.dataset.rowId}"]`)).find((item: HTMLElement) => {
-                    if (!isInEmbedBlock(item)) {
-                        return true;
-                    }
-                });
+                const rowElement = Array.from(protyle.wysiwyg.element.querySelectorAll<HTMLElement>(
+                    `.av[data-node-id="${buttonElement.dataset.nodeId}"] .av__row[data-id="${buttonElement.dataset.rowId}"]`
+                )).find(item => !isInEmbedBlock(item) && (item.closest<HTMLElement>(".av__body")?.dataset.groupId || "") ===
+                    (buttonElement.dataset.groupId || ""));
                 if (!rowElement) {
                     hideElements(["gutter"], protyle);
                     return;
@@ -517,45 +522,7 @@ export class Gutter {
                     return;
                 }
                 if (buttonElement.dataset.type === "NodeAttributeViewRow") {
-                    const avID = blockElement.getAttribute("data-av-id");
-                    const srcIDs = [Lute.NewNodeID()];
-                    const previousID = event.altKey ? (rowElement.previousElementSibling.getAttribute("data-id") || "") : buttonElement.dataset.rowId;
-                    const newUpdated = dayjs().format("YYYYMMDDHHmmss");
-                    const groupID = rowElement.parentElement.getAttribute("data-group-id");
-                    transaction(protyle, [{
-                        action: "insertAttrViewBlock",
-                        avID,
-                        previousID,
-                        srcs: [{
-                            itemID: Lute.NewNodeID(),
-                            id: srcIDs[0],
-                            isDetached: true,
-                            content: ""
-                        }],
-                        blockID: id,
-                        groupID,
-                        viewID: getAVViewID(blockElement),
-                        context: getAVFilteredTipContext("target", protyle),
-                    }, {
-                        action: "doUpdateUpdated",
-                        id,
-                        data: newUpdated,
-                    }], [{
-                        action: "removeAttrViewBlock",
-                        srcIDs,
-                        avID,
-                    }, {
-                        action: "doUpdateUpdated",
-                        id,
-                        data: blockElement.getAttribute("updated")
-                    }]);
-                    insertAttrViewBlockAnimation({protyle, blockElement, srcIDs, previousId: previousID, groupID});
-                    if (event.altKey) {
-                        this.element.querySelectorAll("button").forEach(item => {
-                            item.dataset.rowId = srcIDs[0];
-                        });
-                    }
-                    blockElement.setAttribute("updated", newUpdated);
+                    insertSiblingRow(protyle, blockElement, rowElement, event.altKey);
                 } else {
                     if (!protyle.disabled && event.shiftKey) {
                         const primaryCell = rowElement.querySelector<HTMLElement>('[data-dtype="block"]');
@@ -599,8 +566,7 @@ export class Gutter {
                     hideElements(["gutter"], protyle);
                     return;
                 }
-                const foldButton = buttonElement.nextElementSibling?.getAttribute("data-type") === "fold" ?
-                    buttonElement.nextElementSibling : buttonElement.parentElement.querySelector("[data-type='fold']");
+                const foldButton = getGutterFoldButton(buttonElement.parentElement, foldElement.getAttribute("data-node-id"));
                 const foldArrow = foldButton?.querySelector("svg");
                 if (buttonElement.getAttribute("data-type") === "NodeHeading") {
                     foldHeadingGroup(protyle, foldElement, "siblings");
@@ -873,7 +839,7 @@ export class Gutter {
         const itemRect = item.getBoundingClientRect();
         // 命中偏移 6px，见 https://github.com/siyuan-note/siyuan/issues/12166
         let gutterTop = this.element.getBoundingClientRect().top + 6;
-        if (itemRect.height < Math.floor(window.siyuan.config.editor.fontSize * 1.625) + 8) {
+        if (itemRect.height < Math.floor(getEditorContextFontSize(this.element) * 1.625) + 8) {
             gutterTop = gutterTop - (itemRect.height - this.element.clientHeight) / 2;
         }
         return itemRect.top <= gutterTop && itemRect.bottom >= gutterTop;
@@ -1484,30 +1450,21 @@ export class Gutter {
                 id: "separator_quickMakeCard",
                 type: "separator"
             }).element);
-            const allCardsMade = !selectsElement.some(item => !(item.getAttribute(Constants.CUSTOM_RIFF_DECKS) || "").includes(Constants.QUICK_DECK_ID) && item.getAttribute("data-type") !== "NodeThematicBreak");
+            const ids = selectsElement.filter((item) => item.getAttribute("data-type") !== "NodeThematicBreak")
+                .map((item) => item.getAttribute("data-node-id"));
             window.siyuan.menus.menu.append(new MenuItem({
-                id: allCardsMade ? "removeCard" : "quickMakeCard",
-                label: allCardsMade ? window.siyuan.languages.removeCard : window.siyuan.languages.quickMakeCard,
-                accelerator: window.siyuan.config.keymap.editor.general.quickMakeCard.custom,
-                icon: "iconRiffCard",
-                click() {
-                    quickMakeCard(protyle, selectsElement);
-                }
+                id: "flashcardManageSelectedBlocks",
+                label: window.siyuan.languages.flashcardManageSelectedBlocks,
+                icon: "iconList",
+                click: () => openFlashcardV2ManagementByBlocks(ids, window.siyuan.languages.flashcardManageSelectedBlocks),
             }).element);
+            window.siyuan.menus.menu.append(new MenuItem(flashcardCreationMenu(ids)).element);
             window.siyuan.menus.menu.append(new MenuItem({
-                id: "addToDeck",
-                label: window.siyuan.languages.addToDeck,
-                icon: "iconRiffCard",
-                ignore: !window.siyuan.config.flashcard.deck,
+                id: "removeCard",
+                label: window.siyuan.languages.removeCard,
+                icon: "iconTrashcan",
                 click() {
-                    const ids: string[] = [];
-                    selectsElement.forEach(item => {
-                        if (item.getAttribute("data-type") === "NodeThematicBreak") {
-                            return;
-                        }
-                        ids.push(item.getAttribute("data-node-id"));
-                    });
-                    makeCard(protyle.app, ids);
+                    confirmFlashcardV2RemovalByBlocks(ids);
                 }
             }).element);
         }
@@ -2987,23 +2944,25 @@ export class Gutter {
             }).element);
         }
         if (type !== "NodeThematicBreak" && !window.siyuan.config.readonly && !isEncryptedBox(protyle.notebookId)) {
-            const isCardMade = (nodeElement.getAttribute(Constants.CUSTOM_RIFF_DECKS) || "").includes(Constants.QUICK_DECK_ID);
+            window.siyuan.menus.menu.append(new MenuItem(flashcardCreationMenu([id])).element);
             window.siyuan.menus.menu.append(new MenuItem({
-                id: isCardMade ? "removeCard" : "quickMakeCard",
-                icon: "iconRiffCard",
-                label: isCardMade ? window.siyuan.languages.removeCard : window.siyuan.languages.quickMakeCard,
-                accelerator: window.siyuan.config.keymap.editor.general.quickMakeCard.custom,
-                click() {
-                    quickMakeCard(protyle, [nodeElement]);
-                }
+                id: "flashcardReviewSubtree",
+                icon: "iconPlayOutline",
+                label: window.siyuan.languages.flashcardReviewSubtree,
+                click: () => openFlashcardV2BlockScope(protyle.app, id, type, "review"),
             }).element);
             window.siyuan.menus.menu.append(new MenuItem({
-                id: "addToDeck",
-                label: window.siyuan.languages.addToDeck,
-                ignore: !window.siyuan.config.flashcard.deck,
-                icon: "iconRiffCard",
+                id: "flashcardManageSubtree",
+                icon: "iconList",
+                label: window.siyuan.languages.flashcardManageSubtree,
+                click: () => openFlashcardV2BlockScope(protyle.app, id, type, "manage"),
+            }).element);
+            window.siyuan.menus.menu.append(new MenuItem({
+                id: "removeCard",
+                icon: "iconTrashcan",
+                label: window.siyuan.languages.removeCard,
                 click() {
-                    makeCard(protyle.app, [id]);
+                    confirmFlashcardV2RemovalByBlocks([id]);
                 }
             }).element);
             window.siyuan.menus.menu.append(new MenuItem({id: "separator_5", type: "separator"}).element);
@@ -3383,86 +3342,28 @@ export class Gutter {
     }
 
     private genHeights(nodeElements: Element[], protyle: IProtyle) {
-        if (nodeElements.length === 0 || nodeElements.some(item => !getBlockHeightTarget(item as HTMLElement))) {
+        if (nodeElements.length === 0) {
             return;
         }
-        const getHeight = (item: HTMLElement) => {
-            const target = getBlockHeightTarget(item);
-            return target.element.style[target.property] ||
-                (["NodeIFrame", "NodeWidget"].includes(item.dataset.type) ? item.querySelector("iframe")?.style.height || "" : "");
-        };
-        const setHeight = setBlockHeight;
-        let rangeElement: HTMLInputElement;
-        const firstElement = nodeElements[0] as HTMLElement;
-        const firstHeight = getHeight(firstElement);
-        const styles: IMenu[] = [{
-            id: "heightInput",
-            iconHTML: "",
-            type: "readonly",
-            label: `<div class="fn__flex"><input class="b3-text-field fn__flex-1" value="${firstHeight.endsWith("px") ? parseInt(firstHeight) : ""}" type="number" min="1" style="margin: 4px 8px 4px 0" placeholder="${window.siyuan.languages.height}"><span class="fn__flex-center">px</span></div>`,
-            bind: (element) => {
-                const inputElement = element.querySelector("input");
-                inputElement.addEventListener("input", () => {
-                    const heightValue = inputElement.value ? inputElement.value + "px" : "";
-                    nodeElements.forEach((item: HTMLElement) => {
-                        setHeight(item, heightValue);
-                    });
-                    rangeElement.value = "0";
-                    rangeElement.parentElement.setAttribute("aria-label", heightValue || window.siyuan.languages.default);
-                });
-                this.updateNodeElements(nodeElements, protyle, inputElement);
+        if (nodeElements.some(item => item.getAttribute("data-type") === "NodeTable")) {
+            const tableMenu = createTableHeightMenu(protyle, nodeElements);
+            if (tableMenu) {
+                window.siyuan.menus.menu.append(new MenuItem(tableMenu).element);
             }
-        }];
-        ["25%", "33%", "50%", "67%", "75%", "100%"].forEach((item) => {
-            styles.push({
-                id: "height_" + item,
-                iconHTML: "",
-                label: item,
-                click: () => {
-                    this.genClick(nodeElements, protyle, (e: HTMLElement) => {
-                        setHeight(e, parseInt(item) + "vh");
-                    });
-                }
-            });
-        });
-        styles.push({
-            id: "separator_1",
-            type: "separator"
-        });
-        const height = firstHeight.endsWith("vh") ? parseInt(firstHeight) : 0;
-        window.siyuan.menus.menu.append(new MenuItem({
-            id: "height",
-            icon: "iconHeight",
-            label: window.siyuan.languages.height,
-            submenu: styles.concat([{
-                id: "heightDrag",
-                iconHTML: "",
-                type: "readonly",
-                label: `<div style="margin: 4px 0;" aria-label="${firstHeight ? firstHeight.replace("vh", "%") : window.siyuan.languages.default}" class="b3-tooltips b3-tooltips__n"><input style="box-sizing: border-box" value="${height}" class="b3-slider fn__block" max="100" min="1" step="1" type="range"></div>`,
-                bind: (element) => {
-                    rangeElement = element.querySelector("input");
-                    rangeElement.addEventListener("input", () => {
-                        nodeElements.forEach((e: HTMLElement) => {
-                            setHeight(e, rangeElement.value + "vh");
-                        });
-                        rangeElement.parentElement.setAttribute("aria-label", `${rangeElement.value}%`);
-                    });
-                    this.updateNodeElements(nodeElements, protyle, rangeElement);
-                }
-            }, {
-                id: "separator_2",
-                type: "separator"
-            }, {
-                id: "default",
-                iconHTML: "",
-                label: window.siyuan.languages.default,
-                click: () => {
-                    this.genClick(nodeElements, protyle, (e: HTMLElement) => {
-                        setHeight(e, "");
-                    });
-                }
-            }]),
-        }).element);
+            return;
+        }
+        if (nodeElements.some(item => !getBlockHeightTarget(item as HTMLElement))) {
+            return;
+        }
+        const first = nodeElements[0] as HTMLElement;
+        const target = getBlockHeightTarget(first);
+        const height = target.element.style[target.property] ||
+            (["NodeIFrame", "NodeWidget"].includes(first.dataset.type) ? first.querySelector("iframe")?.style.height || "" : "");
+        const menu = createBlockHeightMenu(height,
+            value => nodeElements.forEach((item: HTMLElement) => setBlockHeight(item, value)),
+            value => this.genClick(nodeElements, protyle, item => setBlockHeight(item, value)),
+            input => this.updateNodeElements(nodeElements, protyle, input));
+        window.siyuan.menus.menu.append(new MenuItem(menu).element);
     }
 
     private appendAddToDatabaseMenu(protyle: IProtyle, nodeElement: Element) {
@@ -3739,6 +3640,8 @@ export class Gutter {
         let listItem;
         let hideParent = false;
         const embedContext = getEmbedGutterOperationContext(nodeElement);
+        const calloutHeader = nodeElement.getAttribute("data-type") === "NodeCallout" && !isMultiSelect &&
+            !embedContext && !protyle.lite && !isMobile() ? nodeElement.querySelector(":scope > .callout-info") : null;
         const embedElement = embedContext ? isInEmbedBlock(nodeElement, false) : false;
         const embedID = embedElement ? embedElement.getAttribute("data-node-id") : undefined;
         while (nodeElement) {
@@ -3774,17 +3677,12 @@ export class Gutter {
                     // 不单独显示，要不然在块的间隔中，gutter 会跳来跳去的
                     if (!fullGutter && !isMultiSelect && !mindmapElement && !listItemContainer &&
                         ["NodeBlockquote", "NodeList", "NodeCallout", "NodeSuperBlock"].includes(type)) {
-                        if (target && type === "NodeCallout") {
-                            // Callout 标题需显示
-                            const calloutInfoElement = hasTopClosestByClassName(target, "callout-info");
-                            if (calloutInfoElement) {
-                                element = calloutInfoElement;
-                            } else {
-                                return;
-                            }
-                        } else {
+                        // 提示块只在标题栏悬停或折叠后刷新时显示块标。
+                        const info = type === "NodeCallout" && (target ? hasTopClosestByClassName(target, "callout-info") : calloutHeader);
+                        if (!info) {
                             return;
                         }
+                        element = calloutHeader ? nodeElement : info;
                     }
 
                     let topElement = selectedElement || (fullGutter || tabsHeader || mindmapElement ? nodeElement : getTopAloneElement(nodeElement));
@@ -3868,18 +3766,22 @@ export class Gutter {
                     draggable: !protyle.disabled && !embedContext,
                 }) : "";
                 let foldHTML = "";
-                if (type === "NodeListItem" && nodeElement.childElementCount > 3 || type === "NodeHeading") {
-                    const fold = nodeElement.getAttribute("fold");
-                    foldHTML = `<button class="ariaLabel" data-delay="500" data-position="parentW" aria-label="${window.siyuan.languages.fold}"
-data-type="fold"${viewOccurrenceID ? ` data-view-occurrence-id="${encodeURIComponent(viewOccurrenceID)}"` : ""} style="cursor:inherit;"><svg style="width: 10px;${fold && fold === "1" ? "" : "transform:rotate(90deg)"}"><use xlink:href="#iconPlay"></use></svg></button>`;
+                const calloutFold = calloutHeader && nodeElement === gutterBlockElement &&
+                    nodeElement.querySelector(":scope > .callout-content > [data-node-id]");
+                if (type === "NodeListItem" && nodeElement.childElementCount > 3 || type === "NodeHeading" || calloutFold) {
+                    const folded = nodeElement.getAttribute("fold") === "1";
+                    const label = calloutFold ? (folded ? window.siyuan.languages.expand : window.siyuan.languages.collapse) :
+                        window.siyuan.languages.fold;
+                    foldHTML = `<button class="ariaLabel" data-delay="500" data-position="parentW" aria-label="${escapeAttr(label)}"${calloutFold ? ` aria-expanded="${!folded}"` : ""}
+data-type="fold" data-fold-id="${escapeAttr(dataNodeId)}"${viewOccurrenceID ? ` data-view-occurrence-id="${encodeURIComponent(viewOccurrenceID)}"` : ""} style="cursor:inherit;"><svg style="width: 10px;${folded ? "" : "transform:rotate(90deg)"}"><use xlink:href="#iconPlay"></use></svg></button>`;
                 }
                 if (!hideParent) {
-                    // 完整层级的折叠按钮紧邻所属块标，避免命中子块或其他层级。
-                    html = buttonHTML + (fullGutter ? foldHTML : "") + html;
+                    // 列表项首块为提示块时，两枚折叠按钮分别紧邻所属块标。
+                    html = buttonHTML + (fullGutter || calloutHeader ? foldHTML : "") + html;
                 }
                 if (type === "NodeListItem" || type === "NodeList") {
                     listItem = nodeElement;
-                    if (!fullGutter && type === "NodeListItem" && nodeElement.childElementCount > 3) {
+                    if (!fullGutter && !calloutHeader && type === "NodeListItem" && nodeElement.childElementCount > 3) {
                         html = containsListItemContainer ?
                             html + foldHTML : buttonHTML + foldHTML;
                     }
@@ -4081,9 +3983,14 @@ data-type="fold"${viewOccurrenceID ? ` data-view-occurrence-id="${encodeURICompo
         }
         if (!element.classList.contains("av__row")) {
             const firstButtonHeight = fullGutter ? (this.element.firstElementChild as HTMLElement)?.offsetHeight : 0;
-            const gutterMarginHeight = getGutterMarginHeight(
-                rect.height, firstButtonHeight || this.element.clientHeight, fullGutter ? firstButtonHeight : this.naturalHeight,
-                window.siyuan.config.editor.fontSize);
+            // 提示块按整个标题栏居中，换行和折叠都不受正文高度影响。
+            const titleRect = calloutHeader && !listItem ? calloutHeader.getBoundingClientRect() : null;
+            const titleGutterHeight = titleRect && fullGutter && buttonCount === 2 ?
+                this.element.clientHeight : firstButtonHeight || this.naturalHeight;
+            const gutterMarginHeight = titleRect ?
+                titleRect.top - rect.top + (titleRect.height - titleGutterHeight) / 2 :
+                getGutterMarginHeight(rect.height, firstButtonHeight || this.element.clientHeight,
+                    fullGutter ? firstButtonHeight : this.naturalHeight, getEditorContextFontSize(this.element));
             if (typeof gutterMarginHeight === "number") {
                 marginHeight = gutterMarginHeight;
             } else if (
@@ -4117,7 +4024,6 @@ data-type="fold"${viewOccurrenceID ? ` data-view-occurrence-id="${encodeURICompo
     }
 }
 
-// 将选中的块以区块引用形式追加到智能体会话发送框末尾，等价于拖拽块到发送框或在框内搜索选块。
 export const addBlockToAgent = async (blockIds: string[]) => {
     const ids = blockIds.filter(Boolean);
     if (ids.length === 0) {
@@ -4139,5 +4045,5 @@ export const addBlockToAgent = async (blockIds: string[]) => {
     }));
     const {openEditorAgent} = await import("../../ai/editorAgent");
     const chat = await openEditorAgent(window.siyuan.ws.app);
-    chat?.insertBlockMentions(mentions);
+    await chat?.insertBlockMentions(mentions);
 };

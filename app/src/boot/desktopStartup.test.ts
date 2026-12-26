@@ -1,7 +1,7 @@
 import * as assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
-import {ModuleKind, ScriptTarget, transpileModule} from "typescript";
+import {ModuleKind, ScriptTarget, transpileModule} from "../testSupport/typescript.mjs";
 import {completeStartup, guardStartup, reportStartupError, setStartupLanguage, setStartupStage} from "./startupError";
 
 const source = readFileSync("src/index.ts", "utf8");
@@ -30,7 +30,7 @@ const start = (failure?: string, render: (target: EventTarget) => Promise<void> 
                     _headers?: unknown, onError?: (error: unknown) => unknown) => {
             if (!callback) return;
             if (failure === url) return onError({msg: url, code: 500});
-            return callback({data: {conf: {appearance: {lang: "zh-CN", notifications: {browserCompatibility: false}}}}});
+            return callback({data: {conf: {appearance: {lang: "zh-CN", closeButtonBehavior: 1, notifications: {browserCompatibility: false}}}}});
         },
         startupRequestFailed: (response: IWebSocketData) => reportStartupError(new Error(response.msg)),
         ensureLute: async (options: {reloadOnFailure: boolean}) => {
@@ -48,11 +48,20 @@ const start = (failure?: string, render: (target: EventTarget) => Promise<void> 
                               onError: (error: unknown) => unknown) =>
             failure === "language" ? onError(new Error("language")) : callback({loading: "Loading"}),
         initializeEnglishCommandTranslations() {}, Menus: class {}, ensureOnboarding: async () => {},
+        restorePendingBuiltinAIRequests: () => {
+            calls.push("receipt recovery");
+            return new Promise<void>(() => {});
+        },
         initWindowWithLoading: async (callback: () => Promise<void>) => { await callback(); calls.push("rendered"); },
         onGetConfig: async () => { fail("interface"); await render(window); }, setTabPosition() {},
-        ipcRenderer: {send: () => calls.push("shown")}, onSetaccount() {}, setTitle() {}, initMessage() {},
+        ipcRenderer: {send: (channel: string, minimizeToTray: boolean) => {
+            assert.equal(channel, "show");
+            assert.equal(minimizeToTray, true);
+            calls.push("shown");
+        }}, onSetaccount() {}, setTitle() {}, initMessage() {},
         isInMobileApp: () => false, isIOSDevice: () => false, isChromeBrowser: () => true, showMessage() {},
         mainWs: {flushMainMessages: () => calls.push("flushed")}, bootSync() {}, exitAfterSettingsReset() {},
+        watchAdaptiveWindowLayout() {},
     };
     new Function(...Object.keys(values), compiled)(...Object.values(values));
     return {stages, errors, calls, language: () => language, ready: () => ready,
@@ -82,7 +91,7 @@ test("desktop startup records each phase and completes only after the interface 
         finish();
         await settle();
         assert.equal(fixture.ready(), true);
-        assert.deepEqual(fixture.calls, ["rendered", "shown", "flushed", "ready"]);
+        assert.deepEqual(fixture.calls, ["receipt recovery", "rendered", "shown", "flushed", "ready"]);
         assert.deepEqual(fixture.errors, []);
     } finally { fixture.dispose(); }
 });

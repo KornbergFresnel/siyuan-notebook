@@ -8,12 +8,15 @@ import {existsSync, readFileSync, readdirSync, statSync} from "node:fs";
 import {createRequire} from "node:module";
 import {availableParallelism} from "node:os";
 import path from "node:path";
-import ts from "typescript";
+import {pipeline} from "node:stream/promises";
+import {run as runTests} from "node:test";
+import {spec, tap} from "node:test/reporters";
+import * as ts from "../src/testSupport/typescript.mts";
 
 const appRoot = path.resolve(import.meta.dirname, "..");
 // 与 scripts/test.mjs 的 glob 覆盖范围一致。
 const testRoots = ["src", "tests", "electron", "scripts"];
-const moduleExtensions = [".ts", ".js", ".mjs", ".scss", ".tpl"];
+const moduleExtensions = [".ts", ".mts", ".js", ".mjs", ".cjs", ".scss", ".tpl"];
 
 export const isTestFile = (file) => /\.test\.(?:ts|js|mjs)$/.test(file);
 
@@ -28,36 +31,38 @@ export const scanReferences = (text) => {
     for (const match of text.matchAll(/(?:from|require\s*\(|import\s*\()\s*["']([^"'\n]+)["']/g)) {
         references.add(match[1]);
     }
-    for (const match of text.matchAll(/["']((?:(?:\.\.?\/)+)?[^"'\n:*?<>|]+?\.(?:ts|js|mjs|scss|tpl))["']/g)) {
+    for (const match of text.matchAll(/["']((?:(?:\.\.?\/)+)?[^"'\n:*?<>|]+?\.(?:ts|mts|js|mjs|cjs|scss|tpl))["']/g)) {
         references.add(match[1]);
     }
     return [...references];
 };
 
 export const scanReferenceDetails = (text, file = "source.ts") => {
-    const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
-    if (source.parseDiagnostics.length > 0 || !/\.(?:ts|js|mjs)$/.test(file)) {
+    const source = /\.(?:m?ts|[cm]?js)$/.test(file) && ts.createSourceFile(file, text);
+    if (!source || (source.flags & ts.NodeFlags.ThisNodeOrAnySubNodesHasError)) {
         return scanReferences(text).map(reference => ({reference, kind: "unknown"}));
     }
+    const typescript = /\.m?ts$/.test(file);
     const result = [];
     const classified = [];
     const add = (node, kind) => {
-        if (node && ts.isStringLiteralLike(node)) {
+        // TS 7 会遍历 JSDoc 的 @import，保留注释中的路径供后续源码扫描。
+        if (node && !(node.flags & ts.NodeFlags.JSDoc) && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))) {
             result.push({reference: node.text, kind});
             classified.push(node);
         }
     };
     const visit = node => {
         if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
-            add(node.moduleSpecifier, file.endsWith(".ts") && (node.isTypeOnly || node.importClause?.isTypeOnly) ? "type" : "runtime");
+            add(node.moduleSpecifier, typescript && (node.isTypeOnly || node.importClause?.isTypeOnly) ? "type" : "runtime");
         } else if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)) {
-            add(node.moduleReference.expression, file.endsWith(".ts") && node.isTypeOnly ? "type" : "runtime");
+            add(node.moduleReference.expression, typescript && node.isTypeOnly ? "type" : "runtime");
         } else if (ts.isCallExpression(node) &&
             (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
                 (ts.isIdentifier(node.expression) && node.expression.text === "require"))) {
             add(node.arguments[0], "runtime");
         }
-        ts.forEachChild(node, visit);
+        node.forEachChild(visit);
     };
     visit(source);
     // 只屏蔽已分类的说明符，其余嵌入源码、模板和路径字符串仍按保守规则识别。
@@ -89,8 +94,8 @@ export const resolveReference = (fromFile, reference, root = appRoot, knownFiles
         candidates.push(base + extension, path.join(base, "index" + extension));
     }
     // `./x.js` 在实际源码里可能只存在 `./x.ts`。
-    if (base.endsWith(".js")) {
-        candidates.push(base.replace(/\.js$/, ".ts"));
+    if (/\.m?js$/.test(base)) {
+        candidates.push(base.replace(/js$/, "ts"));
     }
     return candidates.find(candidate => knownFiles.has(candidate) ||
         (existsSync(candidate) && statSync(candidate).isFile()));
@@ -231,7 +236,7 @@ export const parseArguments = arguments_ => {
     return options;
 };
 
-const main = () => {
+const main = async () => {
     const arguments_ = process.argv.slice(2);
     const {base, run, explain} = parseArguments(arguments_);
     const touched = changedFiles(base).filter(file =>
@@ -279,17 +284,31 @@ const main = () => {
     if (selected.length === 0) {
         return 0;
     }
-    // 不能复用 scripts/test.mjs：它把四组 glob 无条件追加在参数之后，传文件等于跑全量。
-    // 这里直接调用 node --test，但保留它在启动前安装 Electron 的前提（并行 worker 会同时解压同一运行时）。
+    // 在启动并行测试前安装 Electron，避免多个测试进程同时解压同一运行时。
     createRequire(import.meta.url)("electron");
     const concurrency = Math.min(4, availableParallelism());
-    const result = spawnSync(process.execPath, [
-        "--import", "tsx", "--experimental-test-module-mocks", "--test", `--test-concurrency=${concurrency}`,
-        ...relative,
-    ], {cwd: appRoot, stdio: "inherit"});
-    return result.status ?? 1;
+    // 文件列表留在进程内，避免触发 Windows 的命令行长度限制。
+    const tests = runTests({
+        cwd: appRoot,
+        files: selected,
+        concurrency,
+        execArgv: ["--import", "tsx", "--experimental-test-module-mocks"],
+    });
+    let status = 1;
+    tests.on("test:summary", ({success, file}) => {
+        if (file === undefined) {
+            status = success ? 0 : 1;
+        }
+    });
+    await pipeline(tests, process.stdout.isTTY ? spec : tap, process.stdout, {end: false});
+    return status;
 };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {
-    process.exitCode = main();
+    main().then(status => {
+        process.exitCode = status;
+    }).catch(error => {
+        console.error(error);
+        process.exitCode = 1;
+    });
 }

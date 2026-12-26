@@ -14,6 +14,8 @@ import {
     getDisplayName,
     getDocDisplayName,
     isEncryptedBox,
+    isFileURL,
+    isNetworkFilePath,
     useShell
 } from "../util/pathName";
 import {Constants} from "../constants";
@@ -159,7 +161,7 @@ export const openAssetInBackground = (app: App, assetPath: string, page: number 
     openAssetWithOptions(app, assetPath, page, {keepCursor: true});
 };
 
-export const openFile = async (options: IOpenFileOptions) => {
+export const openFile = async (options: IOpenFileOptions, anchor?: Wnd) => {
     if (typeof options.removeCurrentTab === "undefined") {
         options.removeCurrentTab = true;
     }
@@ -303,10 +305,10 @@ export const openFile = async (options: IOpenFileOptions) => {
     }
     /// #endif
 
-    let wnd: Wnd = undefined;
+    let wnd = anchor?.element.isConnected && anchor.children.length ? anchor : undefined;
     // 获取光标所在 tab
     const element = document.querySelector(".layout__wnd--active");
-    if (element) {
+    if (!wnd && element) {
         wnd = getInstanceById(element.getAttribute("data-id")) as Wnd;
     }
     if (!wnd) {
@@ -949,7 +951,7 @@ export const updateBacklinkGraph = (models: IModels, protyle: IProtyle) => {
 };
 
 export const openBy = (url: string, type: "folder" | "app") => {
-    if (!getHostCapabilities().localFileSystem) {
+    if (!getHostCapabilities().localFileSystem || isNetworkFilePath(url)) {
         return;
     }
     /// #if !BROWSER
@@ -967,22 +969,21 @@ export const openBy = (url: string, type: "folder" | "app") => {
             });
         };
         if (isEncryptedBox(new URL(url, window.location.origin).searchParams.get("box"))) {
-            confirmDialog({title: "⚠️ " + window.siyuan.languages.openBy, text: window.siyuan.languages.encryptedAssetExternalOpenTip, confirm: open});
+            confirmDialog({titleIcon: "iconTriangleAlert", title: window.siyuan.languages.openBy, text: window.siyuan.languages.encryptedAssetExternalOpenTip, confirm: open});
         } else {
             open();
         }
         return;
     }
-    let address = "";
-    if ("windows" === window.siyuan.config.system.os) {
-        // `file://` 协议兼容 Window 平台使用 `/` 作为目录分割线 https://github.com/siyuan-note/siyuan/issues/5681
-        address = url.replace("file:///", "").replace("file://\\", "").replace("file://", "").replace(/\//g, "\\");
-    } else {
-        address = url.replace("file://", "");
+    // 拖入文件名中的 Markdown 括号转义不属于文件路径。
+    let address = url.replace(/\\([()])/g, "$1");
+    if (isFileURL(address)) {
+        useShell(type === "app" ? "openPath" : "showItemInFolder", address);
+        return;
     }
-
-    // 拖入文件名包含 `)` 、`(` 的文件以 `file://` 插入后链接解析错误 https://github.com/siyuan-note/siyuan/issues/5786
-    address = address.replace(/\\\)/g, ")").replace(/\\\(/g, "(");
+    if ("windows" === window.siyuan.config.system.os) {
+        address = address.replace(/\//g, "\\");
+    }
     if (type === "app") {
         useShell("openPath", address);
     } else if (type === "folder") {

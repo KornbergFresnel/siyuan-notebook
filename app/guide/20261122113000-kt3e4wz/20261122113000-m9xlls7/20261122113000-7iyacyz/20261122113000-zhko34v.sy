@@ -7,7 +7,7 @@
 		"id": "20261122113000-zhko34v",
 		"title": "Облачные сервисы",
 		"type": "doc",
-		"updated": "20261122113000"
+		"updated": "20261217152720"
 	},
 	"Children": [
 		{
@@ -20,7 +20,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Облачные сервисы подписки включают:"
+					"Data": "Подписка включает следующие облачные сервисы."
 				}
 			]
 		},
@@ -30,7 +30,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20261122113000-62tcv48",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -73,7 +73,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-twjkl33",
-						"updated": "20261122113000"
+						"updated": "20261126150544"
 					},
 					"Children": [
 						{
@@ -81,7 +81,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-ipb4xwz",
-								"updated": "20261122113000"
+								"updated": "20261126150544"
 							},
 							"Children": [
 								{
@@ -89,7 +89,7 @@
 									"TextMarkType": "block-ref",
 									"TextMarkBlockRefID": "20261122113000-pocthw9",
 									"TextMarkBlockRefSubtype": "s",
-									"TextMarkTextContent": "синхронизации данных"
+									"TextMarkTextContent": "Синхронизация данных"
 								}
 							]
 						}
@@ -226,13 +226,9 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-ns17tna",
-				"updated": "20261122113000"
+				"updated": "20261217152720"
 			},
 			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "​"
-				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "tag",
@@ -240,7 +236,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​​: связано с облачными сервисами"
+					"Data": " — Перед подпиской прочитайте раздел "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -251,7 +247,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。"
+					"Data": "."
 				}
 			]
 		},
@@ -265,7 +261,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Облачные сервисы доступны по платной подписке:"
+					"Data": "Выберите свой регион, чтобы узнать стоимость и условия подписки."
 				}
 			]
 		},

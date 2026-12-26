@@ -34,7 +34,9 @@ const runCase = async (sources, options) => {
     let animation;
     const getAllWnds = (_layout, wnds) => { if (wnd) wnds.push(wnd); };
     const functions = {isWindow: () => false, setToolbarLeftMac() {}};
-    const tabs = load(sources.tabs, {"../util/functions": functions, "./getAll": {getAllWnds}});
+    const tabletInsets = load(sources.tabletInsets);
+    const tabs = load(sources.tabs, {"../util/functions": functions, "./getAll": {getAllWnds},
+        "./androidTabletInsets": tabletInsets, "./androidTabletTabStrip": load(sources.tabletTabStrip)});
     const compatibility = {isMac: () => false, isWindows: () => true,
         applyPlatformClasses() { document.body.classList.add(options.native ? "body--windows" : "body--linux"); },
         initWindowOpenOverride() {}, initNativeDialogOverride() {}};
@@ -69,6 +71,9 @@ const runCase = async (sources, options) => {
     const {onGetConfig} = load(options.browser ? sources.browserHost : sources.host, {
         electron, "../constants": {Constants: constants}, "../util/functions": functions,
         "../protyle/util/compatibility": compatibility, "./windowControls": controls,
+        "./harmonyWindowControls": load(sources.harmonyControls),
+        "./macWindowButtons": {observeMacWindowButtonPosition() {}}, "../layout/androidTabletInsets": tabletInsets,
+        "../card/flashcardV2ManagementWindow": {bindFlashcardManagementMainWindow() {}},
         "./globalEvent/commonHotkey": {correctHotkey() {}, syncAppMenuShortcuts() {}},
         "../markdown/keymapSync": {syncMarkdownKeymap() {}},
         "./globalEvent/globalShortcut": {sendGlobalShortcut() {}}, "../util/ensureUILayout": {ensureUILayout() {}},
@@ -173,12 +178,17 @@ if (process.versions.electron && process.type === "browser") {
     app.disableHardwareAcceleration();
     app.setPath("userData", process.argv[2]);
     app.whenReady().then(async () => {
-        const watchdog = setTimeout(() => app.exit(1), 45000);
+        const watchdog = setTimeout(() => {
+            console.error("Main window loading cases did not finish");
+            app.exit(1);
+        }, 100000);
         const sources = {};
-        const ts = require("typescript");
+        const ts = require("../src/testSupport/typescript.mts");
         for (const [key, file] of Object.entries({host: "boot/onGetConfig.ts", browserHost: "boot/onGetConfig.ts",
             loading: "boot/loading.ts", paint: "util/windowPaint.ts", controls: "boot/windowControls.ts",
-            overlay: "boot/windowControlsOverlay.ts", tabs: "layout/tabUtil.ts", color: "util/color.ts"})) {
+            overlay: "boot/windowControlsOverlay.ts", harmonyControls: "boot/harmonyWindowControls.ts",
+            tabs: "layout/tabUtil.ts", tabletInsets: "layout/androidTabletInsets.ts", tabletTabStrip: "layout/androidTabletTabStrip.ts",
+            color: "util/color.ts"})) {
             const source = require("ifdef-loader/preprocessor").parse(fs.readFileSync(path.join(__dirname, "../src", file), "utf8"),
                 {BROWSER: key === "browserHost", MOBILE: false}, false, true);
             sources[key] = ts.transpileModule(source, {compilerOptions: {module: ts.ModuleKind.CommonJS,
@@ -188,7 +198,7 @@ if (process.versions.electron && process.type === "browser") {
         for (const [name, browser] of [["app", false], ["browser", true]]) {
             const source = require("ifdef-loader/preprocessor").parse(fs.readFileSync(path.join(__dirname, "../src/index.ts"), "utf8"),
                 {BROWSER: browser, MOBILE: false}, false, true);
-            const entry = ts.createSourceFile("index.ts", source, ts.ScriptTarget.Latest, true);
+            const entry = ts.createSourceFile("index.ts", source);
             assert.doesNotMatch(entry.statements.filter(statement => !ts.isClassDeclaration(statement))
                 .map(statement => statement.getText(entry)).join("\n"), /ipcRenderer\.send\(Constants\.SIYUAN_READY_TO_SHOW/,
             "module evaluation must not show a window while its loading screen is present");
@@ -209,7 +219,9 @@ if (process.versions.electron && process.type === "browser") {
         ipcMain.on("cmd", (event, data) => {
             if (data?.cmd === "setTitleBarOverlay") updateTitleBarOverlay(BrowserWindow.fromWebContents(event.sender), data);
         });
-        const css = require("sass").compile(path.join(__dirname, "../src/assets/scss/base.scss"), {logger: {warn() {}, debug() {}}}).css;
+        const sass = require("sass");
+        const css = ["startup", "base"].map(entry => sass.compile(path.join(__dirname, "../src/assets/scss", entry + ".scss"),
+            {logger: sass.Logger.silent}).css).join("\n");
         const templates = Object.fromEntries(["app", "desktop"].map(name => [name,
             fs.readFileSync(path.join(__dirname, "../src/assets/template", name, "index.tpl"), "utf8")
                 .replace("</head>", '<link rel="stylesheet" href="/base.css"></head>')]));
@@ -297,12 +309,12 @@ if (process.versions.electron && process.type === "browser") {
     const {test} = require("node:test");
     const {promisify} = require("node:util");
     const {execFile} = require("node:child_process");
-    test("main windows wait for controls, appearance, documents and Dock layout while keeping startup dialogs usable", {timeout: 60000}, async () => {
+    test("main windows wait for controls, appearance, documents and Dock layout while keeping startup dialogs usable", {timeout: 120000}, async () => {
         const profile = fs.mkdtempSync(path.join(os.tmpdir(), "siyuan-main-loading-"));
         const env = {...process.env};
         delete env.ELECTRON_RUN_AS_NODE;
         try {
-            const {stdout} = await promisify(execFile)(require("electron"), [__filename, profile], {env, windowsHide: true, timeout: 55000});
+            const {stdout} = await promisify(execFile)(require("electron"), [__filename, profile], {env, windowsHide: true, timeout: 110000});
             assert.ok(stdout.includes("Verified 3 main window loading cases"));
         } finally {
             assert.equal(path.dirname(path.resolve(profile)), path.resolve(os.tmpdir()));

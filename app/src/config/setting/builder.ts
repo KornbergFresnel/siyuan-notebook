@@ -68,6 +68,7 @@ type RangeSpec = ControlSpecBase & {
     min: number;
     max: number;
     step: number;
+    includeZero?: boolean;
 };
 type SelectSpec = ControlSpecBase & {
     options: {
@@ -137,6 +138,7 @@ type StackNumberSpec = {
 };
 type StackSwitchSpec = {
     desc: string;
+    save?: SaveFn;
 };
 type StackTextBlockSpec = {
     mode: "input-text" | "input-password" | "textarea";
@@ -152,7 +154,7 @@ type ButtonSpec = {
     afterMount?: (root: HTMLElement) => void | Promise<void>;
 };
 
-const stackLinesToControls = (lines: StackLine[]): CompositeControlSpec[] => {
+const stackLinesToControls = (lines: StackLine[], saves: Map<string, SaveFn>): CompositeControlSpec[] => {
     const controls: CompositeControlSpec[] = [];
     for (const line of lines) {
         if (line.left.kind === "textBlock") {
@@ -162,7 +164,7 @@ const stackLinesToControls = (lines: StackLine[]): CompositeControlSpec[] => {
         if (!right || right.kind === "button") {
             continue;
         }
-        controls.push({control: right});
+        controls.push({control: right, save: saves.get(right.id)});
     }
     return controls;
 };
@@ -170,9 +172,14 @@ const stackLinesToControls = (lines: StackLine[]): CompositeControlSpec[] => {
 /** stack 组合行内逐行注册；由 `SettingGroupBuilder.stack` 回调使用 */
 class StackLineBuilder {
     private readonly lines: StackLine[] = [];
+    private readonly saves = new Map<string, SaveFn>();
 
     getLines(): StackLine[] {
         return this.lines;
+    }
+
+    getControls(): CompositeControlSpec[] {
+        return stackLinesToControls(this.lines, this.saves);
     }
 
     title(text: string) {
@@ -205,6 +212,7 @@ class StackLineBuilder {
 
     switch(id: string, spec: StackSwitchSpec) {
         const control = controlBoolean(id);
+        if (spec.save) this.saves.set(id, spec.save);
         this.lines.push({
             left: {kind: "desc", text: spec.desc},
             right: control,
@@ -290,6 +298,7 @@ class SettingGroupBuilder<TId extends string> {
             min: spec.min,
             max: spec.max,
             step: spec.step,
+            includeZero: spec.includeZero,
             readConfig: spec.readConfig as (() => number) | undefined,
         }));
     }
@@ -340,7 +349,7 @@ class SettingGroupBuilder<TId extends string> {
             keywords: spec.keywords,
             html: () => genStackHtml(lines),
             afterMount: spec.afterMount,
-            controls: stackLinesToControls(lines),
+            controls: stack.getControls(),
         });
         return this;
     }

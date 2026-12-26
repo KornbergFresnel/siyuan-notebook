@@ -6,7 +6,7 @@ import * as path from "node:path";
 import {test} from "node:test";
 import {promisify} from "node:util";
 import {compileString} from "sass";
-import {createSourceFile, isIfStatement, ModuleKind, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, isIfStatement, ModuleKind, ScriptTarget, transpileModule} from "../../testSupport/typescript.mjs";
 
 const browserCases = async (sources: Record<string, string>, resizeSource: string, css: string) => {
     const check: typeof assert = require("node:assert/strict");
@@ -258,19 +258,67 @@ const browserCases = async (sources: Record<string, string>, resizeSource: strin
             "previews retain centered block placement");
         preview.remove();
     }
+    root.dataset.readonly = "true";
+    root.contentEditable = "false";
+    const readOnlyDiagram = await create();
+    readOnlyDiagram.querySelector(".protyle-icons").innerHTML = '<span hidden><svg><use href="#iconMore"/></svg></span>';
+    const diagram = {} as typeof import("../preview/diagram");
+    let previewURL: string;
+    let closePreview: () => void;
+    new Function("exports", "require", sources.diagram)(diagram, () => ({
+        Constants: {PROTYLE_CDN: ""}, addScript: async () => {},
+        previewImages: (_urls: string[], url: string, onHidden: () => void) => {
+            previewURL = url;
+            closePreview = onHidden;
+        },
+    }));
+    await diagram.previewDiagram(readOnlyDiagram);
+    try {
+        check.ok(previewURL);
+        const preview = new Image();
+        preview.src = previewURL;
+        await preview.decode();
+        const svg = readOnlyDiagram.querySelector<SVGSVGElement>('[contenteditable="false"] > svg');
+        check.ok(preview.naturalWidth >= Math.floor(svg.viewBox.baseVal.width),
+            "the image viewer receives the diagram SVG from a read-only document");
+        check.ok(preview.naturalHeight >= Math.floor(svg.viewBox.baseVal.height));
+        check.ok(svg.querySelector("foreignObject"), "the flowchart contains HTML labels");
+        const png = await new Promise<Blob>((resolve, reject) => {
+            const menu = {} as typeof import("../../menus/util");
+            window.siyuan.languages = {imageCopyFailed: "PNG export failed", copied: "Copied"} as typeof window.siyuan.languages;
+            new Function("exports", "writePNGBlob", "showMessage", sources.copyPNG)(menu, async (blob: Blob) => {
+                resolve(blob);
+                return true;
+            }, (message: string) => {
+                if (message !== window.siyuan.languages.copied) {
+                    reject(new Error(message));
+                }
+            });
+            menu.copyPNGByLink(previewURL);
+        });
+        check.equal(png.type, "image/png");
+        const bitmap = await createImageBitmap(png);
+        check.ok(bitmap.width >= preview.naturalWidth && bitmap.height >= preview.naturalHeight);
+        bitmap.close();
+    } finally {
+        closePreview?.();
+    }
     return "Mermaid resize cases passed";
 };
 
-test("Mermaid automatic widths and width handles support alignment, visibility, replay, zoom and touch", {
+test("Mermaid resize handles, diagram previews and PNG copying work in editable and read-only documents", {
     skip: process.platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY,
     timeout: 60000,
 }, async () => {
-    const compile = (file: string) => transpileModule(readFileSync(file, "utf8"), {
-        compilerOptions: {module: ModuleKind.CommonJS, target: ScriptTarget.ES2021},
-    }).outputText;
-    const source = createSourceFile("index.ts", readFileSync("src/protyle/wysiwyg/index.ts", "utf8"), ScriptTarget.ES2021, true);
+    const compile = (file: string, start?: string) => {
+        const text = readFileSync(file, "utf8");
+        return transpileModule(start ? text.slice(text.indexOf(start)) : text, {
+            compilerOptions: {module: ModuleKind.CommonJS, target: ScriptTarget.ES2021},
+        }).outputText;
+    };
+    const source = createSourceFile("index.ts", readFileSync("src/protyle/wysiwyg/index.ts", "utf8"));
     let resize = "";
-    const visit = (node: import("typescript").Node) => {
+    const visit = (node: import("../../testSupport/typescript.mjs").Node) => {
         if (isIfStatement(node) && node.expression.getText(source) === '!protyle.disabled && target.classList.contains("protyle-action__drag")') {
             resize = node.getText(source);
         }
@@ -282,6 +330,8 @@ test("Mermaid automatic widths and width handles support alignment, visibility, 
         .outputText + "\nreturn resize.call(this);";
     const sources = {
         renderer: compile("src/protyle/render/mermaidRender.ts"), image: compile("src/protyle/render/imageResize.ts"),
+        diagram: compile("src/protyle/preview/diagram.ts"),
+        copyPNG: compile("src/menus/util.ts", "export const copyPNGByLink ="),
         closest: compile("src/protyle/util/hasClosest.ts"),
         lute: readFileSync("stage/protyle/js/lute/lute.min.js", "utf8"),
         mermaid: readFileSync("stage/protyle/js/mermaid/mermaid.min.js", "utf8"),

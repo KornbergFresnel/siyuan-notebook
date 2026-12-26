@@ -2,15 +2,14 @@ import * as assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {createSourceFile, isClassDeclaration, isPropertyAssignment, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, getNameOfDeclaration, isClassDeclaration, isPropertyAssignment, ScriptTarget, transpileModule} from "../../../testSupport/typescript.mjs";
 
 test("resizing uses one source update with both dimensions and retains the exact undo source", async () => {
-    const source = createSourceFile("index.ts", readFileSync("src/protyle/render/listMindmap/index.ts", "utf8"),
-        ScriptTarget.ES2021, true);
+    const source = createSourceFile("index.ts", readFileSync("src/protyle/render/listMindmap/index.ts", "utf8"));
     const controller = source.statements.find(item => isClassDeclaration(item) && item.name?.text === "ListMindmapController");
     assert.ok(controller && isClassDeclaration(controller));
     let callback = "";
-    const visit = (item: import("typescript").Node) => {
+    const visit = (item: import("../../../testSupport/typescript.mjs").Node) => {
         if (isPropertyAssignment(item) && item.name.getText(source) === "commit") {
             callback = item.initializer.getText(source);
         }
@@ -18,7 +17,7 @@ test("resizing uses one source update with both dimensions and retains the exact
     };
     visit(controller);
     assert.ok(callback);
-    const change = controller.members.find(item => item.name?.getText(source) === "change");
+    const change = controller.members.find(item => getNameOfDeclaration(item)?.getText(source) === "change");
     assert.ok(change);
     const compiled = transpileModule(`class Controller {
         ${change.getText(source)}
@@ -37,6 +36,7 @@ test("resizing uses one source update with both dimensions and retains the exact
             metadata: {version: 1, nodes: {}, relations: [] as unknown[]}}),
         getListMindmapSiblingIDs: () => new Map(), normalizeListMindmapSummaryMetadata: () => {},
         cleanListMindmapHTML: (html: string) => html,
+        dayjs: () => ({format: () => "20261125120000"}), updateListMindmapTimestamps: () => {},
         setBlockHeight: (block: typeof list, height: string) => block.style.height = height,
         updateTransaction: (_owner: unknown, _list: unknown, before: string, undoContext: Record<string, string>,
                             additional: {context: Record<string, string>}) => {

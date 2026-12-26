@@ -4,7 +4,7 @@ const path = require("node:path");
 const os = require("node:os");
 const {test} = require("node:test");
 const sass = require("sass");
-const ts = require("typescript");
+const ts = require("../src/testSupport/typescript.mts");
 
 const rowSource = ts.transpileModule(readFileSync(path.join(__dirname, "../src/layout/dock/docTree/row.ts"), "utf8"), {
     compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2021},
@@ -14,16 +14,32 @@ const stylesheets = ["../src/assets/scss/base.scss", "../src/assets/scss/mobile.
 const browserCases = (source, css, mobile) => {
     const check = require("node:assert/strict");
     document.head.innerHTML = "<style>" + css + "</style>";
-    window.siyuan = {config: {fileTree: {docIconClickMode: 1}}, languages: {_kernel: {275: "Upgrade SiYuan"}}, notebooks: []};
+    window.siyuan = {config: {fileTree: {docIconClickMode: 1}}, languages: {
+        _kernel: {275: "Upgrade SiYuan"}, unlockEncryptedNotebook: "Unlock ${x}",
+    }, notebooks: []};
     const exports = {};
     new Function("exports", "require", source)(exports, () => ({
         escapeHtml: value => value, escapeHtmlTextAndAttr: value => value, escapeTooltipTextAttr: value => value,
-        getDocDisplayName: value => value, genFileTreeDocAriaLabel: () => "", getFileTreeIconHTML: () => "A",
+        getDocDisplayName: value => value, genFileTreeDocAriaLabel: () => "",
+        getFileTreeIconHTML: (_icon, fallback) => fallback === "lock" ? "lock" : "A",
         getFileTreeDefaultIconAttr: () => "", getPublishAccessOptionByLevel: () => ({iconHTML: "A"}),
         getTreeItemTailHTML: (count, actions) => count + actions,
     }));
     const step = mobile ? 22 : 16;
     const size = mobile ? 32 : 22;
+    const locked = document.createElement("ul");
+    locked.innerHTML = exports.renderDocTreeRowHTML({
+        id: "private", notebookId: "private", occurrenceKey: "notebook:private", depth: 0,
+        kind: "notebook", name: "Private", subFileCount: 0, unavailable: true,
+        notebook: {id: "private", closed: true, encrypted: true, icon: "custom"},
+    }, {mobile});
+    const entry = locked.firstElementChild;
+    check.equal(entry.getAttribute("aria-label"), "Unlock Private");
+    check.equal(entry.querySelector(".b3-list-item__icon").textContent, "lock");
+    check.equal(entry.querySelector(".b3-list-item__text").textContent, "Private");
+    check.ok(entry.querySelector(".b3-list-item__toggle").classList.contains("fn__hidden"));
+    check.equal(entry.draggable, false);
+    check.equal(entry.querySelector(".b3-list-item__action"), null);
     for (const pinned of [false, true]) {
         const container = document.createElement("ul");
         container.innerHTML = exports.renderDocTreeRowHTML({
@@ -66,11 +82,11 @@ const browserCases = (source, css, mobile) => {
                     row.classList.add("dragover__top");
                     check.equal(parseFloat(getComputedStyle(row, "::after").left), toggleBounds.width);
                     const text = row.querySelector(".b3-list-item__text");
-                    check.equal(getComputedStyle(text).textOverflow, "ellipsis");
-                    const contentRange = document.createRange();
-                    contentRange.selectNodeContents(text);
-                    check.ok(contentRange.getBoundingClientRect().height > text.clientHeight,
-                        "long titles remain clipped inside the available row width");
+                    const style = getComputedStyle(text);
+                    check.equal(style.textOverflow, "clip");
+                    check.equal(style.whiteSpace, "nowrap");
+                    check.equal(style.overflowX, mobile ? "auto" : "hidden");
+                    check.ok(text.scrollWidth > text.clientWidth, "long titles overflow horizontally within the row");
                     if (mobile) {
                         const arrowBounds = toggle.firstElementChild.getBoundingClientRect();
                         const hit = document.elementFromPoint(arrowBounds.left + arrowBounds.width / 2,

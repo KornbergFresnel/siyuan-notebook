@@ -24,8 +24,34 @@ const prepareCell = ({editing, fontSize, align, content, inline = true}) => {
         `<thead><tr><th></th><th style="text-align:${align}">${cell}</th></tr></thead></table></div>` +
         "</div></div></div></div>";
     const table = document.querySelector("table");
+    if (inline) {
+        // 用紧行高让常用字符的笔画越过行盒，不依赖平台字体对生僻字符的字形度量。
+        table.querySelector("th:last-child .p > [contenteditable]").style.lineHeight = "0.4em";
+    }
     const rect = table.getBoundingClientRect();
-    return {x: Math.floor(rect.x), y: Math.floor(rect.y), width: Math.ceil(rect.width), height: Math.ceil(rect.height)};
+    const x = Math.floor(rect.left);
+    const y = Math.max(0, Math.floor(rect.top - fontSize));
+    return {x, y, width: Math.ceil(rect.right) - x, height: Math.ceil(rect.bottom + fontSize) - y};
+};
+
+const measureParagraphAlignment = () => {
+    const [single, multiple] = document.querySelectorAll("th");
+    const first = multiple.querySelector(".p");
+    const last = first.cloneNode(true);
+    if (last.dataset.nodeId) {
+        last.dataset.nodeId = "20261115100000-glyph02";
+    }
+    first.after(last);
+    single.innerHTML = first.firstElementChild.innerHTML;
+    const textBounds = element => {
+        const range = document.createRange();
+        range.selectNodeContents(element.querySelector("span"));
+        return range.getBoundingClientRect();
+    };
+    const top = textBounds(first).top - textBounds(single).top;
+    const gap = last.firstElementChild.getBoundingClientRect().top - first.firstElementChild.getBoundingClientRect().bottom;
+    single.style.verticalAlign = "bottom";
+    return {top, bottom: textBounds(single).bottom - textBounds(last).bottom, gap};
 };
 
 const checkContentLayout = () => {
@@ -93,10 +119,15 @@ const runElectron = async () => {
                 const themeKey = await win.webContents.insertCSS(readFileSync(path.join(__dirname,
                     `../appearance/themes/${theme}/theme.css`), "utf8"));
                 for (const editing of [false, true]) {
+                    await evaluate(prepareCell, {editing, fontSize: 16, align: "left", inline: false,
+                        content: '<span data-type="code">Name</span>'});
+                    const {top, bottom, gap} = await evaluate(measureParagraphAlignment);
+                    assert.deepEqual({top, bottom}, {top: 0, bottom: 0}, "first and last lines align across cells");
+                    assert.ok(gap > 0, "paragraphs retain their internal spacing");
                     for (const fontSize of [32, 64]) {
                         for (const align of ["left", "center", "right"]) {
                             const label = `${entry}/${theme}/${editing ? "editing" : "preview"}/${fontSize}/${align}`;
-                            const rect = await evaluate(prepareCell, {editing, fontSize, align, content: "ɖʐ ɖʐ"});
+                            const rect = await evaluate(prepareCell, {editing, fontSize, align, content: "Hg Hg"});
                             const actual = await capture(rect);
                             const selectors = ".table__cell-rich, .table__cell-editor, .table__cell-editor .protyle-wysiwyg";
                             const visibleKey = await win.webContents.insertCSS(`${selectors} {overflow: visible !important}`);

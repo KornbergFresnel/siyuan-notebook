@@ -51,7 +51,8 @@ func settingAIPayload(value *conf.AI) *apicontract.SettingAI {
 	result := &apicontract.SettingAI{}
 	if value.Memory != nil {
 		result.Memory = &apicontract.SettingMemory{Enabled: value.Memory.Enabled,
-			ModelID: value.Memory.ModelID, ReasoningEffort: value.Memory.ReasoningEffort}
+			ModelID: value.Memory.ModelID, ReasoningEffort: value.Memory.ReasoningEffort,
+			BuiltinDefault: settingBuiltinAIDefaultPayload(value.Memory.BuiltinDefault)}
 	}
 	if value.Web != nil {
 		result.Web = &apicontract.SettingAIWeb{SearchProvider: value.Web.SearchProvider,
@@ -181,6 +182,7 @@ func settingAgentPayload(value *conf.Agent) *apicontract.SettingAgent {
 	result := &apicontract.SettingAgent{}
 	result.StreamingMarkdown = value.StreamingMarkdown
 	result.ModelID = value.ModelID
+	result.BuiltinDefault = settingBuiltinAIDefaultPayload(value.BuiltinDefault)
 	result.SessionTimeout = value.SessionTimeout
 	result.StreamIdleTimeout = value.StreamIdleTimeout
 	result.ConfirmTimeout = value.ConfirmTimeout
@@ -235,11 +237,20 @@ func settingEditingPayload(value *conf.Editing) *apicontract.SettingEditing {
 	}
 	result := &apicontract.SettingEditing{}
 	result.ModelID = value.ModelID
+	result.BuiltinDefault = settingBuiltinAIDefaultPayload(value.BuiltinDefault)
 	result.ReasoningEffort = value.ReasoningEffort
 	result.MaxHistoryMessages = value.MaxHistoryMessages
 	result.Temperature = value.Temperature
 	result.MaxCompletionTokens = value.MaxCompletionTokens
 	return result
+}
+
+func settingBuiltinAIDefaultPayload(value *conf.BuiltinAIDefault) *apicontract.SettingBuiltinAIDefault {
+	if value == nil {
+		return nil
+	}
+	choice := apicontract.SettingBuiltinAIDefault(*value)
+	return &choice
 }
 
 func settingImageGenerationPayload(value *conf.ImageGeneration) *apicontract.SettingImageGeneration {
@@ -354,6 +365,15 @@ func settingFlashcardPayload(value *conf.Flashcard) *apicontract.SettingFlashcar
 		return nil
 	}
 	result := &apicontract.SettingFlashcard{}
+	result.AnkiConnectEnabled = value.AnkiConnectEnabled
+	result.AnkiConnectLocalWithoutKey = value.AnkiConnectLocalWithoutKey
+	result.AnkiConnectNotebook = value.AnkiConnectNotebook
+	result.ShowOtherImageMasks = value.ShowOtherImageMasks
+	result.PreferredReviewSetID = value.PreferredReviewSetID
+	result.DocumentReviewMode = value.DocumentReviewMode
+	result.DocumentNormalOrder = value.DocumentNormalOrder
+	result.DocumentReinforcementOrder = value.DocumentReinforcementOrder
+	result.OpenMode = value.OpenMode
 	result.NewCardLimit = value.NewCardLimit
 	result.ReviewCardLimit = value.ReviewCardLimit
 	result.Mark = value.Mark
@@ -375,6 +395,7 @@ func settingEditorPayload(value *conf.Editor) *apicontract.SettingEditor {
 		return nil
 	}
 	result := &apicontract.SettingEditor{}
+	result.LocalFileOpenConfirmation = value.LocalFileOpenConfirmation
 	result.AllowSVGScript = value.AllowSVGScript
 	result.AllowHTMLBLockScript = value.AllowHTMLBLockScript
 	result.CursorSurroundingLines = value.CursorSurroundingLines
@@ -403,7 +424,12 @@ func settingEditorPayload(value *conf.Editor) *apicontract.SettingEditor {
 	result.BlockGutterMode = value.BlockGutterMode
 	result.DisplayNetImgMark = value.DisplayNetImgMark
 	result.DisplayImgName = value.DisplayImgName
+	result.DisplayImgTitleAbove = value.DisplayImgTitleAbove
 	result.DisplayImgAlt = value.DisplayImgAlt
+	if value.UploadImgMaxWidthPercent != nil {
+		uploadImgMaxWidthPercent := *value.UploadImgMaxWidthPercent
+		result.UploadImgMaxWidthPercent = &uploadImgMaxWidthPercent
+	}
 	result.DatabaseShowIcon = value.DatabaseShowIcon
 	result.DatabaseShowRelationIcon = value.DatabaseShowRelationIcon
 	result.DatabaseAttrShow = value.DatabaseAttrShow
@@ -412,6 +438,7 @@ func settingEditorPayload(value *conf.Editor) *apicontract.SettingEditor {
 	result.DatabaseAttrHideEmpty = value.DatabaseAttrHideEmpty
 	result.DatabaseAttrUseTabs = value.DatabaseAttrUseTabs
 	result.DatabaseAttrLayout = value.DatabaseAttrLayout
+	result.MindmapDefaultNodeShape = value.MindmapDefaultNodeShape
 	result.GenerateHistoryInterval = value.GenerateHistoryInterval
 	result.HistoryRetentionDays = value.HistoryRetentionDays
 	result.Emoji = value.Emoji
@@ -438,6 +465,7 @@ func settingEditorPayload(value *conf.Editor) *apicontract.SettingEditor {
 	result.DynamicLoadBlocks = value.DynamicLoadBlocks
 	result.Justify = value.Justify
 	result.RTL = value.RTL
+	result.RTLFollowLang = value.RTLFollowLang
 	result.AutoDirection = value.AutoDirection
 	result.Spellcheck = value.Spellcheck
 	result.SpellcheckLanguages = value.SpellcheckLanguages
@@ -450,6 +478,7 @@ func settingEditorPayload(value *conf.Editor) *apicontract.SettingEditor {
 	result.BacklinkContainChildren = value.BacklinkContainChildren
 	result.BacklinkHideReference = value.BacklinkHideReference
 	result.BacklinkShowBottom = value.BacklinkShowBottom
+	result.BacklinkFontSize = value.BacklinkFontSize
 	result.BacklinkSort = value.BacklinkSort
 	result.BacklinkGlobalSort = value.BacklinkGlobalSort
 	result.BacklinkBlockSort = value.BacklinkBlockSort
@@ -547,10 +576,14 @@ func settingFileTreePayload(value *conf.FileTree) *apicontract.SettingFileTree {
 	result.CloseTabOnDoubleClick = value.CloseTabOnDoubleClick
 	result.CloseWindowOnLastTabClosed = value.CloseWindowOnLastTabClosed
 	result.RestoreDocPosition = value.RestoreDocPosition
+	result.FixedPinnedDocs = value.FixedPinnedDocs
+	result.MobileFixedPinnedDocs = value.MobileFixedPinnedDocs
 	result.DocIconClickMode = value.DocIconClickMode
 	result.ParentDocTitleClickMode = value.ParentDocTitleClickMode
 	boxDocEnabled := value.BoxDocEnabled
 	result.BoxDocEnabled = &boxDocEnabled
+	showLockedNotebooks := value.ShowLockedNotebooks
+	result.ShowLockedNotebooks = &showLockedNotebooks
 	useSVGDefaultIcon := value.UseSVGDefaultIcon
 	result.UseSVGDefaultIcon = &useSVGDefaultIcon
 	result.RefCreateSaveBox = value.RefCreateSaveBox
@@ -676,6 +709,7 @@ func settingAppearancePayload(value *conf.Appearance) *apicontract.SettingAppear
 	result.CodeBlockThemeLight = value.CodeBlockThemeLight
 	result.CodeBlockThemeDark = value.CodeBlockThemeDark
 	result.Lang = value.Lang
+	result.LangOS = value.LangOS
 	result.ThemeJS = value.ThemeJS
 	result.CloseButtonBehavior = value.CloseButtonBehavior
 	result.HideToolbar = value.HideToolbar

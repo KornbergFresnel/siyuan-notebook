@@ -12,7 +12,7 @@ import * as windowOverlay from "./windowControlsOverlay";
 import {APP_PAGE, CHECK_AUTH_PAGE} from "../shared/pagePaths";
 import {kernelWindowPreferences} from "./windowPreferences";
 import {rememberWindowKernelTarget as rememberKernelTargetForWindow} from "./windowLifecycle";
-import {addWorkspace, getCurrentBootWindow, isWindowInitialized} from "./windowRegistry";
+import {addWorkspace, findWorkspaceByWebContents, getCurrentBootWindow, isWindowInitialized} from "./windowRegistry";
 import * as sessionHeaders from "../remote/sessionHeaders";
 import * as language from "../shared/language";
 import * as appExit from "./appExit";
@@ -238,18 +238,24 @@ const attachMainWindowReady = ({
             }
         }
     }, 60000);
-    const readyToShow = (event: IpcMainEvent): void => {
+    const readyToShow = (event: IpcMainEvent, minimizeToTray = false): void => {
         if (event.sender !== currentWindow.webContents) return;
         ipcMain.removeListener(Channel.SIYUAN_READY_TO_SHOW, readyToShow);
         cancelTimer(readyToShowTimeout); // 正常收到信号则取消超时兜底
         if (isOpenAsHidden()) {
-            if (windowState.isMaximized) {
-                // 隐藏启动时延迟到首次还原再最大化，避免最大化操作提前显示窗口。
-                currentWindow.once("restore", () => {
-                    currentWindow.maximize();
-                });
+            // 托盘就绪后才允许保持窗口隐藏，否则用户需要从任务栏还原窗口。
+            const tray = minimizeToTray && findWorkspaceByWebContents(event.sender.id)?.tray;
+            if (tray && !tray.isDestroyed()) {
+                // 最大化会显示窗口，等用户首次打开时再恢复。
+                if (windowState.isMaximized) {
+                    currentWindow.once("show", () => currentWindow.maximize());
+                }
+            } else {
+                if (windowState.isMaximized) {
+                    currentWindow.once("restore", () => currentWindow.maximize());
+                }
+                currentWindow.minimize();
             }
-            currentWindow.minimize();
         } else {
             // X11/EGL 下先释放启动页 surface，避免新窗口显示后立即销毁旧 surface 导致黑窗。
             // https://github.com/siyuan-note/siyuan/issues/21490
@@ -363,17 +369,14 @@ const installCloseBehavior = (currentWindow: BrowserWindow, kernelTarget: Kernel
 }): void => {
     installNavigationPolicy(currentWindow, "app", kernelTarget);
     currentWindow.on("close", (event: ElectronEvent) => {
+        event.preventDefault();
         if (kernelTarget.mode === "remote" && (getWindowPathname(currentWindow) !== APP_PAGE ||
             !isWindowInitialized(currentWindow.webContents.id))) {
-            event.preventDefault();
             exitWorkspace(runtime.state.workspaces.find((item: Workspace) =>
                 item.webContentsId === currentWindow.webContents.id));
             return;
         }
-        if (currentWindow && !currentWindow.isDestroyed()) {
-            requestWindowClose(currentWindow, false);
-        }
-        event.preventDefault();
+        requestWindowClose(currentWindow, false);
     });
 };
 
@@ -451,7 +454,19 @@ const createMainWindow = ({
         installCloseBehavior(currentWindow, launch.kernelTarget, {
             installNavigationPolicy, getWindowPathname, exitWorkspace,
         });
-        installWindowCloseRecovery(currentWindow, {scheduleTimer, cancelTimer});
+        // 每个页面注册保存监听后才握手，重新加载期间由主进程接管关闭。
+        let canSaveOnClose = false;
+        currentWindow.webContents.ipc.on(Channel.SIYUAN_EVENT, event => {
+            if (event.sender === currentWindow.webContents && event.senderFrame === event.sender.mainFrame) {
+                canSaveOnClose = true;
+            }
+        });
+        currentWindow.webContents.on("did-navigate", () => {
+            canSaveOnClose = false;
+        });
+        installWindowCloseRecovery(currentWindow, {
+            scheduleTimer, cancelTimer, canSave: () => canSaveOnClose, exit: exitWorkspace,
+        });
         // 窗口进入账本后即可清除这次启动记录。
         addWorkspace({
             browserWindow: currentWindow,

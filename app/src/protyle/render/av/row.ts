@@ -1,7 +1,7 @@
 import {getAVCellShowIcon} from "./entryIcon";
 import {isAVTimestampType} from "./capabilities";
 import {cloneAVCellValueSnapshot} from "./cellValue";
-import {getSubItemsCellStyle, getSubItemsControlHTML} from "./subItemsState";
+import {getSubItemsCellStyle, getSubItemsControlHTML, getSubItemsFooterHTML} from "./subItemsState";
 import {getConditionalItemStyle, getConditionalCellStyle} from "./conditionalColor";
 import {isTableLikeView} from "./viewType";
 import {updateFrozenColumns} from "./frozenColumns";
@@ -30,6 +30,7 @@ import {escapeAriaLabel, escapeAttr, escapeHtmlTextAndAttr} from "../../../util/
 import {getCompressURL} from "../../../util/image";
 import {
     getAVSelectStat,
+    getAVPreviousItemID,
     getAVSelectedItemInfos,
     getAVSelectedItemPoints,
     getAvBodyData,
@@ -40,7 +41,7 @@ import {
 } from "./virtualScroll";
 import {getCardCoverHTML, getCardCoverSource} from "./cover";
 import {getCardFieldsClass} from "./gallery/cardLayout";
-import {getAVFilteredTipContext} from "./filteredTip";
+import {getAVFilteredTipContext, getAVViewID} from "./filteredTip";
 import {clearAVItemSelectionState} from "./selectionState";
 import {renderAVRichTextElements} from "./richText";
 
@@ -66,6 +67,7 @@ export const getRowHTML = (options: {
     rowIndex: number
     type: TAVView
     pinIndex?: number
+    placeholder?: boolean
 }) => {
     let html = "";
     if (options.type === "gallery") {
@@ -220,7 +222,7 @@ ${cell.color ? `color:${cell.color};` : ""}">${renderCell(cell.value, options.ro
     const treeColumnIndex = tableRow.hierarchy ? tableData.columns.findIndex(column =>
         !column.hidden && (!isList || column.type === "block")) : -1;
 
-    html = `<div class="av__row${tableRow.conditionalColors ? " av__row--conditional" : ""}${tableRow.hierarchy?.context ? " av__row--context" : ""}" data-index="${options.rowIndex}" data-id="${escapeAttr(tableRow.id)}"${tableRow.hierarchy ? ` data-parent-id="${escapeAttr(tableRow.hierarchy.parentID || "")}" data-depth="${tableRow.hierarchy.depth}"${tableRow.hierarchy.context ? ` aria-label="${window.siyuan.languages.avSubItemsContext}"` : ""}` : ""} style="${getConditionalItemStyle(tableRow)}">`;
+    html = `<div class="av__row${tableRow.conditionalColors ? " av__row--conditional" : ""}${tableRow.hierarchy?.context ? " av__row--context" : ""}${tableRow.hierarchy?.filterMismatch ? " av__row--filter-mismatch" : ""}" data-index="${options.rowIndex}" data-id="${escapeAttr(tableRow.id)}"${tableRow.hierarchy ? ` data-parent-id="${escapeAttr(tableRow.hierarchy.parentID || "")}" data-depth="${tableRow.hierarchy.depth}"${tableRow.hierarchy.context ? ` aria-label="${window.siyuan.languages.avSubItemsContext}"` : ""}` : ""} style="${getConditionalItemStyle(tableRow)}">`;
     if (pinIndex > -1) {
         html += `<div class="av__colsticky av__colsticky--freeze"><div class="av__firstcol"><svg><use xlink:href="#iconUncheck"></use></svg>${getFreezeDragHTML()}</div>`;
     } else {
@@ -253,7 +255,7 @@ ${cell.color ? `color:${cell.color};` : ""}">${index === treeColumnIndex ? getSu
             html += "</div>";
         }
     });
-    return html + "<div></div></div>";
+    return html + "<div></div></div>" + (!options.placeholder && tableRow.hierarchy ? getSubItemsFooterHTML(tableRow, tableData) : "");
 };
 
 const getFreezeDragHTML = () => `<div class="av__freeze-drag ariaLabel" data-position="east" aria-label="${escapeAttr(window.siyuan.languages.freezeDrag)}"></div>`;
@@ -509,33 +511,40 @@ style="${isList ? "" : `width: ${item.style.width};`}"${colType === "block" ? ' 
     });
 };
 
-const applyFixedClip = (el: HTMLElement, scrollEl: HTMLElement) => {
-    const scrollLeft = scrollEl.scrollLeft;
-    const clientWidth = scrollEl.clientWidth;
-    const scrollWidth = scrollEl.scrollWidth;
-    const right = Math.max(0, scrollWidth - scrollLeft - clientWidth);
-    applyFixedViewportClip(el, scrollWidth > clientWidth ? scrollLeft : 0, right);
-};
-
-const applyFixedViewportClip = (el: HTMLElement, left = 0, right = 0) => {
-    // 固定栏按编辑器、浮窗与分屏的交集裁剪，避免覆盖相邻编辑区。
-    const viewport = el.closest(".protyle-content");
-    const panel = el.closest(".block__content");
-    const pane = el.closest(".layout-tab-container");
+const getFixedViewportClip = (el: HTMLElement, viewports: DOMRect[], left = 0, right = 0) => {
     const rect = el.getBoundingClientRect();
     let top = 0;
     let bottom = 0;
-    [viewport, panel, pane].forEach(element => {
-        if (!element) {
-            return;
-        }
-        const bounds = element.getBoundingClientRect();
+    viewports.forEach(bounds => {
         top = Math.max(top, bounds.top - rect.top);
         bottom = Math.max(bottom, rect.bottom - bounds.bottom);
         left = Math.max(left, bounds.left - rect.left);
         right = Math.max(right, rect.right - bounds.right);
     });
-    el.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px)`;
+    return `inset(${top}px ${right}px ${bottom}px ${left}px)`;
+};
+
+const applyFixedClips = (rows: HTMLElement[], scrollEl: HTMLElement, views?: HTMLElement) => {
+    const fixed = views || rows[0];
+    if (!fixed) {
+        return;
+    }
+    // 同一数据库的工具栏和固定行共享编辑器、浮窗与分屏边界。每次定位后只测量一次，避免跨帧复用过期坐标。
+    const viewports = [fixed.closest(".protyle-content"), fixed.closest(".block__content"), fixed.closest(".layout-tab-container")]
+        .filter(Boolean).map(element => element.getBoundingClientRect());
+    const viewsClip = views && getFixedViewportClip(views, viewports);
+    if (rows.length && scrollEl) {
+        const {scrollLeft, clientWidth, scrollWidth} = scrollEl;
+        const left = scrollWidth > clientWidth ? scrollLeft : 0;
+        const right = Math.max(0, scrollWidth - scrollLeft - clientWidth);
+        const clips = rows.map(row => getFixedViewportClip(row, viewports, left, right));
+        rows.forEach((row, index) => {
+            row.style.clipPath = clips[index];
+        });
+    }
+    if (views) {
+        views.style.clipPath = viewsClip;
+    }
 };
 
 const stickyScrollElMap = new WeakMap<HTMLElement, HTMLElement>();
@@ -551,10 +560,10 @@ const bindHeaderScrollSync = (blockElement: HTMLElement, scrollEl: HTMLElement) 
     }
     stickyScrollElMap.set(blockElement, scrollEl);
     const syncHeaders = () => {
-        blockElement.querySelectorAll(".av__row--header--fixed, .av__row--footer--fixed").forEach((el: HTMLElement) => {
-            syncFixedRowScroll(el, scrollEl.scrollLeft);
-            applyFixedClip(el, scrollEl);
-        });
+        const rows = Array.from(blockElement.querySelectorAll<HTMLElement>(".av__row--header--fixed, .av__row--footer--fixed"));
+        const scrollLeft = scrollEl.scrollLeft;
+        rows.forEach(row => syncFixedRowScroll(row, scrollLeft));
+        applyFixedClips(rows, scrollEl);
     };
     scrollEl.addEventListener("scroll", syncHeaders, {passive: true});
     if (scrollEl.scrollLeft > 0) {
@@ -600,17 +609,15 @@ const removeFixedRow = (item: HTMLElement, fixedClass: string, placeholderClass:
     }
 };
 
-const syncFixedRowPos = (item: HTMLElement, bodyRect: DOMRect, scrollLeft: number, scrollEl: HTMLElement) => {
+const syncFixedRowPos = (item: HTMLElement, bodyRect: DOMRect, scrollLeft: number) => {
     item.style.left = Math.round(bodyRect.left + scrollLeft) + "px";
     item.style.width = Math.round(bodyRect.width) + "px";
     syncFixedRowScroll(item, scrollLeft);
-    if (scrollEl) {
-        applyFixedClip(item, scrollEl);
-    }
 };
 
-export const stickyRow = (blockElement: HTMLElement, scrollElement: HTMLElement, status: "top" | "bottom" | "all") => {
-    updateFrozenColumns(blockElement);
+export const stickyRow = (blockElement: HTMLElement, scrollElement: HTMLElement, status: "top" | "bottom" | "all",
+                          scrollOnly = false) => {
+    updateFrozenColumns(blockElement, scrollOnly);
     // 内部滚动的反链数据库不使用相对窗口固定的表头，避免占位和固定坐标干扰内部布局。
     const skipFixed = blockElement.classList.contains("av--backlink") || hasTopClosestByAttribute(blockElement, "fold", "1");
     if (skipFixed) {
@@ -693,16 +700,12 @@ export const stickyRow = (blockElement: HTMLElement, scrollElement: HTMLElement,
         bodyRect: DOMRect;
         headerH: number;
         shouldFix: boolean;
-        scrollLeft: number;
-        scrollEl: HTMLElement;
     }> = [];
     const footerTasks: Array<{
         item: HTMLElement;
         bodyRect: DOMRect;
         footerH: number;
         shouldFix: boolean;
-        scrollLeft: number;
-        scrollEl: HTMLElement;
     }> = [];
     if (doTop && isTable) {
         blockElement.querySelectorAll(".av__row--header").forEach((item: HTMLElement) => {
@@ -714,8 +717,6 @@ export const stickyRow = (blockElement: HTMLElement, scrollElement: HTMLElement,
                 bodyRect,
                 headerH,
                 shouldFix: bodyRect.top < headerStickyTop && bodyRect.bottom > headerStickyTop,
-                scrollLeft,
-                scrollEl,
             });
         });
     }
@@ -736,13 +737,12 @@ export const stickyRow = (blockElement: HTMLElement, scrollElement: HTMLElement,
                 bodyRect,
                 footerH,
                 shouldFix: scrollTop < bottomOffset && footerDist < bodyH - footerH,
-                scrollLeft,
-                scrollEl,
             });
         });
     }
 
-    // 第二遍：应用固定栏位置，并按定位后的实际边界裁剪。
+    // 第二遍：应用固定栏位置。
+    const fixedRows: HTMLElement[] = [];
     const stickyBottom = Math.round(window.innerHeight - elementRect.bottom);
     if (viewsTask) {
         if (viewsTask.shouldFix) {
@@ -752,7 +752,6 @@ export const stickyRow = (blockElement: HTMLElement, scrollElement: HTMLElement,
             viewsTask.element.style.left = viewsTask.left + "px";
             viewsTask.element.style.top = viewsTask.top + "px";
             viewsTask.element.style.width = viewsTask.width + "px";
-            applyFixedViewportClip(viewsTask.element);
         } else {
             removeFixedRow(viewsTask.element, "av__views--fixed", "av__views-placeholder");
         }
@@ -766,7 +765,8 @@ export const stickyRow = (blockElement: HTMLElement, scrollElement: HTMLElement,
             item.style.top = bodyRect.bottom < headerStickyTop + headerH
                 ? Math.round(bodyRect.bottom - headerH) + "px"
                 : headerStickyTop + "px";
-            syncFixedRowPos(item, bodyRect, task.scrollLeft, task.scrollEl);
+            syncFixedRowPos(item, bodyRect, scrollLeft);
+            fixedRows.push(item);
         } else {
             removeFixedRow(item, "av__row--header--fixed", "av__row--header-placeholder");
         }
@@ -778,11 +778,13 @@ export const stickyRow = (blockElement: HTMLElement, scrollElement: HTMLElement,
                 addFixedRow(item, "av__row--footer--fixed", "av__row--footer--placeholder", footerH, Math.round(bodyRect.width));
             }
             item.style.bottom = stickyBottom + "px";
-            syncFixedRowPos(item, bodyRect, task.scrollLeft, task.scrollEl);
+            syncFixedRowPos(item, bodyRect, scrollLeft);
+            fixedRows.push(item);
         } else {
             removeFixedRow(item, "av__row--footer--fixed", "av__row--footer--placeholder");
         }
     });
+    applyFixedClips(fixedRows, scrollEl, viewsTask?.shouldFix ? viewsTask.element : undefined);
 };
 
 const updatePageSize = (options: {
@@ -957,17 +959,21 @@ export const deleteRow = (blockElement: HTMLElement, protyle: IProtyle,
         srcIDs: blockIds,
         avID,
         blockID: blockElement.dataset.nodeId,
+        context: {cascadeSubItems: true},
     }, {
         action: "doUpdateUpdated",
         id: blockElement.dataset.nodeId,
         data: newUpdated,
     }], undoOperations);
-    const selectedIDs = new Set(selectedItems.map(item => item.itemID));
-    blockElement.querySelectorAll<HTMLElement>(".av__row[data-id], .av__gallery-item[data-id], .av__calendar-item[data-id]").forEach(item => {
-        if (selectedIDs.has(item.dataset.id)) {
-            item.remove();
-        }
-    });
+    // 父子条目由内核按完整子树刷新，当前视图可能只显示部分后代。
+    if (!getAVData(blockElement)?.subItems?.enabled) {
+        const selectedIDs = new Set(blockIds);
+        blockElement.querySelectorAll<HTMLElement>(".av__row[data-id], .av__gallery-item[data-id], .av__calendar-item[data-id]").forEach(item => {
+            if (selectedIDs.has(item.dataset.id)) {
+                item.remove();
+            }
+        });
+    }
     clearSelect(["row", "galleryItem"], blockElement);
     if (blockElement.dataset.avType !== "calendar") {
         stickyRow(blockElement, protyle.contentElement, "all");
@@ -976,13 +982,39 @@ export const deleteRow = (blockElement: HTMLElement, protyle: IProtyle,
     blockElement.setAttribute("updated", newUpdated);
 };
 
+export const insertSiblingRow = (protyle: IProtyle, blockElement: HTMLElement, rowElement: HTMLElement, above: boolean) => {
+    const body = rowElement?.closest<HTMLElement>(".av__body");
+    const rowID = rowElement?.dataset.id;
+    if (protyle.disabled || !body || !rowID) {
+        return false;
+    }
+    const parentID = rowElement.dataset.parentId;
+    const nested = parentID !== undefined;
+    const maintainOrder = nested && !getAVData(blockElement)?.view.sorts?.length;
+    insertRows({
+        blockElement,
+        protyle,
+        count: 1,
+        parentID,
+        groupID: body.dataset.groupId || "",
+        previousID: above ? getAVPreviousItemID(body, rowID) : rowID,
+        sibling: maintainOrder ? {id: rowID, above} : undefined,
+        animate: !nested,
+        openFilteredItem: false,
+    });
+    return true;
+};
+
 export const insertRows = (options: {
     blockElement: HTMLElement,
     protyle: IProtyle,
     count: number,
     previousID: string,
     groupID?: string,
-    parentID?: string
+    parentID?: string,
+    sibling?: {id: string, above: boolean} | "append",
+    animate?: boolean,
+    openFilteredItem?: boolean,
 }) => {
     const avID = options.blockElement.getAttribute("data-av-id");
     const srcIDs: string[] = [];
@@ -999,7 +1031,8 @@ export const insertRows = (options: {
         });
     });
     const newUpdated = dayjs().format("YYYYMMDDHHmmss");
-    transaction(options.protyle, [{
+    const viewID = getAVViewID(options.blockElement);
+    const operations: IOperation[] = [{
         action: "insertAttrViewBlock",
         avID,
         parentID: options.parentID,
@@ -1007,14 +1040,30 @@ export const insertRows = (options: {
         srcs,
         blockID: options.blockElement.dataset.nodeId,
         groupID: options.groupID,
-        viewID: options.blockElement.getAttribute(Constants.CUSTOM_SY_AV_VIEW) ||
-            options.blockElement.querySelector(".layout-tab-bar .item--focus")?.getAttribute("data-id") || "",
-        context: getAVFilteredTipContext("target", options.protyle, true),
-    }, {
+        viewID,
+        context: getAVFilteredTipContext("target", options.protyle, options.openFilteredItem ?? true),
+    }];
+    if (options.sibling) {
+        // 无锚点时由内核追加到完整同级序列末尾，避免把当前分页最后一行或后代当作同级锚点。
+        const anchor = options.sibling === "append" ? undefined : options.sibling;
+        operations.push({
+            action: "reparentAttrViewItems",
+            avID,
+            blockID: options.blockElement.dataset.nodeId,
+            viewID,
+            groupID: options.groupID,
+            parentID: options.parentID,
+            previousID: anchor?.above ? undefined : anchor?.id,
+            nextID: anchor?.above ? anchor.id : undefined,
+            srcIDs,
+        });
+    }
+    operations.push({
         action: "doUpdateUpdated",
         id: options.blockElement.dataset.nodeId,
         data: newUpdated,
-    }], [{
+    });
+    transaction(options.protyle, operations, [{
         action: "removeAttrViewBlock",
         srcIDs,
         avID,
@@ -1023,6 +1072,10 @@ export const insertRows = (options: {
         id: options.blockElement.dataset.nodeId,
         data: options.blockElement.getAttribute("updated")
     }]);
+    options.blockElement.setAttribute("updated", newUpdated);
+    if (options.animate === false) {
+        return;
+    }
     if (["gallery", "kanban"].includes(options.blockElement.getAttribute("data-av-type"))) {
         insertGalleryItemAnimation({
             blockElement: options.blockElement,
@@ -1040,7 +1093,6 @@ export const insertRows = (options: {
             groupID: options.groupID
         });
     }
-    options.blockElement.setAttribute("updated", newUpdated);
 };
 
 export const duplicateRows = (blockElement: HTMLElement, protyle: IProtyle, rowIDs: string[]) => {

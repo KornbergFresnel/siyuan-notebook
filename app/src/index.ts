@@ -18,6 +18,7 @@ import {loadDesktopHostConnection, onGetConfig} from "./boot/onGetConfig";
 import {exitAfterSettingsReset} from "./config/setting/reset";
 import {initBlockPopover} from "./block/popover";
 import {applyCloudUserState, onSetaccount} from "./config/tabs/accountUi";
+import {restorePendingBuiltinAIRequests} from "./ai/builtinPending";
 import {addScript} from "./protyle/util/addScript";
 import {ensureLute} from "./protyle/util/lute";
 import {genUUID} from "./util/genID";
@@ -62,7 +63,10 @@ import {emitToPlugins} from "./plugin/EventBusCore";
 /// #if !BROWSER
 import {ipcRenderer} from "electron";
 /// #endif
-import {getDockByType, setTabPosition} from "./layout/tabUtil";
+import {getActiveTab, getDockByType, setTabPosition} from "./layout/tabUtil";
+import {exportLayout} from "./layout/util";
+import {Editor} from "./editor";
+import {watchAdaptiveWindowLayout} from "./util/adaptiveWindowLayout";
 import {Files} from "./layout/dock/Files";
 import {Tag} from "./layout/dock/Tag";
 import {appearanceConfigApi, refreshAppearance} from "./config/tabs/appearanceRuntime";
@@ -373,12 +377,13 @@ export class App {
                     window.siyuan.menus = new Menus(this);
                     fetchPost("/api/setting/getCloudUser", {cached: true}, guardStartup<IWebSocketData>(async userResponse => {
                         window.siyuan.user = userResponse.data && "userId" in userResponse.data ? userResponse.data : null;
+                        restorePendingBuiltinAIRequests();
                         await ensureOnboarding();
                         await setNoteBook();
                         await initWindowWithLoading(() => onGetConfig(response.data.start, this), setTabPosition);
                         /// #if !BROWSER
                         // 加载遮罩移除后再显示主窗口，避免原生窗口按钮出现在启动界面上。
-                        ipcRenderer.send(Constants.SIYUAN_READY_TO_SHOW);
+                        ipcRenderer.send(Constants.SIYUAN_READY_TO_SHOW, window.siyuan.config.appearance.closeButtonBehavior === 1);
                         /// #endif
                         onSetaccount();
                         setTitle("", true);
@@ -395,6 +400,14 @@ export class App {
                         bootSync();
                         exitAfterSettingsReset();
                         completeStartup();
+                        watchAdaptiveWindowLayout("desktop", () => {
+                            const editor = getActiveTab(false)?.model;
+                            return editor instanceof Editor ? editor.editor?.protyle.block.rootID : undefined;
+                        }, async () => {
+                            let saved = false;
+                            await exportLayout({errorExit: false, cb: () => { saved = true; }});
+                            return saved;
+                        });
                         fetchPost("/api/setting/getCloudUser", {});
                     }), undefined, startupRequestFailed);
                 }), reportStartupError);

@@ -24,10 +24,10 @@ import (
 
 func importedPreferencesFixture(t *testing.T) {
 	t.Helper()
-	previous, previousMarkdown := model.Conf, util.MarkdownSettings.Load()
+	previous, previousMarkdown, previousLang := model.Conf, util.MarkdownSettings.Load(), util.Lang
 	home, workspace, confDir, temp, readOnly := util.HomeDir, util.WorkspaceDir, util.ConfDir, util.TempDir, util.ReadOnly
 	t.Cleanup(func() {
-		model.Conf = previous
+		model.Conf, util.Lang = previous, previousLang
 		util.HomeDir, util.WorkspaceDir, util.ConfDir, util.TempDir, util.ReadOnly = home, workspace, confDir, temp, readOnly
 		model.ApplyConfRuntime()
 		util.MarkdownSettings.Store(previousMarkdown)
@@ -95,6 +95,7 @@ func TestAPIContractImportedPortablePreferences(t *testing.T) {
 	source.Lang = "ja"
 	appearance := source.Appearance.Load()
 	appearance.Lang = "ja"
+	appearance.LangOS = false
 	appearance.HideStatusBar = true
 	appearance.ModeOS = false
 	appearance.Mode = 1
@@ -231,5 +232,52 @@ func TestAPIContractImportedMissingPortablePreferences(t *testing.T) {
 	}
 	if code := importPreferencesRequest(t, "old-settings.json", []byte(`{"appearance":{"hideStatusBar":false}}`)); code != 0 || model.Conf.Lang != "zh-CN" {
 		t.Fatal("appearance without a language changed the current language")
+	}
+}
+
+func TestAPIContractSettingsTransferLocalPaths(t *testing.T) {
+	importedPreferencesFixture(t)
+	system := model.Conf.System.Load()
+	system.AppDir, system.HomeDir = "/target/app", "/target/home"
+	system.WorkspaceDir, system.ConfDir, system.DataDir = "/target/workspace", "/target/conf", "/target/data"
+	paths := func(s *conf.System) [5]string {
+		return [5]string{s.AppDir, s.HomeDir, s.WorkspaceDir, s.ConfDir, s.DataDir}
+	}
+	targetPaths := paths(system)
+	recorder := systemContractRequest(t, http.MethodPost, "exportConf", exportConf, nil)
+	var response struct {
+		Code int
+		Data apicontract.SystemExportConfData
+	}
+	if err := json.Unmarshal(recorder.Body.Bytes(), &response); err != nil || response.Code != 0 {
+		t.Fatalf("export failed: %s (%v)", recorder.Body.String(), err)
+	}
+	data, err := os.ReadFile(filepath.Join(util.TempDir, "export", response.Data.Name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var exported struct{ System *conf.System }
+	if err = json.Unmarshal(data, &exported); err != nil || exported.System == nil || paths(exported.System) != [5]string{} {
+		t.Fatalf("exported settings contain local paths or invalid system data: %v", err)
+	}
+	if paths(model.Conf.System.Load()) != targetPaths {
+		t.Fatal("export changed the active workspace paths")
+	}
+
+	for _, payload := range []string{string(data), `{"system":{"appDir":"/old/app","homeDir":"/old/home","workspaceDir":"/old/workspace","confDir":"/old/conf","dataDir":"/old/data"}}`, `{}`, `{"system":null}`} {
+		if code := importPreferencesRequest(t, "settings.json", []byte(payload)); code != 0 {
+			t.Fatalf("import failed: %d", code)
+		}
+		if paths(model.Conf.System.Load()) != targetPaths {
+			t.Fatal("import replaced the target workspace paths")
+		}
+		persisted, err := os.ReadFile(filepath.Join(util.ConfDir, "conf.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		saved := model.NewAppConf()
+		if err = json.Unmarshal(persisted, saved); err != nil || saved.System.Load() == nil || paths(saved.System.Load()) != targetPaths {
+			t.Fatalf("target workspace paths were not persisted: %v", err)
+		}
 	}
 }

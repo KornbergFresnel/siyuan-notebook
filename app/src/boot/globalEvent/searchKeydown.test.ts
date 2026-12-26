@@ -2,7 +2,7 @@ import * as assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {createSourceFile, forEachChild, isCallExpression, isVariableStatement, ModuleKind, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, isCallExpression, isVariableStatement, ModuleKind, ScriptTarget, transpileModule} from "../../testSupport/typescript.mjs";
 import {bindSearchInput} from "../../search/input";
 
 const evaluate = (source: string, globals: Record<string, unknown>) => {
@@ -13,22 +13,21 @@ const evaluate = (source: string, globals: Record<string, unknown>) => {
 
 const inputHandlers = (method: number) => {
     const handlers: Record<string, (event: any) => void> = {};
-    const source = createSourceFile("util.ts", readFileSync(__dirname + "/../../search/util.ts", "utf8"),
-        ScriptTarget.ES2021, true);
-    const visit = (node: import("typescript").Node) => {
+    const source = createSourceFile("util.ts", readFileSync(__dirname + "/../../search/util.ts", "utf8"));
+    const visit = (node: import("../../testSupport/typescript.mjs").Node) => {
         if (isCallExpression(node) && (node.expression.getText(source) === "bindSearchInput" ||
             node.expression.getText(source) === "searchInputElement.addEventListener" &&
             node.arguments[0].getText(source) === "\"keydown\"")) {
             evaluate(node.getText(source), {config: {method}, bindSearchInput, electronUndo: (): void => undefined,
                 searchInputElement: {addEventListener: (type: string, handler: (event: any) => void) => handlers[type] = handler}});
         }
-        forEachChild(node, visit);
+        node.forEachChild(visit);
     };
     visit(source);
     return handlers;
 };
 
-const runEnter = (targetId: string, method: number, resultType: string | undefined, bubble = false, keyword = "missing") => {
+const runEnter = (targetId: string, method: number, resultType: string | undefined, bubble = false, keyword = "missing", targetType?: string) => {
     const calls: string[] = [];
     const hidden = {classList: {contains: () => true}};
     const current = resultType ? {getAttribute: () => resultType, dataset: {}} : null;
@@ -47,13 +46,12 @@ const runEnter = (targetId: string, method: number, resultType: string | undefin
     }).outputText, {exports, require: () => dependencies, getSelection: () => ({rangeCount: 1, getRangeAt: () => ({startContainer: {}})}),
         window: {siyuan: {dialogs: [dialog], config: {keymap: {general: {}, editor: {general: {}}}}, storage: {}, menus: {menu: {element: hidden}}}}});
     const handle = exports.searchKeydown as typeof import("./searchKeydown").searchKeydown;
-    const event = {key: "Enter", target: {id: targetId}, defaultPrevented: false,
+    const event = {key: "Enter", target: {id: targetId, dataset: {type: targetType}}, defaultPrevented: false,
         preventDefault() { this.defaultPrevented = true; }, stopPropagation(): void {}};
     let handled = false;
     if (bubble) {
         inputHandlers(method).keydown(event);
-        const source = createSourceFile("keydown.ts", readFileSync(__dirname + "/keydown.ts", "utf8"),
-            ScriptTarget.ES2021, true);
+        const source = createSourceFile("keydown.ts", readFileSync(__dirname + "/keydown.ts", "utf8"));
         const declaration = source.statements.find(statement => isVariableStatement(statement) &&
             statement.declarationList.declarations.some(item => item.name.getText(source) === "windowKeyDown"));
         assert.ok(declaration);
@@ -82,6 +80,12 @@ test("search input Enter retains keyword document creation and ordinary result o
     assert.deepEqual(runEnter("searchInput", 1, "search-new"), {calls: [], handled: false});
     assert.deepEqual(runEnter("searchInput", 0, "search-result"), {calls: ["open"], handled: true});
     assert.deepEqual(runEnter("searchInput", 2, "search-result"), {calls: [], handled: false});
+});
+
+test("Enter on a database mirror control leaves activation to the focused button", () => {
+    for (const type of ["search-mirrors", "search-mirror"]) {
+        assert.deepEqual(runEnter("", 0, "search-item", false, "Giffgaff", type), {calls: [], handled: false});
+    }
 });
 
 test("search input Enter reaches global result opening while beforeinput prevents line breaks", () => {

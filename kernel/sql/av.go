@@ -71,6 +71,10 @@ func NewAttributeViewRenderContext() *AttributeViewRenderContext {
 	return &AttributeViewRenderContext{templateErrors: map[string]*attributeViewTemplateRenderError{}}
 }
 
+func (context *AttributeViewRenderContext) isHistoricalAttributeView(avID string) bool {
+	return context != nil && avID != "" && context.HistoricalAttributeViewID == avID
+}
+
 func (context *AttributeViewRenderContext) statBlock(id string) *util.BlockStatResult {
 	if context == nil {
 		return filesys.StatBlock(id)
@@ -356,7 +360,7 @@ func renderViewWithContext(attrView *av.AttributeView, view *av.View, query stri
 	ret = renderView(attrView, view, query, &depth, renderedAttrViews, ignoreRows, deferTemplateValues, renderContext)
 
 	// 元数据、延迟模板和日历渲染不写入缓存，避免后续渲染读取已裁剪的条目。
-	if !ignoreRows && !deferTemplateValues && view.LayoutType != av.LayoutTypeCalendar {
+	if !ignoreRows && !deferTemplateValues && view.LayoutType != av.LayoutTypeCalendar && view.LayoutType != av.LayoutTypeChart {
 		attrView.RenderedViewables[ret.GetID()] = ret
 	}
 	renderedAttrViews[attrView.ID] = attrView
@@ -375,6 +379,10 @@ func renderView(attrView *av.AttributeView, view *av.View, query string, depth *
 	case av.LayoutTypeTable:
 		ret = renderAttributeViewTable(attrView, view, query, depth, cachedAttrViews, ignoreRows, deferTemplateValues,
 			renderContext)
+	case av.LayoutTypeChart:
+		table := renderAttributeViewTable(attrView, view, query, depth, cachedAttrViews, ignoreRows, deferTemplateValues, renderContext)
+		table.Group = nil
+		ret = &av.Chart{Table: table, Settings: *view.Chart}
 	case av.LayoutTypeCalendar:
 		table := renderAttributeViewTable(attrView, view, query, depth, cachedAttrViews, ignoreRows, deferTemplateValues, renderContext)
 		settings := view.Calendar.Settings
@@ -624,36 +632,32 @@ func generateAttrViewItems(attrView *av.AttributeView, view *av.View) (ret map[s
 	return
 }
 
-func filterNotFoundAttrViewItems(keyValuesMap map[string][]*av.KeyValues) {
-	var notFound []string
-	var toCheckBlockIDs []string
-	for blockID, keyValues := range keyValuesMap {
-		blockValue := getBlockValue(keyValues)
-		if nil == blockValue || nil == blockValue.Block {
-			notFound = append(notFound, blockID)
-			continue
-		}
-
-		if blockValue.IsDetached {
-			continue
-		}
-
-		if "" == blockValue.Block.ID {
-			notFound = append(notFound, blockID)
-			continue
-		}
-
-		toCheckBlockIDs = append(toCheckBlockIDs, blockValue.Block.ID)
-	}
-	checkRet := treenode.ExistBlockTrees(toCheckBlockIDs)
-	for blockID, exist := range checkRet {
-		if !exist {
-			notFound = append(notFound, blockID)
+// prepareAttributeViewItems 只排除没有主键的条目。源块不可用时保留数据库中的值，不加载源文档。
+func prepareAttributeViewItems(attrView *av.AttributeView, items map[string][]*av.KeyValues, context *AttributeViewRenderContext) []string {
+	historical := context.isHistoricalAttributeView(attrView.ID)
+	var ids []string
+	for itemID, values := range items {
+		primary := getBlockValue(values)
+		if !primary.HasItemIdentity() {
+			delete(items, itemID)
+		} else if !historical && !primary.IsDetached {
+			ids = append(ids, primary.Block.ID)
 		}
 	}
-	for _, blockID := range notFound {
-		delete(keyValuesMap, blockID)
+	return indexedAttributeViewBlockIDs(attrView, ids)
+}
+
+// 仅加载当前数据库存储范围内可用的源块，避免命中已关闭笔记本遗留的属性缓存。
+func indexedAttributeViewBlockIDs(attrView *av.AttributeView, ids []string) []string {
+	if len(ids) == 0 {
+		return nil
 	}
+	boxID, known := attrView.StorageContext()
+	if !known {
+		boxID = av.GetAVBoxID(attrView.ID)
+	}
+	existing := treenode.ExistBlockTreesInBox(ids, boxID)
+	return slices.DeleteFunc(ids, func(id string) bool { return !existing[id] })
 }
 
 func fillAttributeViewBaseValue(baseValue *av.BaseValue, fieldID, itemID string, fieldNumberFormat av.NumberFormat,
@@ -683,19 +687,20 @@ func fillAttributeViewBaseValue(baseValue *av.BaseValue, fieldID, itemID string,
 	}
 }
 
-func fillAttributeViewBlockRefSubtypes(attrView *av.AttributeView, attrs map[string]map[string]string) map[string]map[string]string {
+// FillAttributeViewBlockRefSubtypes 在源块可用时补齐旧版主键的引用类型；不可用时保留原值，待重新打开后再判断。
+func FillAttributeViewBlockRefSubtypes(attrView *av.AttributeView, attrs map[string]map[string]string) (changed bool) {
 	if nil == attrs {
 		attrs = map[string]map[string]string{}
 	}
 	blockValues := attrView.GetBlockKeyValues()
 	if nil == blockValues {
-		return attrs
+		return false
 	}
 
 	var missingBlockIDs []string
 	addedBlockIDs := map[string]bool{}
 	for _, value := range blockValues.Values {
-		if nil == value || nil == value.Block || value.IsDetached || "" == value.Block.ID || value.Block.RefSubtype.IsValid() {
+		if !value.HasItemIdentity() || value.IsDetached || value.Block.RefSubtype.IsValid() {
 			continue
 		}
 		if _, loaded := attrs[value.Block.ID]; !loaded && !addedBlockIDs[value.Block.ID] {
@@ -703,14 +708,18 @@ func fillAttributeViewBlockRefSubtypes(attrView *av.AttributeView, attrs map[str
 			addedBlockIDs[value.Block.ID] = true
 		}
 	}
-	maps.Copy(attrs, BatchGetBlockAttrs(missingBlockIDs))
+	maps.Copy(attrs, BatchGetBlockAttrs(indexedAttributeViewBlockIDs(attrView, missingBlockIDs)))
 	for _, value := range blockValues.Values {
-		if nil == value || nil == value.Block {
+		if value == nil || value.Block == nil {
 			continue
 		}
-		value.NormalizeBlockRefSubtype(attrView.ID, attrs[value.Block.ID])
+		ial := attrs[value.Block.ID]
+		if !value.IsDetached && value.Block.ID != "" && ial == nil {
+			continue
+		}
+		changed = value.NormalizeBlockRefSubtype(attrView.ID, ial) || changed
 	}
-	return attrs
+	return
 }
 
 func fillAttributeViewAutoGeneratedValues(attrView *av.AttributeView, collection av.Collection,
@@ -718,7 +727,7 @@ func fillAttributeViewAutoGeneratedValues(attrView *av.AttributeView, collection
 	renderContext *AttributeViewRenderContext) {
 	// 渲染主键、创建时间、更新时间
 	if renderContext.HistoricalAttributeViewID == "" || renderContext.HistoricalAttributeViewID != attrView.ID {
-		ials = fillAttributeViewBlockRefSubtypes(attrView, ials)
+		FillAttributeViewBlockRefSubtypes(attrView, ials)
 	}
 
 	for _, item := range collection.GetItems() {
@@ -752,9 +761,8 @@ func fillAttributeViewAutoGeneratedValues(attrView *av.AttributeView, collection
 					ial = map[string]string{}
 				}
 				id := itemID
-				if renderContext.HistoricalAttributeViewID != "" && renderContext.HistoricalAttributeViewID == attrView.ID &&
-					block != nil && !block.IsDetached && block.Block != nil && ast.IsNodeIDPattern(block.Block.ID) {
-					// 历史绑定条目的创建时间来自源块身份，不能用入库条目身份代替。
+				if block.HasItemIdentity() && !block.IsDetached && (renderContext.isHistoricalAttributeView(attrView.ID) || ial["id"] == "") {
+					// 历史或源块不可用时仍按绑定块 ID 计算创建时间。
 					id = block.Block.ID
 				} else if "" != ial["id"] {
 					id = ial["id"]
@@ -819,7 +827,7 @@ func fillAttributeViewAutoGeneratedValues(attrView *av.AttributeView, collection
 				if nil != destAv {
 					relationValues[destAv.ID] = append(relationValues[destAv.ID], value)
 					if !normalizedBlockRefSubtypes[destAv.ID] {
-						fillAttributeViewBlockRefSubtypes(destAv, nil)
+						FillAttributeViewBlockRefSubtypes(destAv, nil)
 						normalizedBlockRefSubtypes[destAv.ID] = true
 					}
 					blocks := blocksCache[destAv.ID]
@@ -872,7 +880,7 @@ func fillAttributeViewAutoGeneratedValues(attrView *av.AttributeView, collection
 			continue
 		}
 		if !normalizedBlockRefSubtypes[destAv.ID] {
-			fillAttributeViewBlockRefSubtypes(destAv, nil)
+			FillAttributeViewBlockRefSubtypes(destAv, nil)
 			normalizedBlockRefSubtypes[destAv.ID] = true
 		}
 
@@ -1116,12 +1124,12 @@ func FillAttributeViewTemplateValuesForKeysWithContext(attrView *av.AttributeVie
 	historical := renderContext != nil && renderContext.HistoricalAttributeViewID != "" && renderContext.HistoricalAttributeViewID == attrView.ID
 	for _, item := range collection.GetItems() {
 		blockValue := item.GetBlockValue()
-		if historical || nil == blockValue || nil == blockValue.Block || blockValue.IsDetached {
+		if historical || !blockValue.HasItemIdentity() || blockValue.IsDetached {
 			continue
 		}
 		ialIDs = append(ialIDs, blockValue.Block.ID)
 	}
-	fillAttributeViewTemplateValuesForKeys(attrView, view, collection, BatchGetBlockAttrs(ialIDs), renderContext, keys)
+	fillAttributeViewTemplateValuesForKeys(attrView, view, collection, BatchGetBlockAttrs(indexedAttributeViewBlockIDs(attrView, ialIDs)), renderContext, keys)
 }
 
 func fillAttributeViewTemplateValues(attrView *av.AttributeView, view *av.View, collection av.Collection,

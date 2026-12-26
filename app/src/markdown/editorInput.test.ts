@@ -2,7 +2,7 @@ import * as assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {ModuleKind, ScriptTarget, transpileModule} from "typescript";
+import {ModuleKind, ScriptTarget, transpileModule} from "../testSupport/typescript.mjs";
 import type {MarkdownEditorMode} from "./editor";
 import type {MarkdownEditorSnapshot} from "./contracts";
 
@@ -62,11 +62,11 @@ const createHarness = async (mode: MarkdownEditorMode = "wysiwyg") => {
     const pending: boolean[] = [];
     const normalize = (content: string) => content.replace(/^- {2,}/gm, "- ");
     const instance = {
-        version: "4.0.2-alpha.11",
+        version: "4.0.2-alpha.17",
         vditor: {
             ...surfaces,
             lute: {GetEmojis: () => ({})},
-            options: {hint: {emoji: {}}, outline: {enable: false}},
+            options: {hint: {emoji: {}}, outline: {enable: false}, preview: {maxWidth: 800}},
             toolbar: {element: new TestElement()},
             outline: {element: {style: {display: "none"}}, toggle() {}},
             undo: {addToUndoStack: () => historyBaselines++},
@@ -103,10 +103,12 @@ const createHarness = async (mode: MarkdownEditorMode = "wysiwyg") => {
             createMarkdownPanelAnimation: (options: {applyVisible(visible: boolean, context: {reversing: boolean}): void}) => ({
                 setVisible(visible: boolean) {options.applyVisible(visible, {reversing: false});}, destroy() {},
             }),
+            createMarkdownDiagramPreview: () => ({render() {}, setTheme() {}, reset() {}, destroy() {}}),
             createMarkdownResourcePolicy: () => ({sanitize: (html: string) => html, restore: (html: string) => html,
                 hydrate() {}, reset() {}, destroy() {}}),
         }),
         Node: TestElement, Element: TestElement, HTMLTextAreaElement: class extends TestElement {},
+        ResizeObserver: class { observe() {} disconnect() {} },
         MutationObserver: class { observe() {} disconnect() {} },
         Event: class {},
         queueMicrotask,

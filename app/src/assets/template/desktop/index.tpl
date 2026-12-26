@@ -5,6 +5,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, user-scalable=no">
     <title>SiYuan</title>
+    <link rel="preload" as="script" href="/stage/protyle/js/lute/lute.min.js?v=SIYUAN_VERSION">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
@@ -12,8 +13,7 @@
     <script src="../../protyle/js/pdf/pdf.min.mjs?v=6.4.299-siyuan.1" type="module"></script>
 </head>
 <body class="fn__flex-column" aria-busy="true">
-<div id="loading" class="b3-dialog b3-dialog--open app-loading" role="status">
-    <div class="b3-dialog__scrim" style="background-color: #1e1e1e"></div>
+<div id="loading" class="app-loading b3-dialog--open" role="status">
     <img style="position: absolute;width: 24vh;" src="../../icon.svg">
 </div>
 <div id="toolbar" class="toolbar fn__flex"></div>

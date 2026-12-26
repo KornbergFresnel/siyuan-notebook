@@ -2,7 +2,7 @@ import * as assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {ModuleKind, ScriptTarget, transpileModule} from "typescript";
+import {ModuleKind, ScriptTarget, transpileModule} from "../testSupport/typescript.mjs";
 import * as customTabOwner from "./customTabOwner";
 import {cancelPluginColorPickers, getColorPickerOwner, registerColorPickerOwner} from "../colorPicker/owners";
 import {cancelPluginDatePickers, getDatePickerOwner, registerDatePickerOwner} from "../datePicker/owners";
@@ -15,6 +15,7 @@ const compiled = (file: string, mobile: boolean) => transpileModule(require("ifd
 for (const mode of ["settings", "main", "document", "mobile"]) {
     test(`plugin teardown preserves resource cleanup and scopes layout updates (${mode})`, () => {
         const updates: string[] = [];
+        const history: string[] = [];
         const cleaned: string[] = [];
         const errors: unknown[][] = [];
         const plugin = {name: "sample", models: {}, docks: {}, topBarIcons: [] as Element[], statusBarIcons: [] as Element[],
@@ -28,11 +29,17 @@ for (const mode of ["settings", "main", "document", "mobile"]) {
         const window = {siyuan: {layout: mode === "settings" ? {} : {layout: {children: []}},
             config: {appearance: {hideToolbar: false}}, languages: {}, storage: {}}};
         const dependencies = {
+            deactivateTabHistory: () => history.push("deactivate"),
+            updateNavigationButtons: () => history.push("buttons"),
             cancelPluginColorPickers,
             cancelPluginDatePickers,
             Constants: {}, isSettingsWindow: () => mode === "settings", isWindow: () => ["settings", "document"].includes(mode),
             getAllModels: () => ({custom: [] as unknown[]}), getAllEditor: (): unknown[] => [],
             unregisterPluginCommands() {}, cancelAssetUploadsByPlugin() {}, releaseTrackedRangesByPlugin() {},
+            unregisterFlashcardV2PluginTypes: (name: string) => {
+                assert.equal(name, plugin.name);
+                cleaned.push("flashcard types");
+            },
             removeBreadcrumbButtons() {}, destroyEventBus: () => cleaned.push("event bus"),
             refreshDockCatalog: () => updates.push("dock catalog"),
             applyTopBarEntryVisibility: () => updates.push("top bar catalog"),
@@ -57,7 +64,8 @@ for (const mode of ["settings", "main", "document", "mobile"]) {
         }});
         teardown.destroyPlugin(app, plugin, false);
         assert.deepEqual(errors, []);
-        assert.deepEqual(cleaned, ["color picker", "date picker", "kernel", "event bus", "icons", "style"]);
+        assert.deepEqual(history, ["main", "document"].includes(mode) ? ["deactivate", "buttons"] : []);
+        assert.deepEqual(cleaned, ["color picker", "date picker", "kernel", "event bus", "flashcard types", "icons", "style"]);
         assert.throws(() => getDatePickerOwner(plugin), /live Plugin/);
         assert.equal(app.plugins.length, 0);
         assert.deepEqual(updates, mode === "settings" ? [] : mode === "mobile" ? ["dock catalog"] :

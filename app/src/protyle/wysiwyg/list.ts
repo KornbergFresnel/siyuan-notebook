@@ -13,7 +13,6 @@ import {scrollCenter} from "../../util/highlightById";
 import {
     getAppendListContext,
     getFirstListItemElement,
-    getFollowingOrderedListMarkerUpdates,
     getLastListItemElement,
     getOrderedListMarkerUpdates,
     getOrderedListMaxStart,
@@ -108,6 +107,7 @@ export const openOrderedListStartDialog = (protyle: IProtyle, listElement: HTMLE
     }
     const initialStart = Number.parseInt(listItemElements[0].getAttribute("data-marker"), 10);
     openInputDialog({
+        titleIcon: "iconOrderedList",
         title: window.siyuan.languages.orderedListStart,
         value: Number.isFinite(initialStart) ? Math.trunc(initialStart).toString() : "1",
         type: "number",
@@ -492,11 +492,9 @@ export const prependListItem = async (protyle: IProtyle, nodeElement: HTMLElemen
         }];
         const undoOperations: IOperation[] = [];
         if (startIndex !== undefined) {
-            const listItemElements = Array.from(listElement.children).filter((item) =>
-                item.getAttribute("data-type") === "NodeListItem") as HTMLElement[];
-            const markerUpdates = getFollowingOrderedListMarkerUpdates(
-                newListItemElement.getAttribute("data-marker"),
-                listItemElements.map((item) => item.getAttribute("data-marker")));
+            const listItemElements = getOrderedListItemElements(listElement);
+            const markerUpdates = getOrderedListMarkerUpdates(
+                listItemElements.map((item) => item.getAttribute("data-marker")), startIndex + 1);
             listItemElements.forEach((item, index) => {
                 const marker = markerUpdates[index];
                 if (!marker) {

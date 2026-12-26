@@ -331,7 +331,7 @@ Business errors use `code: -1` with a stable `data.reason`. `msg` is for human r
 
 `/api/filetree/getDocCreateTarget` accepts the current `notebook` and `purpose: "document" | "reference" | "dailyNote"`. It reuses each workflow's existing configuration precedence and returns the effective `target`, `docCreateTemplatePath`, and configuration `revision`. `target` is a union tagged by `version`: legacy templates return `{version: 1, notebook, path}`, while new templates return the complete version `2` object above. The returned `docCreateTemplatePath` is the effective body-template path for that workflow: ordinary creation follows existing inheritance, daily notes use `DailyNoteTemplatePath`, and reference creation retains its current behavior without automatic body-template application and returns an empty string. The endpoint only reads configuration; it neither evaluates templates nor guesses the current document or date. Callers supply context when generating the plan and include the source, purpose, and `revision` in submission conditions.
 
-Legacy `getDocCreateSavePath` and `getRefCreateSavePath` retain their response for effective legacy templates. An active corresponding new object returns `code: -1`, `data: {reason: "structuredTemplateRequired"}`. The decision follows the configuration source and workflow, without inferring configuration from display strings or consulting retired addressing modes.
+The legacy `getDocCreateSavePath`, `getRefCreateSavePath`, and `getShorthandSavePath` endpoints require an administrator. The document and reference resolvers retain their response for effective legacy templates. An active corresponding new object returns `code: -1`, `data: {reason: "structuredTemplateRequired"}`. The decision follows the configuration source and workflow, without inferring configuration from display strings or consulting retired addressing modes.
 
 ### Planning a configured creation target
 
@@ -478,7 +478,7 @@ Compare the baseline and implementation in the same environment using 1,000 and 
 
 Foreground creation and reads must not scan the entire notebook because of new metadata. Renaming a parent with ready metadata must not read each descendant's body. Index construction can scan source documents but needs progress and recovery points. Caches have explicit limits and clear corresponding titles on lock; do not retain every content block's entire ancestor chain in memory. Measure existing background content-block `hpath` updates separately, without treating scheduling delays as database time or claiming separation eliminates all subtree updates.
 
-Reports explain changes relative to the baseline. Duration depends on hardware, body size, and encryption costs; this draft provides no unmeasured speedup or fixed millisecond promise. Investigate query counts, transaction batches, and repeated source reads before selecting cache optimizations for substantial regressions; do not trade title semantics for performance.
+Reports explain changes relative to the baseline. Duration depends on hardware, body size, and encryption costs. Do not promise unmeasured speedups or fixed response times. For substantial regressions, investigate query counts, transaction batches, and repeated source reads before choosing cache optimizations. Preserve title semantics.
 
 ### Implementation checks
 

@@ -5,7 +5,7 @@ import {tmpdir} from "node:os";
 import * as path from "node:path";
 import {test} from "node:test";
 import {promisify} from "node:util";
-import {createSourceFile, isVariableStatement, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, isVariableStatement, ScriptTarget, transpileModule} from "../../testSupport/typescript.mjs";
 
 const compile = (source: string) => transpileModule(source
     .replace(/^import [\s\S]*?;\r?\n/gm, "").replace(/^export /gm, ""), {
@@ -60,12 +60,12 @@ const browserCases = (source: string) => {
 
 test("pasted tabs keep their active page before rendering and do not persist premature switches", {timeout: 30000}, async () => {
     const selectionFile = "src/protyle/util/selection.ts";
-    const ast = createSourceFile(selectionFile, readFileSync(selectionFile, "utf8"), ScriptTarget.Latest, true);
+    const ast = createSourceFile(selectionFile, readFileSync(selectionFile, "utf8"));
     const names = ["focusBlock", "getEditorRange", "setFirstNodeRange"];
     const selection = ast.statements.filter(statement => isVariableStatement(statement) &&
         statement.declarationList.declarations.some(declaration => names.includes(declaration.name.getText(ast))));
     assert.equal(selection.length, names.length);
-    const source = ["src/util/escape.ts", "src/protyle/render/tabsState.ts", "src/protyle/render/tabsDrag.ts",
+    const source = ["src/util/escape.ts", "src/util/tabHoverSwitch.ts", "src/protyle/render/tabsState.ts", "src/protyle/render/tabsDrag.ts",
         "src/protyle/render/tabsAttributes.ts", "src/protyle/render/tabsRender.ts", "src/protyle/render/tabsVisibility.ts",
         "src/protyle/wysiwyg/getBlock.ts", "src/protyle/util/selectionOffsets.ts"]
         .map(file => compile(readFileSync(file, "utf8"))).join("\n") +

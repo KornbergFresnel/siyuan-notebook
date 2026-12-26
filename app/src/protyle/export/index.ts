@@ -15,7 +15,7 @@ import {replaceLocalPath} from "../../editor/rename";
 import {getScreenWidth, isInMobileApp, saveExportFile, setStorageVal} from "../util/compatibility";
 import {getFrontend, isBrowser} from "../../util/functions";
 import {isEncryptedBox} from "../../util/pathName";
-import {getHostCapabilities} from "../../util/hostCapabilities";
+import {getHostCapabilities, getJSEmbedRestriction} from "../../util/hostCapabilities";
 import {getLastExportPath, setLastExportPath} from "./path";
 import {normalizeHeadingPageBreakLevels} from "./headingPageBreaks";
 import {headingPageBreakControls} from "./headingPageBreaksUI";
@@ -76,7 +76,7 @@ export const saveExport = (option: IExportOptions) => {
         };
         fetchPost("/api/block/getBlockInfo", {id: option.id}, (response) => {
             if (response.code === 0 && isEncryptedBox(response.data.box)) {
-                confirmDialog({title: "⚠️ " + window.siyuan.languages.export, text: window.siyuan.languages.encryptedExportRiskTip, confirm: startExport});
+                confirmDialog({titleIcon: "iconTriangleAlert", title: window.siyuan.languages.export, text: window.siyuan.languages.encryptedExportRiskTip, confirm: startExport});
                 return;
             }
             startExport();
@@ -90,6 +90,7 @@ export const saveExport = (option: IExportOptions) => {
     if (option.type === "pdf") {
         if (window.siyuan.config.appearance.mode === 1) {
             confirmDialog({
+                titleIcon: "iconTriangleAlert",
                 title: window.siyuan.languages.pdfTip,
                 text: window.siyuan.languages.pdfConfirm,
                 confirm: () => {
@@ -102,6 +103,7 @@ export const saveExport = (option: IExportOptions) => {
     } else if (option.type === "word") {
         const localData = window.siyuan.storage[Constants.LOCAL_EXPORTWORD];
         const wordDialog = new Dialog({
+            titleIcon: "iconDocx",
             title: "Word " + window.siyuan.languages.config,
             content: `<div class="b3-dialog__content">
     <label class="fn__flex b3-label">
@@ -212,6 +214,7 @@ const getAvailableExportPath = async () => {
 
 const renderPDF = async (id: string) => {
     const localData = window.siyuan.storage[Constants.LOCAL_EXPORTPDF];
+    const addTitle = localData.addTitle ?? window.siyuan.config.export.addTitle;
     // 自定义纸张沿用最近一次导出的纸张记录，宽高单位与打印接口一致，均为英寸。
     const customPageSize = localData.pageSize && typeof localData.pageSize === "object";
     const pageWidth = customPageSize && Number.isFinite(localData.pageSize.width) && localData.pageSize.width > 0 ?
@@ -237,6 +240,7 @@ const renderPDF = async (id: string) => {
     const exportResourceVersion = Constants.NODE_ENV === "development" ?
         `${Constants.SIYUAN_VERSION}-${Date.now()}` : Constants.SIYUAN_VERSION;
     // data-theme-mode="light" https://github.com/siyuan-note/siyuan/issues/7379
+    const jsRestriction = getJSEmbedRestriction(window.siyuan.config.system.safeMode, getHostCapabilities());
     const html = `<!DOCTYPE html>
 <html lang="${window.siyuan.config.appearance.lang}" data-theme-mode="light" data-light-theme="${window.siyuan.config.appearance.themeLight}" data-dark-theme="${window.siyuan.config.appearance.themeDark}">
 <head>
@@ -496,7 +500,7 @@ const renderPDF = async (id: string) => {
                 ${window.siyuan.languages.export17}
             </div>
             <span class="fn__hr"></span>
-            <input id="addTitle" class="b3-switch" type="checkbox" ${window.siyuan.config.export.addTitle ? "checked" : ""}>
+            <input id="addTitle" class="b3-switch" type="checkbox" ${addTitle ? "checked" : ""}>
         </label>
         <label class="b3-label">
             <div>
@@ -514,7 +518,7 @@ const renderPDF = async (id: string) => {
                 <option value="4" ${window.siyuan.config.export.blockRefMode === 4 ? "selected" : ""}>${window.siyuan.languages.export4}</option>
             </select>
         </label>
-        <label id="customTitlePanel" class="b3-label${window.siyuan.config.export.addTitle ? "" : " fn__none"}">
+        <label id="customTitlePanel" class="b3-label${addTitle ? "" : " fn__none"}">
             <div>
                 ${window.siyuan.languages.title}
             </div>
@@ -774,13 +778,15 @@ ${getIconScript(servePath)}
         const wysElement = previewElement.querySelector(".protyle-wysiwyg");
         wysElement.setAttribute("data-doc-type", data.type || "NodeDocument");
         Object.keys(data.attrs).forEach(key => {
-            wysElement.setAttribute(key, data.attrs[key]);
-        })
+            if (!key.toLowerCase().startsWith("on")) {
+                wysElement.setAttribute(key, data.attrs[key]);
+            }
+        });
         Protyle.setAutoDirection(previewElement, ${!!window.siyuan.config.editor.autoDirection});
         Protyle.observeTableCorners(previewElement);
         await Protyle.renderExportJSEmbeds(wysElement, {
-            disabled: ${window.siyuan.config.system.safeMode || getHostCapabilities().remoteKernel},
-            disabledTip: ${toScriptLiteral(window.siyuan.languages.safeModeJSTip)},
+            disabled: ${!!jsRestriction},
+            disabledTip: ${toScriptLiteral(jsRestriction ? window.siyuan.languages[jsRestriction] : "")},
             rootID: "${id}",
             headingMode: ${window.siyuan.config.editor.headingEmbedMode},
         }, async (url, data) => {
@@ -816,7 +822,7 @@ ${getIconScript(servePath)}
         pdf: true,
         blockRefMode: ${window.siyuan.config.export.blockRefMode},
         excludeTitleImage: ${localData.titleImage === false},
-        addTitle: ${window.siyuan.config.export.addTitle},
+        addTitle: ${addTitle},
         customTitle: "",
         merge: ${localData.mergeSubdocs},
         mergeDocHeadingMode: "${localData.mergeDocHeadingMode}",
@@ -1162,7 +1168,8 @@ const getExportPath = (
         }
         if (!confirmed && isEncryptedBox(response.data.box)) {
             confirmDialog({
-                title: "⚠️ " + window.siyuan.languages.export,
+                titleIcon: "iconTriangleAlert",
+                title: window.siyuan.languages.export,
                 text: window.siyuan.languages.encryptedExportRiskTip,
                 confirm: () => {
                     getExportPath(option, removeAssets, mergeSubdocs, mergeDocHeadingMode, mergeContentHeadingMode, true);

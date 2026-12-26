@@ -3,7 +3,7 @@ import {BlockPanel} from "./Panel";
 import {isAbove} from "../util/zIndex";
 import {hasClosestByAttribute, hasClosestByClassName,} from "../protyle/util/hasClosest";
 import {fetchPost, fetchSyncPost} from "../util/fetch";
-import {hideTooltip, isInteractiveTooltipTarget, showTooltip} from "../dialog/tooltip";
+import {controlTooltip, hideTooltip, isInteractiveTooltipTarget, showTooltip} from "../dialog/tooltip";
 import {isEncryptedBox, isLocalPath, parseSiYuanUriInfo} from "../util/pathName";
 import type {App} from "../index";
 import {Constants} from "../constants";
@@ -85,7 +85,13 @@ export const initBlockPopover = (app: App) => {
         }
         cancelPendingPopover();
     };
-    document.addEventListener("pointerdown", cancelOnPress, {capture: true, passive: true});
+    document.addEventListener("pointerdown", (event) => {
+        cancelOnPress(event);
+        // 按下时也会取消延迟隐藏，需在开始选字前按当前位置判断是否关闭浮窗。
+        if (event.pointerType === "mouse" && event.button === 0 && window.siyuan.menus && window.siyuan.blockPanels.length > 0) {
+            hidePopover(event);
+        }
+    }, {capture: true, passive: true});
     document.addEventListener("mousedown", cancelOnPress, {capture: true, passive: true});
     document.addEventListener("contextmenu", cancelOnPress, {capture: true, passive: true});
     /// #if !MOBILE
@@ -197,8 +203,14 @@ export const initBlockPopover = (app: App) => {
             return;
         }
         const image = event.target instanceof HTMLImageElement && event.target.closest(".img") ? event.target : null;
+        if (image?.closest("[data-flashcard-face], .card__v2-preview, .card__v2-image-preview-scroll")) {
+            hideTooltip();
+            return;
+        }
+        const shortcutElement = hasClosestByAttribute(event.target, "data-tooltip-shortcut", null);
         const aElement = image || (isListItemAction && listItemActionElement) ||
             hasClosestByAttribute(event.target, "data-type", "a", true) ||
+            shortcutElement ||
             hasClosestByClassName(event.target, "ariaLabel") ||
             hasClosestByAttribute(event.target, "data-type", "tab-header") ||
             hasClosestByAttribute(event.target, "data-type", "inline-memo") ||
@@ -206,12 +218,13 @@ export const initBlockPopover = (app: App) => {
             hasClosestByAttribute(event.target, "data-type", "setRelationCell", true) ||
             hasClosestByClassName(event.target, "av__cell");
         if (aElement) {
+            const hasShortcut = aElement === shortcutElement;
             const aElementParent = aElement.parentElement;
             let tooltipClass = "";
             let tooltipTarget = aElement as Element;
             let tooltipPositionOverride = isListItemAction ? "north" : undefined;
             let tip = image ? getImageTooltip(image) : isListItemAction ? window.siyuan.languages.listItemActionTip :
-                aElement.getAttribute("aria-label") || "";
+                hasShortcut ? controlTooltip(aElement) : aElement.getAttribute("aria-label") || "";
             const imagePath = image?.getAttribute("data-src") || image?.getAttribute("src") || "";
             if (image && !window.siyuan.isPublish && isLocalPath(imagePath) && !/[?&]box=/.test(imagePath) &&
                 !isEncryptedBox(image.closest("[data-notebook-id]")?.getAttribute("data-notebook-id"))) {
@@ -409,7 +422,7 @@ export const initBlockPopover = (app: App) => {
             if (tip && !aElement.classList.contains("b3-tooltips")) {
                 // https://github.com/siyuan-note/siyuan/issues/11294
                 try {
-                    if (image) {
+                    if (image || hasShortcut) {
                         showTooltip(tip, tooltipTarget, tooltipClass, event, tooltipSpace, tooltipPositionOverride);
                     } else {
                         showTooltip(decodeURIComponent(tip), tooltipTarget, tooltipClass, event, tooltipSpace,
@@ -426,7 +439,7 @@ export const initBlockPopover = (app: App) => {
         } else if (!aElement) {
             const tipElement = hasClosestByAttribute(event.target, "id", "tooltip", true);
             if (!tipElement || tipElement.clientHeight >= tipElement.scrollHeight) {
-                hideTooltip();
+                hideTooltip(event.target);
             }
         }
         if (window.siyuan.config.editor.floatWindowMode === 1 || window.siyuan.shiftIsPressed) {
@@ -869,6 +882,7 @@ export const showPopover = async (app: App, showRef = false, automatic = false) 
             refDefs,
             backlink,
             originalRefBlockIDs,
+            readOnly: popoverTargetElement.getAttribute("data-popover-readonly") === "true",
             canShow: automatic ? () => generation === getPopoverGeneration() && isBlockPanelTargetAvailable(targetElement) &&
                 !isPopoverSuspended() && !isPopoverMenuBlocked(targetElement) : undefined,
         }));

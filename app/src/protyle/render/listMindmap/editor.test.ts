@@ -5,7 +5,7 @@ import {tmpdir} from "node:os";
 import * as path from "node:path";
 import test from "node:test";
 import {promisify} from "node:util";
-import {createSourceFile, isArrowFunction, isBlock, isVariableStatement, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, isArrowFunction, isBlock, isVariableStatement, ScriptTarget, transpileModule} from "../../../testSupport/typescript.mjs";
 
 const browserCases = async (sourceCode: string, css: string, cleanupSource: string, tabsSource: string,
                             tableSource: string, cellCommitSource: string, tableSnapshots: boolean, imageSnapshots: boolean) => {
@@ -1262,7 +1262,7 @@ const browserCases = async (sourceCode: string, css: string, cleanupSource: stri
 
 test("mindmap editor overlays retain direct ownership outside the transformed content", () => {
     const file = path.join(__dirname, "editor.ts");
-    const source = createSourceFile(file, readFileSync(file, "utf8"), ScriptTarget.Latest, true);
+    const source = createSourceFile(file, readFileSync(file, "utf8"));
     const declaration = source.statements.filter(isVariableStatement).flatMap(statement =>
         Array.from(statement.declarationList.declarations)).find(item => item.name.getText(source) === "openListMindmapEditor");
     assert.ok(declaration?.initializer && isArrowFunction(declaration.initializer) && isBlock(declaration.initializer.body));
@@ -1343,7 +1343,8 @@ const runBrowserCases = async (tableSnapshots: boolean, imageSnapshots = false) 
     const cleanupSource = transpileModule(modelSource.slice(modelSource.indexOf("const cleanListMindmapDOM ="),
         modelSource.indexOf("// 转换前将思维导图块还原为列表结构"))
         .replace(/^export /gm, ""), {compilerOptions: {target: ScriptTarget.ES2021}}).outputText;
-    const tabsSource = ["../../../util/escape.ts", "../tabsState.ts", "../tabsDrag.ts", "../tabsAttributes.ts", "../tabsVisibility.ts", "../tabsRender.ts"]
+    const tabsSource = ["../../../util/escape.ts", "../../../util/tabHoverSwitch.ts", "../tabsState.ts", "../tabsDrag.ts",
+        "../tabsAttributes.ts", "../tabsVisibility.ts", "../tabsRender.ts"]
         .map(file => transpileModule(readFileSync(path.join(__dirname, file), "utf8")
             .replace(/^import [\s\S]*?;\r?\n/gm, "").replace(/^export /gm, ""), {
             compilerOptions: {target: ScriptTarget.ES2021},
@@ -1360,9 +1361,9 @@ const runBrowserCases = async (tableSnapshots: boolean, imageSnapshots = false) 
         compile(readFileSync(path.join(__dirname, "../../util/inlineElementMarker.ts"), "utf8")) +
         "return getTextWithoutSemanticMarkers;})();";
     const cellEditorFile = createSourceFile("tableCellRichEditor.ts", readFileSync(path.join(__dirname,
-        "../tableCellRichEditor.ts"), "utf8"), ScriptTarget.ES2021, true);
+        "../tableCellRichEditor.ts"), "utf8"));
     let cellCommitSource: string;
-    const findCellCommit = (node: import("typescript").Node) => {
+    const findCellCommit = (node: import("../../../testSupport/typescript.mjs").Node) => {
         if (isVariableStatement(node) && node.declarationList.declarations.some(item => item.name.getText(cellEditorFile) === "commit")) {
             cellCommitSource = compile(node.getText(cellEditorFile));
         }

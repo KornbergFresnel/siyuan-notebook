@@ -43,8 +43,12 @@ const browserCases = ({css, mobile, inboxDetailHTML}) => {
                     check.equal(footer.getBoundingClientRect().height, 48 + bottom);
                     check.equal(getComputedStyle(footer).paddingBottom, `${bottom}px`);
                     check.equal(getComputedStyle(keyboard).bottom, `${bottom}px`);
-                    check.equal(getComputedStyle(document.body, "::after").height, `${bottom * 2}px`, "gesture protection follows the native inset");
-                    check.equal(getComputedStyle(document.body, "::after").pointerEvents, "none");
+                    for (const color of ["rgb(255, 255, 255)", "rgb(30, 30, 30)"]) {
+                        document.body.style.setProperty("--b3-theme-background", color);
+                        check.equal(getComputedStyle(document.body, "::after").content, "none",
+                            `no theme overlay covers the gesture area at ${bottom}px with ${color}`);
+                    }
+                    document.body.style.removeProperty("--b3-theme-background");
                     check.equal(getComputedStyle(document.querySelector(".mobile-bottom-bar")).bottom, `${Math.max(24, bottom) + 8}px`);
                     check.equal(getComputedStyle(document.querySelector(".b3-dialog")).paddingBottom, `${bottom}px`);
                     check.equal(getComputedStyle(document.querySelector(".b3-menu__items--menu")).paddingBottom, `${Math.max(16, bottom)}px`);
@@ -110,11 +114,6 @@ const browserCases = ({css, mobile, inboxDetailHTML}) => {
                     }
                 }
                 document.documentElement.style.removeProperty("--android-navigation-bar-height");
-                for (const color of ["rgb(255, 255, 255)", "rgb(30, 30, 30)"]) {
-                    document.body.style.setProperty("--b3-theme-background", color);
-                    check.ok(getComputedStyle(document.body, "::after").backgroundImage.includes(color), "gesture protection follows the theme");
-                }
-                document.body.style.removeProperty("--b3-theme-background");
             } else {
                 check.notEqual(getComputedStyle(document.body).getPropertyValue("--android-navigation-overlay").trim(), "1", label);
             }
@@ -194,9 +193,9 @@ if (process.versions.electron && process.type === "browser") {
             const inboxSource = readFileSync(path.join(__dirname, "../src/layout/dock/Inbox.ts"), "utf8");
             const detailTemplate = inboxSource.match(/return sanitizeKernelHTML\(`(<div class="toolbar">[\s\S]*?)`\);/);
             assert.ok(detailTemplate, "mobile inbox detail template exists");
-            const inboxDetailHTML = detailTemplate[1].replace("${data.shorthandTitle}", "Inbox detail")
+            const inboxDetailHTML = detailTemplate[1].replace("${title}", "Inbox detail")
                 .replace("${linkHTML}", "")
-                .replace("${data.shorthandContent}", '<img alt="Detail end" style="height:1600px;width:100px;flex-shrink:0" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">');
+                .replace("${content}", '<img alt="Detail end" style="height:1600px;width:100px;flex-shrink:0" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">');
             for (const mobile of [true, false]) {
                 const css = sass.compile(path.join(__dirname, `../src/assets/scss/${mobile ? "mobile" : "base"}.scss`), {
                     logger: sass.Logger.silent,

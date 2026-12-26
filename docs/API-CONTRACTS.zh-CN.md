@@ -14,7 +14,7 @@
 4. 更新实际响应、兼容输入和严格类型测试，运行生成器，再修正编译器指出的调用问题
 5. 同步 `petal` 的生成声明和相关公共声明。接口行为、默认值、约束和兼容性在契约源码注释及对应的 Petal 维护声明中说明。修改已有接口时，检查并同步更新 `docs/API.md`、`docs/API.zh-CN.md` 和 `docs/API.ja.md` 中受影响的条目，不假定各语言覆盖相同接口；仅在用户明确要求时，将新实现的接口加入这些参考文档
 
-本文及其翻译是维护指南，仅在契约机制、兼容性政策、生成流程、测试发现或验证规则变化时，或用户明确要求时更新。常规接口或功能变更不向此处追加端点专用行为、功能摘要、验证结果或定向测试命令。面向用户的操作说明放入内置用户指南，可执行的插件示例放入 `plugin-sample`，任务专用检查及结果写入任务回复或 PR 描述。Petal 的 README 仅保留项目标题和 `plugin-sample` 链接。文档范围遵循 [AGENTS.md](../AGENTS.md)。
+本文及其翻译是维护指南，仅在契约机制、兼容性政策、生成流程、测试发现或验证规则变化时，或用户明确要求时更新。常规接口或功能变更不向此处追加端点专用行为、功能摘要、验证结果或定向测试命令。面向用户的操作说明放入内置用户指南，可执行的插件示例放入 `plugin-sample`。Petal 的 README 仅保留项目标题和 `plugin-sample` 链接。文档范围遵循 [AGENTS.md](../AGENTS.md)。
 
 生成检查读取实际路由与处理函数声明，验证方法、路径、处理函数、契约适配器和鉴权中间件的对应关系。`define` 要求显式传入访问策略：公开端点使用 `PublicAccess`，已鉴权端点可叠加 `AdminAccess` 和 `WritableAccess`。分域注册函数保留字面量方法与路径，`contractRouteHandlers` 从绑定端点派生中间件。生成检查拒绝缺少策略、端点绑定不匹配，以及显式中间件遗漏或顺序改变。鉴权元数据不替代资源权限或全局笔记本租约中间件。生成器和 CI 拒绝没有契约的路由并检查完整路由覆盖。不得通过 `any` 或类型断言规避契约检查。
 
@@ -27,6 +27,8 @@
 `kernel/apicontract/` 下的各模块文件定义请求、响应和端点，`contracts.go` 将其汇总到端点注册表。契约包独立于内核启动、数据库和持久化模型，因此生成器可以单独运行。API 入口通过 `contractHandler` 绑定端点，请求参数和成功返回值受到 Go 泛型签名约束；响应载荷通过构造函数设置，不能直接给通用 `ret.Data` 赋值。校验辅助函数返回错误；`FailureFrom` 保留 `Rejection` 的错误码和消息，其他错误使用 `-1`。支持的错误载荷通过端点构造函数设置，数据为 null 的成功响应使用 `SuccessWithoutData`。
 
 生成器从同一组 Go 类型生成 `app/src/types/api/index.d.ts` 和 `kernel/apicontract/schema.json`。后者包含共享的 `$defs` 和每个端点的请求、响应 schema，测试使用同一套 schema 检查实际 HTTP 响应。类型声明不会在运行时验证 JSON，CI 中的处理函数测试负责验证序列化结果。
+
+共享字段解码器最多递归绑定 32 层对象和数组，绑定时累计解析的输入最多为 128 MiB。在限制内仍按原有兼容规则解析请求。超过任一限制会在进入处理函数前停止解码，允许忽略类型错误的字段也会执行此限制。
 
 输入和输出分别处理。`json` tag 控制线协议字段名；请求字段默认必填，`api:"optional"` 表示可缺省，`nullable` 表示接受 `null`，指针保留可空语义。输出字段的 `omitempty` 只控制输出省略，不推导请求必填性。嵌入结构体展平，递归类型通过引用表示；接口联合、常量字段和自定义编解码需要显式建模。未支持的类型、字段冲突和未知 JSON tag 会使生成失败，不会降级为 `any`。
 
@@ -148,7 +150,7 @@ HTML 剪贴板转换保留字面反斜杠和标记字符，并在关闭 Markdown
 
 `RawSSEOptions` 和 `RawWebSocketOptions` 声明以字节为载荷的广播协议，通过 `ValidateRawSSEEvent` 和 `ValidateRawWebSocketFrame` 单独校验事件及帧元数据；JSON 事件与 RPC 消息保留各自既有校验。原始 WebSocket 的错误由升级器写出，不使用 `RejectWebSocket`。
 
-JSON SSE 接口通过 `SSEOptions` 和 `SSEEvent` 声明各事件名称及载荷。`StreamSSE` 在请求上下文内执行原有流生命周期，取消与清理仍在该生命周期内完成。HTTP 校验区分 `text/event-stream` 与声明过的流建立前 JSON 错误，`ValidateSSEEvent` 单独校验各事件的 JSON 载荷。生成声明包含事件类型。`fetchPost` 和 `fetchGet` 将完整流缓冲为文本，`fetchSyncPost` 仍解析 JSON，因此不用于读取事件流。
+JSON SSE 接口通过 `SSEOptions` 和 `SSEEvent` 声明各事件名称及载荷。`StreamSSE` 在请求上下文内执行原有流生命周期，取消与清理仍在该生命周期内完成。HTTP 校验区分 `text/event-stream` 与声明过的流建立前 JSON 错误。声明 `DataOnError` 的 JSON SSE 接口以声明的数据类型返回流建立前的业务错误。`ValidateSSEEvent` 单独校验各事件的 JSON 载荷。生成声明包含事件类型。`fetchPost` 和 `fetchGet` 将完整流缓冲为文本，`fetchSyncPost` 仍解析 JSON，因此不用于读取事件流。
 
 允许空 HTTP 响应的端点通过 `EmptyResponseStatuses` 列出允许状态，并返回 `EmptyHTTPResponse`；其他响应继续使用各自声明的结构。`RedirectHTTPContent` 保留标准重定向状态、Location 响应头和转义后的 HTML 正文。`RawBody` 将未读取的原始请求流留给协议处理函数。`ProxyOptions` 区分 HTTP 字节、EventSource 字节和 WebSocket 帧，保留上游状态，不将其解释为内核业务错误码。代理准入错误与中间件信封分别校验。`ANY` 注册仍按一条记录检查覆盖率，生成元数据时展开为路由器的九种 HTTP 方法。响应校验保留 JSON 数字精度，包括超过浮点范围的证书整数，不改变请求侧的数字转换。
 
@@ -185,7 +187,7 @@ pnpm test
 
 上述生成命令同时更新本仓库与 `petal`，无须再单独执行不带 `--petal` 的生成命令。`--petal` 路径相对于生成器的工作目录 `kernel/`，示例对应同级仓库。运行前核对目标仓库的路径、身份、分支、基线及已有改动；实际位置不同时使用已验证的路径。目标仓库不可用时，尽可能完成独立工作并报告跨仓库同步受阻，不自动创建或下载其他仓库，也不宣称同步完成。CI 只检查本仓库产物，而本地跨仓库同步须使用该参数核对插件声明。
 
-`pnpm run lint` 包含类型和静态检查，也会由 ESLint 自动修复文件；运行后检查差异，将改动限制在任务范围内，不覆盖已有工作。它不运行行为测试。只读审阅应使用适用的非修改性检查，不运行此命令。分别报告通过、失败和未运行的检查。
+`pnpm run lint` 包含类型和静态检查，也会由 ESLint 自动修复文件；运行后检查差异，将改动限制在任务范围内，不覆盖已有工作。它不运行行为测试。只读审阅应使用适用的非修改性检查，不运行此命令。
 
 同一生成器还读取 `kernel/av/capabilities.go` 中的字段能力声明，输出 `app/src/protyle/render/av/capabilities.generated.ts`、`app/src/types/av/index.d.ts` 和对应的 `petal/types/av/index.d.ts`。字段能力和筛选算子清单在内核维护，修改后重新生成产物，不手工编辑生成的字段类型或算子联合类型。测试枚举 Go 类型常量，拒绝遗漏声明，并通过现有生成检查命令和内核全量测试核对生成产物。
 

@@ -2,11 +2,11 @@ const assert = require("node:assert/strict");
 const {readFileSync, mkdtempSync, rmSync} = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const ts = require("typescript");
+const ts = require("../src/testSupport/typescript.mts");
 
 const sources = () => {
     const editor = ts.createSourceFile("index.ts", readFileSync(path.join(__dirname,
-        "../src/protyle/wysiwyg/index.ts"), "utf8"), ts.ScriptTarget.Latest, true);
+        "../src/protyle/wysiwyg/index.ts"), "utf8"));
     const bindings = [];
     const visit = node => {
         if (ts.isCallExpression(node) && node.expression.getText(editor) === "this.element.addEventListener" &&
@@ -14,12 +14,15 @@ const sources = () => {
             node.getText(editor).includes("beforeContextmenuRange")) {
             bindings.push(node.getText(editor));
         }
-        ts.forEachChild(node, visit);
+        node.forEachChild(visit);
     };
     visit(editor);
     assert.equal(bindings.length, 2);
+    const editorSource = editor.getFullText();
+    const setup = editorSource.slice(editorSource.indexOf("        let beforeContextmenuRange: Range;"),
+        editorSource.indexOf(bindings[0]));
     const selection = ts.createSourceFile("selection.ts", readFileSync(path.join(__dirname,
-        "../src/protyle/util/selection.ts"), "utf8"), ts.ScriptTarget.Latest, true);
+        "../src/protyle/util/selection.ts"), "utf8"));
     const range = selection.statements.find(node => ts.isVariableStatement(node) &&
         node.declarationList.declarations.some(item => item.name.getText(selection) === "getEditorRange"));
     assert.ok(range);
@@ -45,14 +48,15 @@ const sources = () => {
     const touchSelection = readFileSync(path.join(__dirname, "../src/protyle/wysiwyg/touchBlockSelection.ts"), "utf8")
         .replace(/^import .*;\r?\n/gm, "").replaceAll("export const ", "const ");
     const nativeMenu = ts.createSourceFile("nativeTextMenu.ts", readFileSync(path.join(__dirname,
-        "../src/protyle/wysiwyg/nativeTextMenu.ts"), "utf8"), ts.ScriptTarget.Latest, true);
-    const usesNativeTextMenu = nativeMenu.statements.find(node => ts.isVariableStatement(node) &&
-        node.declarationList.declarations.some(item => item.name.getText(nativeMenu) === "usesNativeTextMenu"));
-    assert.ok(usesNativeTextMenu);
+        "../src/protyle/wysiwyg/nativeTextMenu.ts"), "utf8"));
+    const nativeMenuGuards = nativeMenu.statements.filter(node => ts.isVariableStatement(node) &&
+        node.declarationList.declarations.some(item =>
+            ["usesNativeTextMenu", "shouldUseNativeTextMenu"].includes(item.name.getText(nativeMenu))));
+    assert.equal(nativeMenuGuards.length, 2);
     return [false, true].map(mobile => ts.transpileModule(preprocess(
-        `const bind = function(protyle) {let beforeContextmenuRange; ${bindings.join(";\n")};};\n` +
+        `const bind = function(protyle) {${setup}${bindings.join(";\n")};};\n` +
         range.getText(selection).replace("export ", "") + "\n" + wordSelection + "\n" + touchSelection + "\n" +
-        usesNativeTextMenu.getText(nativeMenu).replace("export ", ""), mobile), {
+        nativeMenuGuards.map(node => node.getText(nativeMenu).replace("export ", "")).join("\n"), mobile), {
         compilerOptions: {target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS},
     }).outputText);
 };
@@ -69,15 +73,17 @@ const cases = async compiled => {
         const selection = getSelection();
         const menus = [];
         const callbacks = {};
-        let iosDevice = false;
+        let platform = "body--windows";
         const protyle = {element: root, wysiwyg: {element: root}, toolbar: {
             isMultiSelectMode: () => false, element: document.createElement("div"), subElement: document.createElement("div"),
         }, gutter: {renderMenu: () => menus.push({blockMenu: true})}};
         protyle.toolbar.element.classList.add("fn__none");
         const closest = node => (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement).closest("[data-node-id]");
         const dependencies = {
+            Constants: {TIMEOUT_LONGPRESS: 460},
             isMobile: () => mobile,
-            isIOSDevice: () => iosDevice,
+            isInAndroid: () => platform === "body--android",
+            resolvePlatformClass: () => platform,
             getBlockSelectionModeElement: () => undefined,
             isInEmbedBlock: () => undefined,
             hasClosestBlock: closest,
@@ -104,7 +110,7 @@ const cases = async compiled => {
         const addEventListener = root.addEventListener.bind(root);
         root.addEventListener = (name, callback) => {
             callbacks[name] = callback;
-            if (name === "pointerdown") addEventListener(name, callback);
+            if (name !== "contextmenu") addEventListener(name, callback);
         };
         bind.call({element: root}, protyle);
         delete root.addEventListener;
@@ -165,17 +171,75 @@ const cases = async compiled => {
         check.equal(menus[0].copy(), "为什么");
         check.equal(selection.toString(), "为什么");
         delete dependencies.window.JSAndroid;
-        if (mobile) {
-            iosDevice = true;
+        for (platform of ["body--ios", "body--android", "body--harmony"]) {
             const selectedText = selection.toString();
             menus.length = 0;
             prevented = false;
+            protyle.toolbar.subElement.classList.remove("fn__none");
             await callbacks.contextmenu({shiftKey: false, target: blocks[1].firstElementChild, detail: {},
                 clientX: 20, clientY: 20, stopPropagation() {}, preventDefault() { prevented = true; }});
-            check.equal(prevented, false, "iOS keeps the native text menu");
-            check.equal(menus.length, 0, "iOS does not overlay the application text menu");
+            check.equal(prevented, !mobile, platform);
+            check.equal(menus.length, mobile ? 0 : 1, platform);
             check.equal(selection.toString(), selectedText);
-            check.equal(protyle.toolbar.subElement.classList.contains("fn__none"), true);
+            check.equal(protyle.toolbar.subElement.classList.contains("fn__none"), mobile);
+        }
+        if (mobile) {
+            dependencies.window.JSHarmony = {setNativeTextSelectionMenuDisabled() {}};
+            menus.length = 0;
+            await callbacks.contextmenu({shiftKey: false, target: blocks[1].firstElementChild, detail: {},
+                clientX: 20, clientY: 20, stopPropagation() {}, preventDefault() {}});
+            check.equal(menus.length, 1, "Harmony clients managing their native menu show the SiYuan menu");
+            platform = "body--android";
+            menus.length = 0;
+            await callbacks.contextmenu({shiftKey: false, target: root, detail: {target: blocks[1].firstElementChild},
+                clientX: 20, clientY: 20, stopPropagation() {}, preventDefault() {}});
+            check.equal(menus.length, 1, "an explicit keyboard menu still opens");
+            menus.length = 0;
+            const editable = blocks[1].firstElementChild;
+            pointerdown(editable, "touch");
+            editable.dispatchEvent(new MouseEvent("mousedown", {button: 0, detail: 2, bubbles: true}));
+            for (const selected of [true, false]) {
+                if (!selected) selection.collapse(texts[1], 8);
+                const touchWordMenu = new PointerEvent("contextmenu", {pointerType: "mouse", button: -1, cancelable: true});
+                Object.defineProperty(touchWordMenu, "target", {value: editable});
+                await callbacks.contextmenu(touchWordMenu);
+                check.equal(touchWordMenu.defaultPrevented, selected);
+                check.equal(menus.length, 0, "the toolbar opens in dblclick");
+            }
+            selection.setBaseAndExtent(texts[1], 7, texts[1], 10);
+            pointerdown(editable, "touch");
+            const longPressMenu = new PointerEvent("contextmenu", {pointerType: "touch", button: -1, cancelable: true});
+            Object.defineProperty(longPressMenu, "target", {value: editable});
+            await callbacks.contextmenu(longPressMenu);
+            check.equal(longPressMenu.defaultPrevented, false, "Android long press keeps the native text menu");
+            check.equal(menus.length, 0);
+
+            const lateMenu = new PointerEvent("contextmenu", {pointerType: "mouse", button: -1, cancelable: true});
+            Object.defineProperties(lateMenu, {target: {value: blocks[1].firstElementChild}, timeStamp: {value: performance.now() + 1000}});
+            await callbacks.contextmenu(lateMenu);
+            check.equal(lateMenu.defaultPrevented, true, "an earlier touch does not claim a later menu request");
+            check.equal(menus.length, 1);
+            menus.length = 0;
+
+            const mouseMenu = new PointerEvent("contextmenu", {pointerType: "mouse", button: 2, cancelable: true, clientX: 20, clientY: 20});
+            pointerdown(blocks[1].firstElementChild, "mouse");
+            Object.defineProperty(mouseMenu, "target", {value: blocks[1].firstElementChild});
+            await callbacks.contextmenu(mouseMenu);
+            check.equal(mouseMenu.defaultPrevented, true);
+            check.equal(menus.length, 1, "a physical mouse still opens the editor menu");
+
+            const prepared = [];
+            dependencies.window.JSAndroid = {
+                getWordSelection: () => "[7,10]",
+                prepareWordSelection: (...args) => { prepared.push(args); return true; },
+            };
+            selection.setBaseAndExtent(texts[1], 8, texts[1], 9);
+            menus.length = 0;
+            await callbacks.contextmenu({isTrusted: true, shiftKey: false, target: blocks[1].firstElementChild, detail: {},
+                clientX: 20, clientY: 20, stopPropagation() {}, preventDefault() { check.fail("Prevented native menu"); }});
+            check.deepEqual(prepared, [["为什么", -1, 1]]);
+            check.equal(selection.toString(), "什");
+            check.equal(menus.length, 0);
         }
         window.removeEventListener("error", recordEventError);
     }

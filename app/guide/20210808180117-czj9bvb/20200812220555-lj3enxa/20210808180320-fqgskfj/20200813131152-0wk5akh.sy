@@ -6,7 +6,7 @@
 		"id": "20200813131152-0wk5akh",
 		"title": "在内容块中遨游",
 		"type": "doc",
-		"updated": "20261106164550"
+		"updated": "20261128151639"
 	},
 	"Children": [
 		{
@@ -33,7 +33,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "文档内容中的链接分为两种："
+					"Data": "写笔记时，可以链接到网页，也可以引用另一段笔记。"
 				}
 			]
 		},
@@ -77,7 +77,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "标准 URL 超链接，使用浏览器打开，用于互联网资源访问"
+									"Data": "网页链接通常在浏览器中打开"
 								}
 							]
 						}
@@ -109,7 +109,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "通过"
+									"Data": "在笔记里插入"
 								},
 								{
 									"Type": "NodeTextMark",
@@ -120,7 +120,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "建立的内容块链接，用于在思源内部进行双链"
+									"Data": "后，可以跳到原文，也能从原文的反链找到这篇笔记"
 								}
 							]
 						}
@@ -134,7 +134,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20210428224949-wtjqkhb",
-				"updated": "20261106164550"
+				"updated": "20261128151654"
 			},
 			"Children": [
 				{
@@ -184,7 +184,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "在块标菜单中选择聚焦后，编辑器会聚焦到该内容块；选中嵌入内容时，编辑器顶部的面包屑最多显示到嵌入块本身，可聚焦嵌入块或打开原文档"
+									"Data": "想单独查看一个块，在块标菜单中选择「聚焦」。选中嵌入的内容时，顶部路径只显示到嵌入块。你可以聚焦到这个嵌入块，也可以打开原文"
 								}
 							]
 						}
@@ -215,7 +215,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "通过编辑器顶部的面包屑导航能够在上下文中进行跳转"
+									"Data": "编辑器顶部显示的路径叫「面包屑」。点其中的标题或文档名，就能回到相应位置"
 								}
 							]
 						}
@@ -229,7 +229,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261105154152-l3bqa4t",
-				"updated": "20261106164550"
+				"updated": "20261128151654"
 			},
 			"Children": [
 				{
@@ -243,12 +243,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261105154152-9iki5ux",
-				"updated": "20261105154152"
+				"updated": "20261128151639"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "启用 "
+					"Data": "在 "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -275,7 +275,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " - "
+					"Data": " 中启用 "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -284,16 +284,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " 后，桌面端编辑器顶部会在当前文档及其块路径前显示笔记本和父文档，合并为一条面包屑。此设置默认关闭。移动端的面包屑菜单会显示相同的层级。开启 "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "隐藏面包屑图标"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " 后，桌面端路径栏和移动端面包屑菜单会隐藏有文字的路径项图标。此设置默认关闭，适用于普通和全局面包屑。纯图标项、展开箭头和子菜单里的图标仍会显示。桌面端仍可悬停在隐藏图标的文档项或块项上预览。"
+					"Data": "，可在当前文档和块路径前显示笔记本及父文档。此设置默认关闭；桌面顶部路径和移动端面包屑菜单显示相同层级。"
 				}
 			]
 		},
@@ -302,12 +293,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261105154152-gvz6mus",
-				"updated": "20261106164550"
+				"updated": "20261128151639"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "桌面端点击父文档可打开该文档，通过笔记本或父文档旁的箭头可选择子文档。移动端点击父文档会显示子文档，选择「打开」可打开父文档本身；没有子文档的文档会直接打开。现有的块导航方式保持不变。笔记本和文档条目会显示其已有的表情或自定义图标，子文档菜单中的条目也是如此。未设置图标或图标无效时使用默认图标。"
+					"Data": "桌面端点击父文档可打开它，旁边的箭头可选择子文档。移动端点击父文档先显示子文档，选择“打开”才打开父文档本身；没有子文档时直接打开。"
 				}
 			]
 		},
@@ -340,7 +331,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "关系图分为文档级和全局。文档的关系图是以当前文档块展开，并呈现所有和该文档有关联的（正向链接和反向链接）内容块；全局关系图是所有笔记本中所有的块和链接关系。"
+					"Data": "文档关系图围绕当前文档展开，可以看到它引用了哪些块、又被哪些块引用。全局关系图则展示各个笔记本中内容块之间的联系。"
 				}
 			]
 		},
@@ -405,7 +396,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "反向链接按文档计算，列出引用或提及当前文档中内容块的块。是否包含子块由 "
+					"Data": "反链面板按文档列出哪些地方引用或提及了当前文档里的内容。要把子块也算进去，可启用 "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -428,11 +419,20 @@
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "kbd",
+					"TextMarkTextContent": "双向链接"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
 					"TextMarkTextContent": "反向链接包含子块"
 				},
 				{
 					"Type": "NodeText",
-					"Data": " 控制。"
+					"Data": "。"
 				}
 			]
 		},
@@ -584,7 +584,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "日记、笔记本、排除当前文档反链和排除引用属于临时筛选，只在当前面板中生效，不会持久保存，也不会在底部反链与侧栏反链之间同步。"
+					"Data": "按日记或笔记本筛选、排除当前文档的反链或排除引用，都只对当前面板临时生效。"
 				}
 			]
 		},
@@ -597,13 +597,17 @@
 			},
 			"Children": [
 				{
+					"Type": "NodeText",
+					"Data": "思源会为每篇文档分别记住侧栏和文档底部的 "
+				},
+				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "kbd",
 					"TextMarkTextContent": "按块类型折叠"
 				},
 				{
 					"Type": "NodeText",
-					"Data": " 的设置会被记住。例如，在文档 A 的底部反链中设置折叠列表块，重新打开后仍会保留，文档 B 不受影响。同一文档的底部反链和侧栏反链分别记忆。查看某个内容块的反链时，也会单独记忆其折叠设置。"
+					"Data": " 设置。单独查看某个块的反链时，也有自己的折叠设置。"
 				}
 			]
 		},
@@ -636,7 +640,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "提及使用当前文档中内容块命名、别名、引用锚文本和文档名作为关键字进行搜索（可在 "
+					"Data": "其他笔记里写到了这篇文档的标题，却没有插入引用？可以在「提及」里找到它们。在 "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -663,7 +667,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " 中选择关键词来源），搜索结果为包含这些关键字的内容块。"
+					"Data": " 中，还可以选择块的命名、别名或引用的锚文本作为搜索词。"
 				}
 			]
 		},
@@ -676,17 +680,78 @@
 			},
 			"Children": [
 				{
-					"Type": "NodeText",
-					"Data": "​"
-				},
-				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "tag",
 					"TextMarkTextContent": "注意"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​：提及会匹配正文，以及其他文档的标题、文档命名和别名；文档命中以标题预览展示，当前文档自身不参与。标题与正文的匹配规则一致：加粗、斜体和超链接文字可参与，行内代码、公式、代码块、图表和引用锚文本不参与。命名、别名是否参与匹配，遵循已启用的块级属性搜索选项；反链提及选项用于选择关键词来源。"
+					"Data": "，思源会在其他文档的标题和正文中查找这些词。加粗、斜体和链接文字都能匹配，代码、公式、图表和块引用的锚文本会跳过。要在文档的命名和别名中查找，请同时开启相应的块属性搜索选项。"
+				}
+			]
+		},
+		{
+			"ID": "20261128151639-sgh410d",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128151639-sgh410d",
+				"updated": "20261128151639"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "参考：路径图标"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261128151639-nj9sz95",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128151639-nj9sz95",
+				"updated": "20261128151639"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "启用 "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "设置"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "编辑器"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "行为"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "隐藏面包屑图标"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " 后，路径中带文字的项目只显示文字。只有图标的项目和展开箭头会保留。电脑上仍可把鼠标移到路径上预览文档或块。"
 				}
 			]
 		}

@@ -23,6 +23,12 @@ func NormalizeFileTree(fileTree *FileTree) *FileTree {
 	if fileTree.RestoreDocPosition == nil {
 		fileTree.RestoreDocPosition = NewFileTree().RestoreDocPosition
 	}
+	if fileTree.FixedPinnedDocs == nil {
+		fileTree.FixedPinnedDocs = new(true)
+	}
+	if fileTree.MobileFixedPinnedDocs == nil {
+		fileTree.MobileFixedPinnedDocs = new(true)
+	}
 	if fileTree.MaxListCount < 1 {
 		fileTree.MaxListCount = 512
 	}
@@ -81,6 +87,9 @@ func NormalizeEditor(editor *Editor) *Editor {
 	if editor == nil {
 		editor = defaults
 	}
+	if editor.RTLFollowLang == nil {
+		editor.RTLFollowLang = defaults.RTLFollowLang
+	}
 	if editor.BacklinkSort == nil {
 		editor.BacklinkSort = defaults.BacklinkSort
 	}
@@ -102,6 +111,11 @@ func NormalizeEditor(editor *Editor) *Editor {
 	if editor.DatabaseAttrLayout == nil || *editor.DatabaseAttrLayout < 0 || *editor.DatabaseAttrLayout > 2 {
 		editor.DatabaseAttrLayout = defaults.DatabaseAttrLayout
 	}
+	switch editor.MindmapDefaultNodeShape {
+	case mindmapNodeShapeTheme, "underline", "rectangle", "capsule":
+	default:
+		editor.MindmapDefaultNodeShape = defaults.MindmapDefaultNodeShape
+	}
 	if editor.CheckBlockRef == nil {
 		editor.CheckBlockRef = defaults.CheckBlockRef
 	}
@@ -114,11 +128,20 @@ func NormalizeEditor(editor *Editor) *Editor {
 	if editor.HashTagSearch == nil {
 		editor.HashTagSearch = defaults.HashTagSearch
 	}
+	if editor.LocalFileOpenConfirmation != "risky-or-unknown" {
+		editor.LocalFileOpenConfirmation = defaults.LocalFileOpenConfirmation
+	}
+	if editor.UploadImgMaxWidthPercent == nil || *editor.UploadImgMaxWidthPercent < 0 || *editor.UploadImgMaxWidthPercent > 100 {
+		editor.UploadImgMaxWidthPercent = defaults.UploadImgMaxWidthPercent
+	}
 	editor.AssetOpen = NormalizeAssetOpen(editor.AssetOpen)
 	editor.NormalizeFontFamilies()
 	editor.Emoji = util.FilterRecentIconValues(editor.Emoji)
 	if editor.FontSize < 9 || editor.FontSize > 72 {
 		editor.FontSize = 16
+	}
+	if editor.BacklinkFontSize != 0 {
+		editor.BacklinkFontSize = min(max(editor.BacklinkFontSize, 9), 72)
 	}
 	if editor.BacklinkGlobalSort < 0 || editor.BacklinkGlobalSort > 2 {
 		editor.BacklinkGlobalSort = defaults.BacklinkGlobalSort
@@ -239,15 +262,31 @@ func NormalizeSearch(search *Search) *Search {
 	return search
 }
 
+func normalizeFlashcardOrder(order, fallback string) string {
+	switch order {
+	case "default", "due", "difficulty", "lapses", "random":
+		return order
+	}
+	return fallback
+}
+
 // NormalizeFlashcard 返回权重修复原因，由调用入口决定是否通知用户。
 func NormalizeFlashcard(flashcard *Flashcard) (*Flashcard, string) {
 	defaults := NewFlashcard()
 	if flashcard == nil {
 		flashcard = defaults
 	}
+	if flashcard.OpenMode < 0 || flashcard.OpenMode > 3 {
+		flashcard.OpenMode = defaults.OpenMode
+	}
 	if flashcard.ReviewMode < 0 || flashcard.ReviewMode > 2 {
 		flashcard.ReviewMode = defaults.ReviewMode
 	}
+	if flashcard.DocumentReviewMode != "reinforcement" {
+		flashcard.DocumentReviewMode = defaults.DocumentReviewMode
+	}
+	flashcard.DocumentNormalOrder = normalizeFlashcardOrder(flashcard.DocumentNormalOrder, defaults.DocumentNormalOrder)
+	flashcard.DocumentReinforcementOrder = normalizeFlashcardOrder(flashcard.DocumentReinforcementOrder, defaults.DocumentReinforcementOrder)
 	if flashcard.NewCardLimit < 0 {
 		flashcard.NewCardLimit = defaults.NewCardLimit
 	}
@@ -357,6 +396,8 @@ func NormalizeSync(sync *Sync) *Sync {
 		sync.S3 = &S3{PathStyle: true, SkipTlsVerify: true}
 	}
 	sync.S3.Endpoint = util.NormalizeEndpoint(sync.S3.Endpoint)
+	sync.S3.AccessKey = strings.TrimSpace(sync.S3.AccessKey)
+	sync.S3.SecretKey = strings.TrimSpace(sync.S3.SecretKey)
 	sync.S3.Timeout = util.NormalizeTimeout(sync.S3.Timeout)
 	sync.S3.ConcurrentReqs = util.NormalizeConcurrentReqs(sync.S3.ConcurrentReqs, ProviderS3)
 	if nil == sync.WebDAV {

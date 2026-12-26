@@ -8,9 +8,102 @@
 		"id": "20240530101000-a91lmk2",
 		"title": "高度な検索",
 		"type": "doc",
-		"updated": "20261118224805"
+		"updated": "20261203143030"
 	},
 	"Children": [
+		{
+			"ID": "20261128140431-tks6sd1",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128140431-tks6sd1",
+				"updated": "20261128140431"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "まず一つの文章を見つける"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261128140431-gmlsx0u",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128140431-gmlsx0u",
+				"updated": "20261128140431"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "デスクトップでは "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Ctrl+P"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "（macOS は "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Cmd+P"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "）でグローバル検索を開きます。モバイルでは検索アイコンをタップします。"
+				}
+			]
+		},
+		{
+			"ID": "20261128140431-46kki4g",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128140431-46kki4g",
+				"updated": "20261128140431"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "現在の文書内を検索するには "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Ctrl+F"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "（macOS は "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Cmd+F"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "）を押します。添付ファイル内の文字は「アセットの内容検索」で探せます。"
+				}
+			]
+		},
+		{
+			"ID": "20261128140431-0u4rsot",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128140431-0u4rsot",
+				"updated": "20261128140431"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "「すべて置換」はほかのページの結果にも適用されます。先に検索範囲を確認してください。"
+				}
+			]
+		},
 		{
 			"ID": "20260613193509-xedpmdl",
 			"Type": "NodeHeading",
@@ -22,7 +115,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "概要"
+					"Data": "検索方法の選び方"
 				}
 			]
 		},
@@ -36,179 +129,21 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "グローバル検索では、キーワード、クエリ構文、正規表現、SQL を使ってワークスペース内のブロックを探せます。セマンティックインデックスを設定すると、セマンティック検索も利用できます。検索画面で方式を選び、キーワードや条件を入力してください。この章では、各方式の操作と、インデックスおよび検索範囲の設定を説明します。"
+					"Data": "語句を覚えているときはキーワード検索を使います。条件を組み合わせるにはクエリ構文、文字のパターンを探すには正規表現、索引を直接調べるには SQL が使えます。大意しか覚えていないときは、意味検索用の索引を作って意味検索を試してください。"
 				}
 			]
 		},
 		{
-			"ID": "20261009182324-svc2r56",
-			"Type": "NodeHeading",
-			"Properties": {
-				"id": "20261009182324-svc2r56",
-				"updated": "20261114162405"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "検索方法ごとに利用できる操作"
-				}
-			],
-			"HeadingLevel": 2
-		},
-		{
-			"ID": "20261009182324-duyze6a",
+			"ID": "20261130093000-avmshja",
 			"Type": "NodeParagraph",
 			"Properties": {
-				"id": "20261009182324-duyze6a",
-				"updated": "20261026182843"
+				"id": "20261130093000-avmshja",
+				"updated": "20261130093000"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "キーワード検索とクエリ構文検索では、ブロックタイプ、ノートブック、文書パス、子文書を含めるかどうかの絞り込みと、並べ替え、グループ化、置換を利用できます。本文の順序による並べ替えは、文書ごとにグループ化した場合のみ利用できます。ブロック ID を直接入力した場合も、ノートブック、文書パス、ブロックタイプ、サブタイプ、除外条件が適用されます。キーワード方式の複数語検索では、%、_、バックスラッシュを文字どおりに照合します。文書ごとのグループ化は現在のページの結果を整理するだけで、検索方式のページ分割単位は変わりません。ブロック単位でページ分割する場合、同じ文書の一致ブロックが複数ページに分かれることがあります。"
-				}
-			]
-		},
-		{
-			"ID": "20261114162405-ef75276",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261114162405-ef75276",
-				"updated": "20261115223610"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "検索パネルの "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "詳細"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " - "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "グループ化した結果"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " で "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "既定で展開"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " または "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "既定で折りたたむ"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " を選択します。既定では展開され、文書ごとにグループ化した場合のみ適用されます。新しい検索や結果の更新時に適用され、グループは手動でも展開・折りたたみできます。デスクトップでは最初の結果のプレビューを維持し、キーボードで移動すると選択した結果のグループが展開されます。"
-				}
-			]
-		},
-		{
-			"ID": "20261118224805-plhhb2g",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261118224805-plhhb2g",
-				"updated": "20261118224805"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "検索結果を1行で表示すると最初の強調箇所が見切れる場合、その手前のテキストを一部省略して、一致箇所を表示します。"
-				}
-			]
-		},
-		{
-			"ID": "20261009182324-n7t8cwa",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261009182324-n7t8cwa",
-				"updated": "20261009182324"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "正規表現検索では、同じ絞り込み、グループ化、置換と、タイプ、作成日時、更新日時による並べ替えを利用できます。関連度による並べ替えは利用できません。本文の順序は文書グループ内の結果にのみ適用されます。"
-				}
-			]
-		},
-		{
-			"ID": "20261009182324-k4vtj63",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261009182324-k4vtj63",
-				"updated": "20261009182324"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "SQL 検索では、SQL 文に記述した条件と順序を使用します。パネルのブロックタイプ、パス、現在の文書の範囲、子文書を含める設定は適用されず、置換も利用できません。文書ごとのグループ化は利用でき、グループ化後の結果はタイプ、作成日時、更新日時、本文の順序で並べ替えられますが、関連度では並べ替えられません。"
-				}
-			]
-		},
-		{
-			"ID": "20261010113646-3gi11r9",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261010113646-3gi11r9",
-				"updated": "20261113013235"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "デスクトップとモバイルの SQL 検索では、複数行の文を貼り付け、コメントを保持できます。SQL モードでは "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Enter"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " で改行します。-- 行コメントの後の改行を残し、後続の文がコメントに含まれないようにしてください。他の検索方式は単一行入力で、貼り付けた改行や SQL から切り替えた後に残った改行はスペースに変わります。検索画面には SELECT b.* FROM blocks b のような完全なブロック列が必要です。列の一部や集計結果にはエージェントの sql.query を使用してください。"
-				}
-			]
-		},
-		{
-			"ID": "20261009182324-5i14ow7",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261009182324-5i14ow7",
-				"updated": "20261009182324"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "意味検索では、ブロックタイプ、ノートブック、文書パス、子文書を含めるかどうかの絞り込みを利用できます。結果は意味の関連度順に表示され、パネルの並べ替え、グループ化、置換は利用できません。"
-				}
-			]
-		},
-		{
-			"ID": "20261009182324-imw0dl2",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261009182324-imw0dl2",
-				"updated": "20261009182324"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "現在の検索方法で利用できない操作は無効になり、説明が表示されます。SQL 検索と意味検索では置換入力行が非表示になりますが、入力内容と展開状態は保持され、置換を利用できる方法に戻すと再表示されます。デスクトップでは検索画面のボタン、モバイルではその他メニューから検索条件を保存・リセットできます。並べ替えとグループ化は検索を開き直しても記憶され、保存する検索条件にも含まれます。デスクトップの結果レイアウトは別に記憶されます。文書ごとのグループ化を解除すると、本文の順序による並べ替えはタイプ順に切り替わります。他の並べ替え方法は維持されます。"
+					"Data": "単一のキーワードでコンテンツブロックを検索し、グループ化を無効にしている場合、同じデータベースのミラーは 1 件にまとめて表示されます。「ほかのミラー」を開いてドキュメントを選ぶと、その中のデータベースブロックが開きます。"
 				}
 			]
 		},
@@ -236,6 +171,10 @@
 			},
 			"Children": [
 				{
+					"Type": "NodeText",
+					"Data": "ノードの文字からマップ全体を探すには、グローバル検索の検索タイプで「マインドマップブロック」を選びます。参照や埋め込みの候補は "
+				},
+				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "kbd",
 					"TextMarkTextContent": "設定"
@@ -251,7 +190,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " で「マインドマップブロック」を有効にすると、ブロック参照と埋め込みブロックの候補検索で、ノードのテキストからマインドマップ全体を検索できます。グローバル検索では「検索タイプ」で「マインドマップブロック」を選択してください。"
+					"Data": " で設定します。"
 				}
 			]
 		},
@@ -265,7 +204,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "「マインドマップ項目ブロック」を個別に有効にすると、各分岐も検索できます。既定ではマインドマップブロックは有効、マインドマップ項目ブロックは無効です。古い検索設定にこれらの項目がない場合は全体の検索設定を引き継ぎ、明示的に選択した状態は保持されます。"
+					"Data": "枝を個別に探すには「マインドマップ項目ブロック」を有効にします。既定ではマップ全体だけが対象です。"
 				}
 			]
 		},
@@ -275,12 +214,12 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20260613193509-avyxr38",
-				"updated": "20261024163013"
+				"updated": "20261203143030"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "大文字/小文字の区別"
+					"Data": "大文字と小文字の区別"
 				}
 			]
 		},
@@ -289,9 +228,31 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20260613193509-k9kj9ol",
-				"updated": "20261024163013"
+				"updated": "20261203143030"
 			},
 			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "既定では "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "Hello"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " と "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "hello"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " は同じ検索結果になります。区別するには "
+				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "kbd",
@@ -313,11 +274,20 @@
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "kbd",
-					"TextMarkTextContent": "大文字/小文字を区別"
+					"TextMarkTextContent": "大文字と小文字を区別する"
 				},
 				{
 					"Type": "NodeText",
-					"Data": " で設定できます。デフォルトはオフで、"
+					"Data": " をオンにして、索引の再構築が終わるまで待ちます。正規表現では式で指定します。たとえば "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "(?i)hello"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " は "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -326,16 +296,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​ と "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "hello"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "​ の検索結果は同じになります。オンにすると検索は大文字/小文字を厳密に区別します。このオプションを切り替えた後、インデックスの再構築が完了するまで有効になりません。"
+					"Data": " にも一致します。"
 				}
 			]
 		},
@@ -350,7 +311,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "簡体字/繁体字の区別"
+					"Data": "簡体字と繁体字の区別"
 				}
 			]
 		},
@@ -362,6 +323,10 @@
 				"updated": "20261024163013"
 			},
 			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "既定では「经济」を検索しても「經濟」は見つかりません。両方を探すには "
+				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "kbd",
@@ -383,11 +348,11 @@
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "kbd",
-					"TextMarkTextContent": "繁簡を区別"
+					"TextMarkTextContent": "簡体字・繁体字を区別"
 				},
 				{
 					"Type": "NodeText",
-					"Data": " で設定できます。デフォルトはオンで、「经济」を検索しても「經濟」には一致しません。オフにすると、「经济」の検索で「经济」と「經濟」の両方に一致します。このオプションを切り替えた後、インデックスの再構築が完了するまで有効になりません。"
+					"Data": " をオフにして、インデックスの再構築が終わるのを待ちます。"
 				}
 			]
 		},
@@ -416,7 +381,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "検索ダイアログにはテキスト置換機能が統合されており、検索結果の一括置換が可能です。"
+					"Data": "プロジェクト名を変更したときなどに、古い名前を検索して、個別に、またはまとめて置換できます。"
 				}
 			]
 		},
@@ -451,15 +416,6 @@
 							"Children": [
 								{
 									"Type": "NodeTextMark",
-									"TextMarkType": "strong",
-									"TextMarkTextContent": "入り口"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "：検索ダイアログ（"
-								},
-								{
-									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
 									"TextMarkTextContent": "Ctrl"
 								},
@@ -474,7 +430,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​）で置換アイコンボタンをクリックすると、置換入力行が展開されます"
+									"Data": " で古い名前を検索し、置換アイコンを押して新しい名前を入力します"
 								}
 							]
 						}
@@ -501,13 +457,8 @@
 							},
 							"Children": [
 								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "strong",
-									"TextMarkTextContent": "置換操作"
-								},
-								{
 									"Type": "NodeText",
-									"Data": "："
+									"Data": "検索結果を確認し、置換する箇所を選びます"
 								}
 							]
 						},
@@ -542,7 +493,7 @@
 											"Children": [
 												{
 													"Type": "NodeText",
-													"Data": "検索結果リストからレコードを選択し「↵ 置換」をクリックすると、その一件のみ置換"
+													"Data": "1 件だけなら、該当する結果を選んで「↵ 置換」を押します"
 												}
 											]
 										}
@@ -570,7 +521,7 @@
 											"Children": [
 												{
 													"Type": "NodeText",
-													"Data": "「すべて置換」をクリックすると、現在の検索結果のすべての一致項目を一括置換"
+													"Data": "「すべて置換」では現在の検索結果すべてが対象になります"
 												}
 											]
 										}
@@ -601,13 +552,8 @@
 							},
 							"Children": [
 								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "strong",
-									"TextMarkTextContent": "置換タイプ"
-								},
-								{
 									"Type": "NodeText",
-									"Data": "：置換フィルターをクリックして置換範囲（コンテンツブロックテキスト、名前、エイリアス、メモなど）を選択"
+									"Data": "置換フィルターで本文、ブロック名、別名、メモなどを選べます"
 								}
 							]
 						}
@@ -640,7 +586,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "：置換後は "
+									"Data": " — 全体検索での置換は "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -658,11 +604,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ での取り消しはできません。実行前にシステムが自動的にファイル履歴を生成します。復元が必要な場合はデータ履歴からロールバックしてください"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "。通常の文書と暗号化された文書のいずれも、置換中の編集内容は保持されます。保存前に文書が変更または削除された場合、置換はエラーで停止し、その文書の現在の内容を保持します。すでに保存された文書の置換結果は残ります。編集が完了してから置換を再実行してください"
+									"Data": " で取り消せません。置換前の文書は「データ履歴」から復元できます。保存前に文書が編集または削除されると、その文書の最新の状態を保って置換を中止します。すでに保存した置換は残るので、再実行の前に結果を確認してください"
 								}
 							]
 						}
@@ -757,6 +699,220 @@
 					"TextMarkBlockRefID": "20240530101000-h0cp5vx",
 					"TextMarkBlockRefSubtype": "d",
 					"TextMarkTextContent": "検索から除外"
+				}
+			]
+		},
+		{
+			"ID": "20261128142554-c05aov6",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128142554-c05aov6",
+				"updated": "20261128142554"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "絞り込み、並べ替え、グループ化"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261009182324-svc2r56",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261009182324-svc2r56",
+				"updated": "20261128142554"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "検索方法ごとの操作"
+				}
+			],
+			"HeadingLevel": 3
+		},
+		{
+			"ID": "20261009182324-duyze6a",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261009182324-duyze6a",
+				"updated": "20261128144608"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "キーワード検索とクエリ構文検索では、ブロックタイプ、ノートブック、文書パス、子文書を含めるかどうかの絞り込みと、並べ替え、グループ化、置換を利用できます。本文の順序による並べ替えは、文書ごとにグループ化した場合のみ利用できます。ブロック ID を直接入力した場合も、ノートブック、文書パス、ブロックタイプ、サブタイプ、除外条件が適用されます。キーワード方式の複数語検索では、%、_、バックスラッシュを文字どおりに照合します。文書ごとのグループ化は現在のページの結果を整理するだけで、検索方式のページ分割単位は変わりません。ブロック単位でページ分割する場合、同じ文書の一致ブロックが複数ページに分かれることがあります。"
+				}
+			]
+		},
+		{
+			"ID": "20261114162405-ef75276",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261114162405-ef75276",
+				"updated": "20261128144608"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "文書ごとにまとめる場合は "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "詳細"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "グループ化した結果"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " で "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "既定で展開"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " または "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "既定で折りたたむ"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " を選べます。"
+				}
+			]
+		},
+		{
+			"ID": "20261118224805-plhhb2g",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261118224805-plhhb2g",
+				"updated": "20261128144608"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "検索結果を1行で表示すると最初の強調箇所が見切れる場合、その手前のテキストを一部省略して、一致箇所を表示します。"
+				}
+			]
+		},
+		{
+			"ID": "20261009182324-n7t8cwa",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261009182324-n7t8cwa",
+				"updated": "20261128144608"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "正規表現検索では、同じ絞り込み、グループ化、置換と、タイプ、作成日時、更新日時による並べ替えを利用できます。関連度による並べ替えは利用できません。本文の順序は文書グループ内の結果にのみ適用されます。"
+				}
+			]
+		},
+		{
+			"ID": "20261009182324-k4vtj63",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261009182324-k4vtj63",
+				"updated": "20261128144608"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "SQL 検索では、SQL 文に記述した条件と順序を使用します。パネルのブロックタイプ、パス、現在の文書の範囲、子文書を含める設定は適用されず、置換も利用できません。文書ごとのグループ化は利用でき、グループ化後の結果はタイプ、作成日時、更新日時、本文の順序で並べ替えられますが、関連度では並べ替えられません。"
+				}
+			]
+		},
+		{
+			"ID": "20261010113646-3gi11r9",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261010113646-3gi11r9",
+				"updated": "20261128144608"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "検索画面では "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "SELECT b.* FROM blocks b"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " のようにブロックの全列を取得します。一部の列や集計結果にはエージェントの "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "sql.query"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " を使います。SQL は複数行の貼り付けと "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Enter"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " での改行に対応します。"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "--"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " のコメント後は改行を残してください。次の行もコメントに含まれてしまいます。ほかの検索方法では改行は空白になります。"
+				}
+			]
+		},
+		{
+			"ID": "20261009182324-5i14ow7",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261009182324-5i14ow7",
+				"updated": "20261128144608"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "意味検索では、ブロックタイプ、ノートブック、文書パス、子文書を含めるかどうかの絞り込みを利用できます。結果は意味の関連度順に表示され、パネルの並べ替え、グループ化、置換は利用できません。"
+				}
+			]
+		},
+		{
+			"ID": "20261009182324-imw0dl2",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261009182324-imw0dl2",
+				"updated": "20261128144608"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "検索条件には並べ替えとグループ化の設定も保存されます。モバイルでは「詳細」メニューから保存やリセットができます。"
 				}
 			]
 		}

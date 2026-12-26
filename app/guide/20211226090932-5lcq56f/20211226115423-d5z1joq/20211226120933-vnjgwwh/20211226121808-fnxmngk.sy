@@ -6,7 +6,7 @@
 		"id": "20211226121808-fnxmngk",
 		"title": "SQL 索引資料表",
 		"type": "doc",
-		"updated": "20261024163828"
+		"updated": "20261201155052"
 	},
 	"Children": [
 		{
@@ -19,7 +19,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "公開查詢表包括 "
+					"Data": "用 SQL 可以查詢內容區塊（"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -28,11 +28,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "（內容區塊）"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "、"
+					"Data": "）、行內元素（"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -41,11 +37,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "（行級元素）"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "、"
+					"Data": "）、資源檔案引用（"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -54,11 +46,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "（資源文件引用）"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "、"
+					"Data": "）、區塊屬性（"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -67,11 +55,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "（區塊屬性）"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "、"
+					"Data": "）、區塊引用（"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -80,11 +64,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "（區塊引用）"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "和"
+					"Data": "）和檔案註解引用（"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -93,11 +73,57 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "（資源文件標註引用）"
+					"Data": "）。下表列出了最常用的 "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "blocks"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。下方列出了 blocks 表結構，其他表可透過同一 SQL 查詢介面使用。"
+					"Data": " 表的欄位。"
+				}
+			]
+		},
+		{
+			"ID": "20261201155052-ee2ftrx",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261201155052-ee2ftrx",
+				"updated": "20261201155052"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "例如，想看最近修改的五篇文件，在全域搜尋中選擇 SQL，輸入 "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "SELECT * FROM blocks WHERE type = 'd' ORDER BY updated DESC LIMIT 5"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "。其中 "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "type = 'd'"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " 只選文件，"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "updated"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " 是下表中的更新時間。"
 				}
 			]
 		},
@@ -215,7 +241,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "父區塊的 ID，如果內容區塊是文檔區塊則該欄位為空"
+									"Data": "父區塊的 ID，如果內容區塊是文件區塊則該欄位為空"
 								}
 							]
 						}
@@ -242,7 +268,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "根區塊 ID，即文檔區塊 ID"
+									"Data": "根區塊 ID，即文件區塊 ID"
 								}
 							]
 						}
@@ -323,7 +349,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "內容區塊所在文檔路徑"
+									"Data": "內容區塊所在文件路徑"
 								}
 							]
 						}
@@ -350,7 +376,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "人類可讀的內容區塊所在文檔路徑"
+									"Data": "人類可讀的內容區塊所在文件路徑"
 								}
 							]
 						}
@@ -574,15 +600,11 @@
 							"Data": "td",
 							"Children": [
 								{
-									"Type": "NodeText",
-									"Data": "內容區塊類型，參考"
-								},
-								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "block-ref",
 									"TextMarkBlockRefID": "20211226121740-xjez6e9",
 									"TextMarkBlockRefSubtype": "s",
-									"TextMarkTextContent": "這裡"
+									"TextMarkTextContent": "內容區塊類型及可用值"
 								}
 							]
 						}
@@ -608,15 +630,11 @@
 							"Data": "td",
 							"Children": [
 								{
-									"Type": "NodeText",
-									"Data": "內容區塊子類型，參考"
-								},
-								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "block-ref",
 									"TextMarkBlockRefID": "20211226121740-yo2ibhk",
 									"TextMarkBlockRefSubtype": "s",
-									"TextMarkTextContent": "這裡"
+									"TextMarkTextContent": "內容區塊子類型及可用值"
 								}
 							]
 						}
@@ -805,7 +823,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "如果不指定 "
+									"Data": "未指定 "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -814,7 +832,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​，則最多只返回前 64 條結果，可通過 "
+									"Data": " 時，預設最多返回 64 條結果。要調整上限，開啟 "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -828,7 +846,7 @@
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
-									"TextMarkTextContent": "搜索"
+									"TextMarkTextContent": "搜尋"
 								},
 								{
 									"Type": "NodeText",
@@ -837,11 +855,7 @@
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
-									"TextMarkTextContent": "搜索結果顯示數"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " 進行調整"
+									"TextMarkTextContent": "搜尋結果顯示數"
 								}
 							]
 						}
@@ -987,7 +1001,7 @@
 											"Children": [
 												{
 													"Type": "NodeText",
-													"Data": "代碼區塊："
+													"Data": "程式碼區塊："
 												},
 												{
 													"Type": "NodeTextMark",
@@ -1369,7 +1383,7 @@
 											"Children": [
 												{
 													"Type": "NodeText",
-													"Data": "文檔區塊："
+													"Data": "文件區塊："
 												},
 												{
 													"Type": "NodeTextMark",

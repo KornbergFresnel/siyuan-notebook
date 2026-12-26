@@ -2,21 +2,21 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {createSourceFile, forEachChild, isCallExpression, ModuleKind, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, isCallExpression, ModuleKind, ScriptTarget, transpileModule} from "../../testSupport/typescript.mjs";
 
 const compile = (source: string) => transpileModule(source, {
     compilerOptions: {module: ModuleKind.CommonJS, target: ScriptTarget.ES2022},
 }).outputText;
 const scrollCode = compile(readFileSync("src/boot/globalEvent/dragover.ts", "utf8"));
 const columnCode = compile(readFileSync("src/boot/globalEvent/avColumnDragScroll.ts", "utf8"));
-const eventSource = createSourceFile("event.ts", readFileSync("src/boot/globalEvent/event.ts", "utf8"), ScriptTarget.Latest, true);
+const eventSource = createSourceFile("event.ts", readFileSync("src/boot/globalEvent/event.ts", "utf8"));
 const eventBindings: string[] = [];
-const visit = (node: import("typescript").Node) => {
+const visit = (node: import("../../testSupport/typescript.mjs").Node) => {
     if (isCallExpression(node) && node.expression.getText(eventSource) === "window.addEventListener" &&
         ['"dragover"', '"drop"', '"dragend"', '"dragleave"'].includes(node.arguments[0]?.getText(eventSource))) {
         eventBindings.push(node.getText(eventSource));
     }
-    forEachChild(node, visit);
+    node.forEachChild(visit);
 };
 visit(eventSource);
 const eventCode = compile(`let scrollTarget; const KANBAN_GROUP_DRAG_TYPE = "gutter-nodeattributeview|group|";
@@ -63,10 +63,11 @@ const setup = () => {
     const columnAPI = {} as typeof import("./avColumnDragScroll");
     runInNewContext(columnCode, {exports: columnAPI, window, DOMRect: Rect,
         require: (id: string) => id.endsWith("constants") ? {Constants} : scrollAPI});
+    let tabHoverClears = 0;
     runInNewContext(eventCode, {window, Constants, ...scrollAPI, ...columnAPI,
         hasClosestByClassName: (element: typeof target, className: string) => element.closest("." + className),
         isWindow: () => true, document: {querySelector: (): null => null},
-        clearTabHoverSwitch() {}, hideDragTip() {}, clearDragTipGhost() {}});
+        clearTabHoverSwitch() { tabHoverClears++; }, hideDragTip() {}, clearDragTipGhost() {}});
     let timestamp = 100;
     const tick = () => {
         const pending = [...frames.values()];
@@ -79,8 +80,19 @@ const setup = () => {
     });
     const drag = (x: number, y = 120, eventTarget: unknown = target, types?: string[]) =>
         listeners.get("dragover").callback(event(x, y, eventTarget, types));
-    return {scroll, header, viewport, body, frozen, source, target, window, frames, listeners, event, drag, tick, columnAPI, scrollAPI};
+    return {scroll, header, viewport, body, frozen, source, target, window, frames, listeners, event, drag, tick, columnAPI, scrollAPI,
+        tabHoverClears: () => tabHoverClears};
 };
+
+test("global dragover preserves the hover timer over document tabs and block tabs", () => {
+    const f = setup();
+    for (const tabBar of [".layout-tab-bar", ".tabs-list"]) {
+        f.drag(335, 120, {closest: (selector: string) => selector === tabBar ? {} : null}, ["block", "text/plain"]);
+    }
+    assert.equal(f.tabHoverClears(), 0);
+    f.drag(335, 120, f.target, ["block", "text/plain"]);
+    assert.equal(f.tabHoverClears(), 1);
+});
 
 test("database column dragging scrolls at the frozen boundary and stops inside frozen columns", () => {
     const f = setup();

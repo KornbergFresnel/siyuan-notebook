@@ -106,6 +106,21 @@ func GetExportFileName(exportPath *C.char) *C.char {
 	return C.CString(name)
 }
 
+//export WorkspaceChoices
+func WorkspaceChoices(base *C.char) *C.char {
+	return C.CString(util.MobileWorkspaceChoices(util.ContainerHarmony, C.GoString(base)))
+}
+
+//export ChooseWorkspace
+func ChooseWorkspace(base, name *C.char) bool {
+	return util.ChooseMobileWorkspace(util.ContainerHarmony, C.GoString(base), C.GoString(name))
+}
+
+//export ChooseDefaultWorkspace
+func ChooseDefaultWorkspace(base *C.char) bool {
+	return util.ChooseDefaultMobileWorkspace(util.ContainerHarmony, C.GoString(base))
+}
+
 //export StartKernelFast
 func StartKernelFast(container, appDir, workspaceBaseDir, localIPs *C.char) {
 	model.InitJwtKey()
@@ -134,7 +149,7 @@ func StartKernel(container, appDir, workspaceBaseDir, timezoneID, localIPs, lang
 		model.BootSyncData()
 		model.CleanupEmptyPluginStorageDirs()
 		model.InitBoxes()
-		model.LoadFlashcards()
+		model.StartFlashcardLoading()
 		util.LoadAssetsTexts()
 
 		util.SetBooted()
@@ -209,6 +224,11 @@ func SetTimezone(container, appDir, timezoneID *C.char) {
 //export DisableFeature
 func DisableFeature(feature *C.char) {
 	util.DisableFeature(C.GoString(feature))
+}
+
+//export SetAIModelPolicy
+func SetAIModelPolicy(policy *C.char) {
+	util.SetAIModelPolicy(C.GoString(policy))
 }
 
 //export FilepathBase

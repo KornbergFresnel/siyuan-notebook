@@ -7,7 +7,7 @@
 		"id": "20240530101000-5k5d5i3",
 		"title": "アセットの内容検索",
 		"type": "doc",
-		"updated": "20261016202856"
+		"updated": "20261201155052"
 	},
 	"Children": [
 		{
@@ -16,12 +16,12 @@
 			"Properties": {
 				"ID": "20240530101000-ao948gk",
 				"id": "20240530101000-8d3pmzu",
-				"updated": "20240530101000"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "​"
+					"Data": "添付ファイル内の一文を探すには、"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -30,7 +30,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​ インターフェースの右上にある "
+					"Data": " 画面の右上で "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -39,7 +39,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​ を有効にすると、アセットファイルの内容を検索できます。現在、以下のファイル形式に対応しています:"
+					"Data": " に切り替え、覚えている語句を入力します。対応する形式とサイズの上限は以下のとおりです。"
 				}
 			]
 		},
@@ -496,7 +496,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​"
+									"Data": "​（ブックごとに抽出テキストを最大 4 MiB までインデックス化）"
 								}
 							]
 						}
@@ -600,7 +600,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "4MB を超えるテキストファイルはサポートされていません"
+									"Data": "テキストファイルは 4 MiB まで"
 								}
 							]
 						}
@@ -630,7 +630,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "1024 ページを超える PDF はサポートされていません"
+									"Data": "PDF は 1 ファイルにつき 1,024 ページまで"
 								}
 							]
 						}
@@ -660,7 +660,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "デフォルトでは 128MB を超える PDF はサポートされていません。環境変数 "
+									"Data": "PDF の既定の上限は 128 MiB。環境変数 "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -669,16 +669,16 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ を設定することで、上限値を変更できます (バイト単位)。たとえば、"
+									"Data": " でバイト数を指定できる。たとえば "
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "code",
-									"TextMarkTextContent": "SIYUAN_PDF_ASSET_CONTENT_INDEX_MAX_SIZE=256000000"
+									"TextMarkTextContent": "SIYUAN_PDF_ASSET_CONTENT_INDEX_MAX_SIZE=268435456"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ に設定すると、上限値が256MB に変更されます"
+									"Data": " なら 256 MiB"
 								}
 							]
 						}
@@ -708,7 +708,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Android/iOS では PDF の内容検索はサポートされていません"
+									"Data": "Android、iOS、HarmonyOS のローカルカーネルでは PDF の本文を検索できない"
 								}
 							]
 						}

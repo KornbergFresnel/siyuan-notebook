@@ -6,7 +6,7 @@
 		"id": "20261122113000-heqg3qd",
 		"title": "Типы блоков контента",
 		"type": "doc",
-		"updated": "20261122171459"
+		"updated": "20261217152720"
 	},
 	"Children": [
 		{
@@ -15,7 +15,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20261122113000-n7tsdit",
-				"updated": "20261122113000"
+				"updated": "20261211132203"
 			},
 			"Children": [
 				{
@@ -24,7 +24,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "Краткий обзор типов блоков контента"
+					"Data": "Как определить тип блока по значку"
 				}
 			]
 		},
@@ -33,12 +33,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-0zpj6r8",
-				"updated": "20261122113000"
+				"updated": "20261211132203"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "При наведении курсора на блок контента слева появляется соответствующий ему значок."
+					"Data": "Наведите указатель на блок, и слева появится значок. По нему можно понять, что перед вами — абзац, заголовок, список или другой тип блока."
 				}
 			]
 		},
@@ -53,7 +53,7 @@
 			"Properties": {
 				"colgroup": "||",
 				"id": "20261122113000-qyxqog6",
-				"updated": "20261122113000"
+				"updated": "20261126172446"
 			},
 			"Children": [
 				{
@@ -292,11 +292,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Математические формулы"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "Блок "
+									"Data": "Блок математической формулы"
 								}
 							]
 						},
@@ -434,11 +430,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Таблица"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "Блок "
+									"Data": "Блок таблицы"
 								}
 							]
 						},
@@ -507,7 +499,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "встроенные блоки"
+									"Data": "Встроенные блоки"
 								}
 							]
 						},
@@ -645,11 +637,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "База данных"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "Блок "
+									"Data": "Блок базы данных"
 								}
 							]
 						},
@@ -718,11 +706,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Маркированный список"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "Блок "
+									"Data": "Блок маркированного списка"
 								}
 							]
 						},
@@ -791,15 +775,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Нумерованный"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "Список"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "Блок "
+									"Data": "Блок нумерованного списка"
 								}
 							]
 						},
@@ -868,15 +844,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Задачи"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "Список"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "Блок "
+									"Data": "Блок списка задач"
 								}
 							]
 						},
@@ -1083,11 +1051,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Элемент списка"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "Блок "
+									"Data": "Блок элемента списка"
 								}
 							]
 						},
@@ -1483,7 +1447,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "блоков документов"
+									"Data": "Блок документа"
 								}
 							]
 						},
@@ -1507,7 +1471,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20261122113000-1ap78zo",
-				"updated": "20261122171459"
+				"updated": "20261217152720"
 			},
 			"Children": [
 				{
@@ -1530,7 +1494,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Ниже подробно рассмотрены особенности каждого типа блоков контента."
+					"Data": "На примерах ниже показано, как пользоваться разными блоками. "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -1578,7 +1542,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Нажатие "
+					"Data": "Чтобы начать новый абзац, нажмите "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -1587,7 +1551,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​ после абзаца создаёт новый абзац."
+					"Data": " в конце предыдущего."
 				}
 			]
 		},
@@ -1597,7 +1561,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-zsiw3gs",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -1616,7 +1580,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Выше приведены блоки заголовков; поддерживаются уровни с 1 по 6."
+					"Data": "У заголовков шесть уровней. Заголовок выше — один из примеров."
 				}
 			]
 		},
@@ -1625,7 +1589,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-0muqhyp",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -1639,7 +1603,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​："
+					"Data": "​:"
 				}
 			]
 		},
@@ -1653,7 +1617,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Не рекомендуется использовать заголовок 1-го уровня в основном тексте; лучше использовать заголовок 2-го уровня как верхний, чтобы при включённом "
+					"Data": "Если включить "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -1680,7 +1644,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " иерархия заголовков при экспорте оставалась логичной."
+					"Data": ", при экспорте название документа станет заголовком первого уровня. Чтобы разделы шли под ним, начинайте текст с заголовков второго уровня."
 				}
 			]
 		},
@@ -1690,16 +1654,12 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-fwwh7yv",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Математические формулы"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "Блок "
+					"Data": "Блок математической формулы"
 				}
 			]
 		},
@@ -1788,113 +1748,84 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-d0dfajy",
-				"updated": "20261122171459"
+				"updated": "20261211131818"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Таблица"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "Блок "
+					"Data": "Блок таблицы"
 				}
 			]
 		},
 		{
 			"ID": "20261122113000-ew84800",
-			"Type": "NodeTable",
+			"Type": "NodeParagraph",
 			"Data": "| Столбец 1     | Столбец 2     |\n| ---------- | ---------- |\n| Строка 1, столбец 1 | Строка 1, столбец 2 |\n| Строка 2, столбец 1 | Строка 2, столбец 2 |",
-			"TableAligns": [
-				0,
-				0
-			],
 			"Properties": {
 				"id": "20261122113000-ew84800",
-				"updated": "20261122113000"
+				"updated": "20261201172039"
 			},
 			"Children": [
 				{
-					"Type": "NodeTableHead",
-					"Children": [
-						{
-							"Type": "NodeTableRow",
-							"Children": [
-								{
-									"Type": "NodeTableCell",
-									"Children": [
-										{
-											"Type": "NodeText",
-											"Data": "Столбец 1"
-										}
-									]
-								},
-								{
-									"Type": "NodeTableCell",
-									"Children": [
-										{
-											"Type": "NodeText",
-											"Data": "Столбец 2"
-										}
-									]
-								}
-							]
-						}
-					]
+					"Type": "NodeText",
+					"Data": "Чтобы вставить таблицу, введите "
 				},
 				{
-					"Type": "NodeTableRow",
-					"TableAligns": [
-						0,
-						0
-					],
-					"Children": [
-						{
-							"Type": "NodeTableCell",
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "Строка 1, столбец 1"
-								}
-							]
-						},
-						{
-							"Type": "NodeTableCell",
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "Строка 1, столбец 2"
-								}
-							]
-						}
-					]
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "/"
 				},
 				{
-					"Type": "NodeTableRow",
-					"TableAligns": [
-						0,
-						0
-					],
-					"Children": [
-						{
-							"Type": "NodeTableCell",
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "Строка 2, столбец 1"
-								}
-							]
-						},
-						{
-							"Type": "NodeTableCell",
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "Строка 2, столбец 2"
-								}
-							]
-						}
-					]
+					"Type": "NodeText",
+					"Data": " в абзаце и выберите "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Таблица"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "."
+				}
+			]
+		},
+		{
+			"ID": "20261128153026-c53kcr8",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128153026-c53kcr8",
+				"updated": "20261201172039"
+			},
+			"Children": [
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20261122113000-lil7tcf",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "Пример таблицы с поручениями"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20261122113000-psfkddo",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "Горячие клавиши для таблиц"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20261128153026-d99p7ou",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "Размеры и отображение таблицы"
 				}
 			]
 		},
@@ -1903,12 +1834,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-pnlm2q1",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Если в блоке таблицы нужно использовать "
+					"Data": "Чтобы в таблице Markdown отобразить вертикальную черту "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -1917,7 +1848,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​ , используйте экранирование "
+					"Data": ", поставьте перед ней обратную косую черту "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -1926,7 +1857,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​, то есть введите "
+					"Data": " и введите "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -1935,7 +1866,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​。"
+					"Data": "."
 				}
 			]
 		},
@@ -1944,7 +1875,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-otwzsy5",
-				"updated": "20261122171459"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -1967,7 +1898,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​。"
+					"Data": "​."
 				}
 			]
 		},
@@ -1986,48 +1917,92 @@
 			]
 		},
 		{
-			"ID": "20261122113000-n95eghm",
-			"Type": "NodeParagraph",
+			"ID": "20261128153026-if9n14v",
+			"Type": "NodeHeading",
 			"Properties": {
-				"id": "20261122113000-n95eghm",
-				"updated": "20261122113000"
+				"id": "20261128153026-if9n14v",
+				"updated": "20261211131818"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Откройте меню блока и выберите "
+					"Data": "Редактирование и выбор содержимого таблицы"
+				}
+			],
+			"HeadingLevel": 4
+		},
+		{
+			"ID": "20261201172039-t0joz1g",
+			"Type": "NodeHeading",
+			"HeadingLevel": 5,
+			"Properties": {
+				"id": "20261201172039-t0joz1g",
+				"updated": "20261201172039"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Текст внутри ячейки"
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-0m76ana",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-0m76ana",
+				"updated": "20261201172039"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "В ячейке можно писать абзацы, заголовки, списки, цитаты, код и формулы. Через меню косой черты или плюса можно вставить изображение, создать документ со ссылкой на него или оформить текст. Форматирование сохранится. Уже введённая разметка Markdown и отдельная строка "
 				},
 				{
 					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Блок таблицы"
+					"TextMarkType": "code",
+					"TextMarkTextContent": "---"
 				},
 				{
 					"Type": "NodeText",
-					"Data": " - "
+					"Data": " останутся текстом."
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-hhdkyd7",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-hhdkyd7",
+				"updated": "20261201172039"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Клавиша "
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Закрепить столбец заголовка"
+					"TextMarkTextContent": "Enter"
 				},
 				{
 					"Type": "NodeText",
-					"Data": ", чтобы первый столбец оставался видимым при горизонтальной прокрутке. Можно одновременно включить "
+					"Data": " добавляет абзац, пункт списка или строку кода, а "
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Закрепить строку заголовка"
+					"TextMarkTextContent": "Shift+Enter"
 				},
 				{
 					"Type": "NodeText",
-					"Data": ", чтобы шапка таблицы оставалась видимой и при вертикальной прокрутке. Объединённые ячейки, охватывающие первый и последующие столбцы, прокручиваются вместе со всей таблицей. Если видимая область слишком узкая, первый столбец временно прокручивается вместе с таблицей. Пункты "
+					"Data": " переносит строку. Клавиши "
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Фон строки заголовка"
+					"TextMarkTextContent": "Tab"
 				},
 				{
 					"Type": "NodeText",
@@ -2036,11 +2011,26 @@
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Фон столбца заголовка"
+					"TextMarkTextContent": "Shift+Tab"
 				},
 				{
 					"Type": "NodeText",
-					"Data": " включают или отключают фон и полужирный текст для соответствующего заголовка."
+					"Data": " переключают ячейки, а в списках и блоках кода меняют отступ. При копировании в виде текста пустые строки между абзацами сохраняются."
+				}
+			]
+		},
+		{
+			"ID": "20261201172039-9rdshdd",
+			"Type": "NodeHeading",
+			"HeadingLevel": 5,
+			"Properties": {
+				"id": "20261201172039-9rdshdd",
+				"updated": "20261211131818"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Выделение ячеек и настройка строк и столбцов"
 				}
 			]
 		},
@@ -2049,12 +2039,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-4sylnko",
-				"updated": "20261122113000"
+				"updated": "20261128153026"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "На мобильном устройстве нажмите на ячейку для редактирования текста; долгое нажатие переводит в режим выделения области."
+					"Data": "На телефоне нажмите и удерживайте ячейку, затем потяните за угол выделения. При редактировании долгое нажатие выделяет текст. Для выбора ячеек используйте меню блока на панели клавиатуры."
 				}
 			]
 		},
@@ -2063,12 +2053,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-um1x4f8",
-				"updated": "20261122113000"
+				"updated": "20261128153026"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "После нажатия на ячейку на границах её строки и столбца появляются синие маркеры для выделения всей строки или столбца."
+					"Data": "Маркеры над столбцами и слева от строк выделяют столбец или строку целиком. Включите множественный выбор на верхней панели, чтобы выделить несмежные строки или столбцы. В меню «Больше» можно объединить ячейки, настроить стиль и выравнивание."
 				}
 			]
 		},
@@ -2077,12 +2067,55 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-qnvrej2",
-				"updated": "20261122113000"
+				"updated": "20261204214035"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Нажмите на разделитель столбцов и перетащите его по горизонтали для изменения ширины столбца."
+					"Data": "Перетащите разделитель столбцов, чтобы изменить ширину. В меню «Больше» можно подобрать ширину выбранных столбцов по содержимому или выровнять её. Если отключить подгонку таблицы по ширине страницы, вернётся исходная ширина столбцов."
+				}
+			]
+		},
+		{
+			"ID": "20261128153026-fegh305",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128153026-fegh305",
+				"updated": "20261211131818"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Потяните за маркеры у краёв таблицы, чтобы добавить или убрать несколько строк или столбцов. При вставке недостающие строки добавляются автоматически. Отмена вставки удаляет и эти строки."
+				}
+			]
+		},
+		{
+			"ID": "20261201172039-rogbqwe",
+			"Type": "NodeHeading",
+			"HeadingLevel": 5,
+			"Properties": {
+				"id": "20261201172039-rogbqwe",
+				"updated": "20261201172039"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Вставка, копирование и экспорт"
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-mkson1c",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-mkson1c",
+				"updated": "20261201172039"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "У абзацев и пунктов списка в ячейке нет собственных ID, но они могут ссылаться на другие блоки. При вставке сохраняются изображения и оформление текста. Если среди блоков есть неподдерживаемый, например другая таблица, база данных, аудио или видео, SiYuan укажет его тип и отменит всю вставку. Для сохранения вёрстки экспортируйте в HTML, PDF или Word. Стандартный Markdown сохраняет только содержимое строк."
 				}
 			]
 		},
@@ -2092,12 +2125,12 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-fo44nn3",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "встроенные блоки"
+					"Data": "Встроенные блоки"
 				}
 			]
 		},
@@ -2106,7 +2139,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-j9v783t",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -2122,7 +2155,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。"
+					"Data": "."
 				}
 			]
 		},
@@ -2132,7 +2165,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-bd1e1e0",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -2155,7 +2188,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-1dz2uri",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -2169,7 +2202,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​："
+					"Data": "​:"
 				}
 			]
 		},
@@ -2179,7 +2212,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20261122113000-nbee7dh",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -2191,7 +2224,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-df0ct8l",
-						"updated": "20261122113000"
+						"updated": "20261126150544"
 					},
 					"Children": [
 						{
@@ -2199,28 +2232,12 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-vvlre09",
-								"updated": "20261122113000"
+								"updated": "20261126150544"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "По умолчанию код в HTML-блоках проходит безопасную"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "Фильтрация"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "; если это не требуется"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "Фильтрация"
-								},
-								{
-									"Type": "NodeText",
-									"Data": ", включите "
+									"Data": "По умолчанию SiYuan фильтрует скрипты в HTML. Во избежание межсайтового скриптинга (XSS) включайте "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -2247,7 +2264,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": ", предварительно убедившись в безопасности кода во избежание XSS-атак"
+									"Data": ", только если убедились в безопасности кода"
 								}
 							]
 						}
@@ -2298,16 +2315,12 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-4vdekip",
-				"updated": "20261122171459"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "База данных"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "Блок "
+					"Data": "Блок базы данных"
 				}
 			]
 		},
@@ -2327,7 +2340,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-wcooscw",
-				"updated": "20261122171459"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -2350,7 +2363,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​。"
+					"Data": "​."
 				}
 			]
 		},
@@ -2360,16 +2373,12 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-2204zcd",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Маркированный список"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "Блок "
+					"Data": "Блок маркированного списка"
 				}
 			]
 		},
@@ -2459,7 +2468,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-r79c2wh",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -2471,11 +2480,11 @@
 					"TextMarkType": "block-ref",
 					"TextMarkBlockRefID": "20261122113000-3k8jrtp",
 					"TextMarkBlockRefSubtype": "s",
-					"TextMarkTextContent": "Контейнерный блок"
+					"TextMarkTextContent": "контейнерным блоком"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。"
+					"Data": "."
 				}
 			]
 		},
@@ -2499,20 +2508,12 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-ov7jzae",
-				"updated": "20261122113000"
+				"updated": "20261126172446"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Нумерованный"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "Список"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "Блок "
+					"Data": "Блок нумерованного списка"
 				}
 			]
 		},
@@ -2608,7 +2609,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-xd1nc0l",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -2620,11 +2621,11 @@
 					"TextMarkType": "block-ref",
 					"TextMarkBlockRefID": "20261122113000-3k8jrtp",
 					"TextMarkBlockRefSubtype": "s",
-					"TextMarkTextContent": "Контейнерный блок"
+					"TextMarkTextContent": "контейнерным блоком"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。"
+					"Data": "."
 				}
 			]
 		},
@@ -2648,20 +2649,12 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-24wpeeg",
-				"updated": "20261122113000"
+				"updated": "20261126172446"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Задачи"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "Список"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "Блок "
+					"Data": "Блок списка задач"
 				}
 			]
 		},
@@ -2765,7 +2758,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-dovdu62",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -2777,11 +2770,11 @@
 					"TextMarkType": "block-ref",
 					"TextMarkBlockRefID": "20261122113000-3k8jrtp",
 					"TextMarkBlockRefSubtype": "s",
-					"TextMarkTextContent": "Контейнерный блок"
+					"TextMarkTextContent": "контейнерным блоком"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。"
+					"Data": "."
 				}
 			]
 		},
@@ -2805,7 +2798,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-g5y1cf8",
-				"updated": "20261122113000"
+				"updated": "20261128153038"
 			},
 			"Children": [
 				{
@@ -2819,12 +2812,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-m42ey3n",
-				"updated": "20261122113000"
+				"updated": "20261128153026"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Блок интеллект-карты — это отдельный тип блока. Списки можно преобразовывать в интеллект-карту и обратно с сохранением содержимого и состояния задач."
+					"Data": "Блок интеллект-карты — отдельный тип. Маркированные, нумерованные и списки задач преобразуются в него и обратно с сохранением содержимого, нумерации и состояния задач. Старые карты, сохранённые списками, обновляются при открытии документа для редактирования, но не в режиме только для чтения. При ошибке преобразования откройте документ повторно и попробуйте снова."
 				}
 			]
 		},
@@ -2833,12 +2826,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-1h7u7aj",
-				"updated": "20261122113000"
+				"updated": "20261128153026"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Блок интеллект-карты может содержать только блоки элементов интеллект-карты."
+					"Data": "Карта содержит только блоки её элементов. У каждого элемента собственный ID; он может содержать обычные блоки и вложенные карты, но не непосредственно список, элемент списка или другой элемент карты."
 				}
 			]
 		},
@@ -2847,12 +2840,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-d8yzraf",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Подробнее см."
+					"Data": "Подробнее см. "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -2863,7 +2856,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。"
+					"Data": "."
 				}
 			]
 		},
@@ -2873,16 +2866,12 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-98jmsn6",
-				"updated": "20261122171459"
+				"updated": "20261126172446"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Элемент списка"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "Блок "
+					"Data": "Блок элемента списка"
 				}
 			]
 		},
@@ -2891,23 +2880,23 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-p1xb1ep",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "С помощью блоков элементов списка реализуется базовый режим конспектирования (аутлайнер); блок элемента списка является "
+					"Data": "Каждый пункт списка является "
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "block-ref",
 					"TextMarkBlockRefID": "20261122113000-3k8jrtp",
 					"TextMarkBlockRefSubtype": "s",
-					"TextMarkTextContent": "Контейнерный блок"
+					"TextMarkTextContent": "контейнерным блоком"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。"
+					"Data": ". Добавляйте подпункты, чтобы составить план."
 				}
 			]
 		},
@@ -2930,7 +2919,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-uo9bzwg",
-				"updated": "20261122171459"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -2953,7 +2942,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​。"
+					"Data": "​."
 				}
 			]
 		},
@@ -2977,7 +2966,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-ct287sb",
-				"updated": "20261122113000"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -2991,7 +2980,7 @@
 			"Type": "NodeBlockquote",
 			"Properties": {
 				"id": "20261122113000-kacfvw6",
-				"updated": "20261122113000"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -3003,12 +2992,21 @@
 					"Type": "NodeParagraph",
 					"Properties": {
 						"id": "20261122113000-h3jpndj",
-						"updated": "20261122113000"
+						"updated": "20261201155052"
 					},
 					"Children": [
 						{
 							"Type": "NodeText",
-							"Data": "Обратите внимание: это не ссылка на блок контента, а блок цитаты (Blockquote)."
+							"Data": "Чтобы оформить цитату, в начале пустого абзаца введите "
+						},
+						{
+							"Type": "NodeTextMark",
+							"TextMarkType": "code",
+							"TextMarkTextContent": ">"
+						},
+						{
+							"Type": "NodeText",
+							"Data": " и пробел, а затем текст цитаты."
 						}
 					]
 				}
@@ -3019,7 +3017,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-sf9n51g",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -3031,11 +3029,11 @@
 					"TextMarkType": "block-ref",
 					"TextMarkBlockRefID": "20261122113000-3k8jrtp",
 					"TextMarkBlockRefSubtype": "s",
-					"TextMarkTextContent": "Контейнерный блок"
+					"TextMarkTextContent": "контейнерным блоком"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。"
+					"Data": "."
 				}
 			]
 		},
@@ -3045,7 +3043,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-8lsfptd",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -3059,10 +3057,10 @@
 			"Type": "NodeCallout",
 			"Properties": {
 				"id": "20261122113000-yojzfku",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"CalloutType": "IMPORTANT",
-			"CalloutTitle": "Important",
+			"CalloutTitle": "Важно",
 			"CalloutIcon": "❗",
 			"Children": [
 				{
@@ -3086,7 +3084,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-fwgbgtg",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -3098,11 +3096,25 @@
 					"TextMarkType": "block-ref",
 					"TextMarkBlockRefID": "20261122113000-3k8jrtp",
 					"TextMarkBlockRefSubtype": "s",
-					"TextMarkTextContent": "Контейнерный блок"
+					"TextMarkTextContent": "контейнерным блоком"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。"
+					"Data": "."
+				}
+			]
+		},
+		{
+			"ID": "20261218005121-aca4lxt",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261218005121-aca4lxt",
+				"updated": "20261218005121"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Чтобы свернуть или развернуть блок на компьютере, наведите указатель на заголовок и нажмите на треугольник рядом со значком блока. На мобильном устройстве нажмите на стрелку справа в строке заголовка. В свёрнутом виде видны только значок и заголовок."
 				}
 			]
 		},
@@ -3111,7 +3123,7 @@
 			"Type": "NodeHeading",
 			"Properties": {
 				"id": "20261122113000-dtlfu70",
-				"updated": "20261122113000"
+				"updated": "20261128153038"
 			},
 			"HeadingLevel": 3,
 			"Children": [
@@ -3126,12 +3138,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-mje3jgj",
-				"updated": "20261122113000"
+				"updated": "20261128153026"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Блок вкладок группирует содержимое: клик по заголовку переключает вкладку, перетаскивание меняет порядок, двойной клик переименовывает."
+					"Data": "Вкладки группируют содержимое: щелчок по заголовку переключает вкладку, перетаскивание меняет порядок, двойной щелчок переименовывает. Чтобы переключить вкладку при перетаскивании блока, задержитесь над её заголовком. Вкладки располагаются сверху или слева. При редактировании выбор сохраняется и синхронизируется; документ с блокировкой редактирования запоминает позицию чтения локально, не меняя вкладку по умолчанию."
 				}
 			]
 		},
@@ -3187,7 +3199,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Нажмите на вторую вкладку, чтобы увидеть это содержимое."
+									"Data": "Это содержимое второй вкладки."
 								}
 							]
 						}
@@ -3201,7 +3213,7 @@
 			"Type": "NodeHeading",
 			"Properties": {
 				"id": "20261122113000-bz5d35v",
-				"updated": "20261122113000"
+				"updated": "20261128153038"
 			},
 			"Children": [
 				{
@@ -3216,12 +3228,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-akm2932",
-				"updated": "20261122113000"
+				"updated": "20261128153026"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Элемент вкладки содержит заголовок и тело, поддерживает вложенное содержимое и ссылки на блоки. В меню маркера блока выберите "
+					"Data": "У каждой вкладки есть заголовок и содержимое. В меню по косой черте в заголовке или через плюс на телефоне можно вставить изображение, прикрепить файл или создать документ со ссылкой на него. Для переключения режима задач всей группы выберите в меню значка блока "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -3239,7 +3251,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": ", чтобы переключить режим задач для всей группы."
+					"Data": "."
 				}
 			]
 		},
@@ -3249,7 +3261,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-ge54y6e",
-				"updated": "20261122113000"
+				"updated": "20261128153038"
 			},
 			"Children": [
 				{
@@ -3263,23 +3275,23 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-5t0mw3u",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Суперблок является "
+					"Data": "Суперблок служит "
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "block-ref",
 					"TextMarkBlockRefID": "20261122113000-3k8jrtp",
 					"TextMarkBlockRefSubtype": "s",
-					"TextMarkTextContent": "Контейнерный блок"
+					"TextMarkTextContent": "контейнерным блоком"
 				},
 				{
 					"Type": "NodeText",
-					"Data": ". Он используется для объединения последовательных блоков в документе и для горизонтальной вёрстки."
+					"Data": " для соседних блоков. Например, он позволяет расположить изображение и пояснение к нему рядом."
 				}
 			]
 		},
@@ -3289,7 +3301,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20261122113000-x64gvch",
-				"updated": "20261122113000"
+				"updated": "20261128153038"
 			},
 			"Children": [
 				{
@@ -3301,7 +3313,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-asfepbc",
-						"updated": "20261122113000"
+						"updated": "20261128153038"
 					},
 					"Children": [
 						{
@@ -3309,12 +3321,12 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-gfobeth",
-								"updated": "20261122113000"
+								"updated": "20261128153026"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "После ввода "
+									"Data": "Введите "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -3323,7 +3335,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": ", выберите "
+									"Data": " и выберите "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -3341,7 +3353,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": ", чтобы создать горизонтальную или вертикальную компоновку с двумя пустыми абзацами."
+									"Data": ", чтобы расположить два пустых абзаца рядом или друг под другом. На телефоне эти команды есть и на панели вставки над клавиатурой"
 								}
 							]
 						}
@@ -3356,7 +3368,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-pvv4k4b",
-						"updated": "20261122113000"
+						"updated": "20261128153038"
 					},
 					"Children": [
 						{
@@ -3364,12 +3376,12 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-vumm4k7",
-								"updated": "20261122113000"
+								"updated": "20261128153301"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "В меню маркера суперблока выберите "
+									"Data": "Чтобы добавить столбец с левого или правого края, в меню значка блока выберите "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -3405,7 +3417,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": ", чтобы добавить пустые абзацы по краям горизонтальной компоновки."
+									"Data": ". В вертикальной раскладке соответствующие команды добавляют пустой блок сверху или снизу"
 								}
 							]
 						}
@@ -3420,7 +3432,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-58xfvlx",
-						"updated": "20261122113000"
+						"updated": "20261128153038"
 					},
 					"Children": [
 						{
@@ -3428,12 +3440,12 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-h9bgw2c",
-								"updated": "20261122113000"
+								"updated": "20261128153026"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "В меню прямого дочернего блока вертикального суперблока выберите "
+									"Data": "Чтобы разбить на два столбца только одну строку вертикального суперблока, откройте меню значка этого блока и выберите "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -3451,7 +3463,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": ", чтобы объединить текущий блок и новый пустой абзац во внутренний горизонтальный суперблок."
+									"Data": ". Рядом появится пустой абзац. Остальные строки сохранят своё расположение"
 								}
 							]
 						}
@@ -3465,12 +3477,12 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-4dbzt20",
-				"updated": "20261122113000"
+				"updated": "20261217152720"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "блоков документов"
+					"Data": "Блок документа"
 				}
 			]
 		},
@@ -3479,7 +3491,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-bksodp8",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -3491,25 +3503,11 @@
 					"TextMarkType": "block-ref",
 					"TextMarkBlockRefID": "20261122113000-3k8jrtp",
 					"TextMarkBlockRefSubtype": "s",
-					"TextMarkTextContent": "Контейнерный блок"
+					"TextMarkTextContent": "контейнерным блоком"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。"
-				}
-			]
-		},
-		{
-			"ID": "20261122113000-vhhc3fi",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261122113000-vhhc3fi",
-				"updated": "20261122113000"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Заголовок документа по умолчанию может содержать прямой слэш / без дополнительных настроек."
+					"Data": "."
 				}
 			]
 		},
@@ -3518,68 +3516,21 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-8hx8kee",
-				"updated": "20261122113000"
+				"updated": "20261128153026"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Заголовок документа поддерживает все встроенные строчные элементы, включая стили текста, изображения, гиперссылки, теги, ссылки на блоки, строчные формулы, примечания и ссылки на аннотации файлов."
-				}
-			]
-		},
-		{
-			"ID": "20261122113000-j8pvedt",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261122113000-j8pvedt",
-				"updated": "20261122113000"
-			},
-			"Children": [
+					"Data": "В название можно добавить изображения, ссылки, теги, ссылки на блоки, формулы, примечания и ссылки на аннотации к файлам. Текст можно форматировать. Правьте название над текстом документа или на верхней панели телефона. На компьютере можно также выбрать документ в дереве и нажать "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "F2"
+				},
 				{
 					"Type": "NodeText",
-					"Data": "Ссылки в заголовке относятся к блоку документа и отображаются в обратных ссылках цели."
-				}
-			]
-		},
-		{
-			"ID": "20261122113000-zk39m3z",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261122113000-zk39m3z",
-				"updated": "20261122113000"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "При преобразовании блока заголовка в документ его строчное содержимое полностью переносится в заголовок документа."
-				}
-			]
-		},
-		{
-			"ID": "20261122113000-cxyk7gv",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261122113000-cxyk7gv",
-				"updated": "20261122113000"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Название блокнота также может содержать слэш / в виде обычного текста."
-				}
-			]
-		},
-		{
-			"ID": "20261122113000-6y0i4q7",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261122113000-6y0i4q7",
-				"updated": "20261122113000"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Если заголовок изменён в другом редакторе, текущий ввод сохраняется."
+					"Data": ". Даже при блокировке правки текста документ можно переименовать."
 				}
 			]
 		},
@@ -3588,12 +3539,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-v9fmqg1",
-				"updated": "20261122113000"
+				"updated": "20261128153026"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "В редакторе заголовка "
+					"Data": "В заголовке клавиша "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -3602,30 +3553,74 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " переводит в основной текст, а "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Shift+Enter"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " вставляет перенос внутри заголовка."
+					"Data": " переводит курсор к тексту документа, а в диалоге переименования сохраняет новое название. В заголовке работают сочетания клавиш для форматирования текста. Добавить перенос строки или преобразовать заголовок в другой тип блока нельзя."
 				}
 			]
 		},
 		{
-			"ID": "20261122113000-wtnf79x",
+			"ID": "20261122113000-6y0i4q7",
 			"Type": "NodeParagraph",
 			"Properties": {
-				"id": "20261122113000-wtnf79x",
-				"updated": "20261122113000"
+				"id": "20261122113000-6y0i4q7",
+				"updated": "20261128153026"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Отображаемый путь предназначен для чтения; для точной адресации документа используйте ссылки на документы или блоки."
+					"Data": "Если другой редактор изменил заголовок, ваш ввод сохраняется. Сначала просмотрите последнее название, затем решите, сохранять ли своё поверх него. Если доступно копирование форматированного текста, можно скопировать черновик и загрузить последнее название."
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-j8pvedt",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-j8pvedt",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Ссылки в заголовке принадлежат блоку документа и появляются в обратных ссылках цели; открытие такой обратной ссылки приводит в редактор заголовка. Динамический текст следует за целью, а циклические ссылки используют стабильный локальный текст, предотвращая бесконечное увеличение заголовка."
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-zk39m3z",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-zk39m3z",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Преобразование заголовка в документ сохраняет всё строчное содержимое в названии; обратное преобразование возвращает его в блок заголовка. Существующие абзацы тела сохраняются, даже если повторяют название."
+				}
+			]
+		},
+		{
+			"ID": "20261128153026-yw1b61h",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128153026-yw1b61h",
+				"updated": "20261217152720"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Подробности о копировании и отображении названий см. в разделе "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20261128153026-0a0kvwz",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "Справка по заголовку: копирование и отображение"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "."
 				}
 			]
 		},
@@ -3634,7 +3629,7 @@
 			"Type": "NodeHeading",
 			"Properties": {
 				"id": "20261122113000-448lp3a",
-				"updated": "20261122113000"
+				"updated": "20261128153038"
 			},
 			"Children": [
 				{
@@ -3649,7 +3644,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-mr6i0kf",
-				"updated": "20261122113000"
+				"updated": "20261128153026"
 			},
 			"Children": [
 				{
@@ -3661,11 +3656,15 @@
 					"TextMarkType": "block-ref",
 					"TextMarkBlockRefID": "20261122113000-maoruzg",
 					"TextMarkBlockRefSubtype": "s",
-					"TextMarkTextContent": "плагинами"
+					"TextMarkTextContent": "плагин"
 				},
 				{
 					"Type": "NodeText",
 					"Data": "; если плагин недоступен, отображается сохранённое исходное содержимое."
+				},
+				{
+					"Type": "NodeText",
+					"Data": " При отсутствии поддержки отображения в текущей среде также показывается исходное содержимое. Отключение плагина не удаляет содержимое автоматически."
 				}
 			]
 		},
@@ -3675,7 +3674,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20261122113000-3k8jrtp",
-				"updated": "20261122113000"
+				"updated": "20261126195512"
 			},
 			"Children": [
 				{
@@ -3708,7 +3707,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20261122113000-vim1678",
-				"updated": "20261122113000"
+				"updated": "20261126195512"
 			},
 			"Children": [
 				{
@@ -3720,7 +3719,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-a9cmfkf",
-						"updated": "20261122113000"
+						"updated": "20261126172446"
 					},
 					"Children": [
 						{
@@ -3728,24 +3727,20 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-zt1ly2i",
-								"updated": "20261122113000"
+								"updated": "20261126172446"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Список"
+									"Data": "Блок списка"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "блок: может содержать только "
+									"Data": ": может содержать только "
 								},
 								{
 									"Type": "NodeText",
-									"Data": "Элемент списка"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "Блок "
+									"Data": "блоки элементов списка"
 								}
 							]
 						}
@@ -3760,7 +3755,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-zxenhzu",
-						"updated": "20261122113000"
+						"updated": "20261126195512"
 					},
 					"Children": [
 						{
@@ -3768,16 +3763,12 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-dy26b2o",
-								"updated": "20261122113000"
+								"updated": "20261126195512"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Элемент списка"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "блок: может содержать любые блоки, кроме блоков документов"
+									"Data": "Блок элемента списка может содержать любые блоки, кроме блоков документов"
 								}
 							]
 						}
@@ -3880,7 +3871,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-y2qbzua",
-						"updated": "20261122113000"
+						"updated": "20261126150544"
 					},
 					"Children": [
 						{
@@ -3888,12 +3879,12 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-2sjw2zm",
-								"updated": "20261122113000"
+								"updated": "20261126150544"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "блоков документов"
+									"Data": "Блок документа"
 								},
 								{
 									"Type": "NodeText",
@@ -4018,6 +4009,229 @@
 							]
 						}
 					]
+				}
+			]
+		},
+		{
+			"ID": "20261128153026-d99p7ou",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128153026-d99p7ou",
+				"updated": "20261201172039"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Справка по таблице: размеры и отображение"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261122113000-n95eghm",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-n95eghm",
+				"updated": "20261128153038"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Чтобы при прокрутке видеть первый столбец, в меню значка блока выберите "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Блок таблицы"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Закрепить столбец заголовка"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". Чтобы закрепить и заголовок, включите "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Закрепить строку заголовка"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". Если окно слишком узкое, первый столбец прокручивается вместе с таблицей. Это относится и к ячейкам, объединённым через границу первого столбца. Параметры "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Фон строки заголовка"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " и "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Фон столбца заголовка"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " переключают фон и полужирное начертание."
+				}
+			]
+		},
+		{
+			"ID": "20261127165000-f22d1bd",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261127165000-f22d1bd",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Чтобы ограничить высоту таблицы, в меню значка блока выберите "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Высота"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " и задайте число пикселей или процент высоты окна. При выборе "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "По умолчанию"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " обычная таблица растягивается по содержимому, а таблица с закреплённой строкой заголовка возвращается к стандартной высоте с прокруткой."
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-pfuqsdb",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-pfuqsdb",
+				"updated": "20261201172039"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Потяните нижнюю границу строки, чтобы задать её минимальную высоту. На телефоне сначала коснитесь границы, затем потяните за маркер. Строка растянется, если текст не поместится. Чтобы снять ограничение, выделите строку и выберите "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Автоподбор высоты строки"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". При экспорте в обычный Markdown высота строк может не сохраниться."
+				}
+			]
+		},
+		{
+			"ID": "20261128153026-0a0kvwz",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128153026-0a0kvwz",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Справка по заголовку: копирование и отображение"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261122113000-vhhc3fi",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-vhhc3fi",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Косая черта в названии не создаёт вложенный документ. Документ "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "A/B"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " отличается от документа B внутри A. При копировании сохраняется оформление названия и добавляется пометка о копии. Пустые названия и названия скопированных вместе с документом поддокументов не меняются."
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-cxyk7gv",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-cxyk7gv",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Имя блокнота может содержать буквальный / и остаётся обычным текстом. Слэш не создаёт иерархию. При экспорте формируется допустимое для файловой системы имя без изменения сохранённого названия."
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-wtnf79x",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-wtnf79x",
+				"updated": "20261128153038"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Для перехода к конкретному документу используйте ссылку на документ или блок. В отображаемом пути косая черта может быть частью названия или разделителем уровней."
+				}
+			]
+		},
+		{
+			"ID": "20261128153026-uxqbppc",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128153026-uxqbppc",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Дерево документов, вкладки и настольный список вкладок показывают стили и изображения заголовка; заголовок окна и цепочка навигации используют обычный текст. При включённых документах блокнотов переименование блокнота редактирует полный заголовок. Имя блокнота следует его текстовому представлению, включая альтернативный текст изображений."
+				}
+			]
+		},
+		{
+			"ID": "20261128153026-mo0pbp7",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128153026-mo0pbp7",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "При вставке в название блоки разделяются пробелами. Ссылки и оформление текста сохраняются, уровни заголовков удаляются, а маркеры задач становятся обычным текстом. Переносы строк с веб-страниц тоже заменяются пробелами. Основное поле базы данных допускает переносы строк даже при привязке к документу. Редактирование поля и названия документа — разные операции."
 				}
 			]
 		}

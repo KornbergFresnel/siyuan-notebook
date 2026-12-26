@@ -6,7 +6,7 @@ import * as path from "node:path";
 import {test} from "node:test";
 import {promisify} from "node:util";
 import {pathToFileURL} from "node:url";
-import {ScriptTarget, transpileModule} from "typescript";
+import {ScriptTarget, transpileModule} from "../testSupport/typescript.mjs";
 import {isExternalMarkdownLink, isMarkdownDisplayResource, isRelativeMarkdownResource} from "./resourcePolicy";
 
 test("Markdown resource policy accepts only relative inputs and same-session display resources", () => {
@@ -47,7 +47,7 @@ const browserCases = async (cdn: string, lutePath: string, imagesOrigin: string)
     const policy = api.createMarkdownResourcePolicy(document);
     for (const [destination, visible] of [["https://example.com/path?q=a&b=c#part", true], ["http://example.com/", true],
         ["mailto:test@example.com", true], ["javascript:alert(1)", false], ["data:text/html,test", false],
-        ["file:///private.md", false], ["https://example.com/a\nb", false]] as const) {
+        ["file:///private.md", false], ["siyuan://blocks/20201225220955-f8lsff2", false], ["https://example.com/a\nb", false]] as const) {
         const original = document.createElement("a");
         original.setAttribute("href", destination);
         original.setAttribute("ping", "https://invalid.example/track");
@@ -66,6 +66,94 @@ const browserCases = async (cdn: string, lutePath: string, imagesOrigin: string)
     resource.innerHTML = policy.sanitize('<link href="https://invalid.example/style.css" rel="stylesheet">');
     check.equal(resource.content.querySelector("link"), null, "the href exception applies only to anchors");
     policy.destroy();
+    {
+        const element = document.createElement("div");
+        document.body.append(element);
+        const editor = await api.createMarkdownEditor({element, initialValue: "", mode: "ir", cdn, lutePath, onEdit() {}});
+        editor.focus();
+        await require("electron").ipcRenderer.invoke("markdown-undo-input", " ");
+        check.equal(element.querySelector(".vditor-ir .vditor-reset").textContent, " ", "IR preserves the first space");
+        await require("electron").ipcRenderer.invoke("markdown-undo-input", "   ");
+        await require("electron").ipcRenderer.invoke("markdown-undo-input", "code");
+        await tick();
+        check.equal(editor.flush().content, "```\ncode\n```\n", "four spaces start an indented code block");
+        editor.setMode("wysiwyg");
+        editor.setValue("- `src/auth.ts`\n");
+        const code = element.querySelector(".vditor-wysiwyg li code");
+        check.ok(code);
+        const style = getComputedStyle(code);
+        check.ok(parseFloat(style.paddingLeft) > 0 && style.paddingLeft === style.paddingRight, "inline code has horizontal padding");
+        editor.destroy();
+        element.remove();
+    }
+    for (const mode of ["ir", "wysiwyg"] as const) {
+        const element = document.createElement("div");
+        document.body.append(element);
+        const initialValue = "$1.5\\times10^7$ 和 $10^5$，$x^2$\n";
+        const editor = await api.createMarkdownEditor({element, initialValue, mode, cdn, lutePath, onEdit() {}});
+        const surface = element.querySelector(".vditor-" + mode);
+        await waitFor(() => !!surface.querySelector("[data-math]"), "inline math renders in " + mode);
+        check.deepEqual(Array.from(surface.querySelectorAll("[data-math]"), item => item.getAttribute("data-math")),
+            ["1.5\\times10^7", "10^5", "x^2"], mode);
+        check.equal(surface.querySelector(".vditor-reset--error"), null);
+        check.equal(editor.flush().content, initialValue);
+        editor.destroy();
+        element.remove();
+    }
+    for (const mode of ["ir", "wysiwyg"] as const) {
+        const blockID = "20201225220955-f8lsff2";
+        const initialValue = "[SiYuan help](siyuan://blocks/" + blockID + ")\n";
+        const opened: string[] = [];
+        const external: string[] = [];
+        const element = document.createElement("div");
+        document.body.append(element);
+        const editor = await api.createMarkdownEditor({element, initialValue, mode, cdn, lutePath, onEdit() {},
+            onBlockLink: id => opened.push(id), onLink: url => external.push(url)});
+        const link = element.querySelector(mode === "ir" ? '.vditor-ir [data-type="a"]' : ".vditor-wysiwyg a");
+        check.ok(link, "renders the block link in " + mode);
+        editor.focus();
+        link.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true, ...primaryModifier}));
+        check.deepEqual(opened, [blockID], mode);
+        check.deepEqual(external, []);
+        check.equal(editor.flush().content, initialValue);
+        editor.destroy(); element.remove();
+    }
+    for (const mode of ["ir", "wysiwyg"] as const) {
+        const element = document.createElement("div");
+        document.body.append(element);
+        const text = "code text with horizontal overflow ".repeat(40) + "\n\nfirst line\nsecond line\nlast line";
+        const initialValue = "```text\n" + text + "\n```\n\nFollowing paragraph\n";
+        const editor = await api.createMarkdownEditor({element, initialValue, mode, cdn, lutePath, onEdit: () => {}});
+        const surface = element.querySelector<HTMLElement>(`.vditor-${mode} pre[contenteditable="true"]`);
+        const code = surface.querySelector<HTMLElement>('[data-type="code-block"] > pre > code');
+        const selection = getSelection();
+        const snapshot = () => [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset,
+            selection.getRangeAt(0).toString()];
+        const ipc = require("electron").ipcRenderer;
+        const copied: string[] = [];
+        surface.addEventListener("copy", event => copied.push(event.clipboardData.getData("text/plain")));
+        editor.focus();
+        selection.setBaseAndExtent(code.firstChild, 2, code.firstChild, 2);
+        await ipc.invoke("markdown-copy-shortcut", "a");
+        check.equal(selection.getRangeAt(0).toString(), text + "\n", `code block select all in ${mode}`);
+        await new Promise(resolve => setTimeout(resolve, 350));
+        let mutations = 0;
+        const observer = new MutationObserver(records => {mutations += records.length;});
+        observer.observe(code, {childList: true, characterData: true, subtree: true});
+        const before = snapshot();
+        for (let attempt = 0; attempt < 3; attempt++) {
+            await ipc.invoke("markdown-copy-shortcut", "c");
+            await tick();
+            check.deepEqual(snapshot(), before, `copy preserves selection endpoints in ${mode}`);
+            check.equal(copied.length, attempt + 1, `copy event is delivered in ${mode}`);
+            check.equal(copied.at(-1).trimEnd(), text, `full selection is copied in ${mode}`);
+        }
+        check.equal(mutations, 0, `copy does not mutate the selected code DOM in ${mode}`);
+        check.deepEqual(editor.flush(), {content: initialValue, edited: false, composing: false});
+        observer.disconnect();
+        editor.destroy();
+        element.remove();
+    }
     for (const mobile of [false, true]) {
         const element = document.createElement("div");
         element.style.height = "360px";
@@ -104,6 +192,40 @@ const browserCases = async (cdn: string, lutePath: string, imagesOrigin: string)
             editor.setMode(mode);
             check.ok(editor.flush().content.includes(`[Edited link](${nextDestination} "Title")`), `link edits survive ${mode}`);
         }
+        editor.destroy(); element.remove();
+    }
+    {
+        const element = document.createElement("div");
+        document.body.append(element);
+        const editor = await api.createMarkdownEditor({element, initialValue: "", mode: "ir", cdn, lutePath, onEdit: () => {}});
+        const surface = element.querySelector<HTMLElement>(".vditor-ir .vditor-reset");
+        const url = "https://example.com/path";
+        editor.focus();
+        await require("electron").ipcRenderer.invoke("markdown-undo-input", "[issue](");
+        const clipboardData = new DataTransfer();
+        clipboardData.setData("text/plain", url);
+        surface.dispatchEvent(new ClipboardEvent("paste", {clipboardData, bubbles: true, cancelable: true}));
+        check.equal(surface.textContent.replace(/[\u200b\r\n]/g, ""), "[issue](" + url);
+        await require("electron").ipcRenderer.invoke("markdown-undo-input", ")");
+        check.equal(editor.flush().content.trimEnd(), "[issue](" + url + ")");
+        editor.destroy(); element.remove();
+    }
+    {
+        const element = document.createElement("div");
+        document.body.append(element);
+        const editor = await api.createMarkdownEditor({element, initialValue: "[Above](https://example.com)\n\n## 2\n\nBelow\n",
+            mode: "wysiwyg", cdn, lutePath, onEdit: () => {}});
+        const surface = element.querySelector<HTMLElement>(".vditor-wysiwyg .vditor-reset");
+        editor.focus();
+        const range = document.createRange();
+        range.selectNodeContents(surface.querySelector("h2"));
+        getSelection().removeAllRanges(); getSelection().addRange(range);
+        surface.dispatchEvent(new KeyboardEvent("keydown", {key: "Backspace", bubbles: true, cancelable: true}));
+        const blocks = Array.from(surface.children);
+        check.deepEqual(blocks.map(block => block.tagName), ["P", "P", "P"]);
+        check.ok(blocks[1].contains(getSelection().anchorNode));
+        await require("electron").ipcRenderer.invoke("markdown-undo-input", "Body");
+        check.equal(editor.flush().content, "[Above](https://example.com)\n\nBody\n\nBelow\n");
         editor.destroy(); element.remove();
     }
     for (const mode of ["ir", "wysiwyg", "sv"] as const) {
@@ -759,7 +881,7 @@ const browserCases = async (cdn: string, lutePath: string, imagesOrigin: string)
     return "Markdown editor DOM cases passed";
 };
 
-test("Vditor 4.0.2-alpha.11 adapter preserves content and isolates programmatic, input, composition and preview events", {
+test("Vditor 4.0.2-alpha.17 adapter preserves content and isolates programmatic, input, composition and preview events", {
     skip: process.platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY,
     timeout: 45000,
 }, async () => {
@@ -767,7 +889,7 @@ test("Vditor 4.0.2-alpha.11 adapter preserves content and isolates programmatic,
     const compile = (name: string) => transpileModule(readFileSync(path.join(__dirname, name), "utf8")
         .replace(/^import [\s\S]*?;\r?\n/gm, "").replace(/^export /gm, "")
         .replace('require("vditor")', "globalThis.Vditor"), {compilerOptions: {target: ScriptTarget.ES2022}}).outputText;
-    const bundle = compile("identity.ts") + "\n" + compile("limits.ts") + "\n" + compile("resourcePolicy.ts") + "\n" + compile("link.ts") + "\n" + compile("panelAnimation.ts") + "\n" + compile("editor.ts") +
+    const bundle = compile("identity.ts") + "\n" + compile("limits.ts") + "\n" + compile("resourcePolicy.ts") + "\n" + compile("link.ts") + "\n" + compile("../util/nodeID.ts") + "\n" + compile("panelAnimation.ts") + "\n" + compile("../protyle/util/addScript.ts") + "\n" + compile("diagramPreview.ts") + "\n" + compile("editor.ts") +
         "\nwindow.MarkdownEditorTest = {createMarkdownEditor, createMarkdownResourcePolicy};";
     const html = path.join(temporary, "index.html");
     writeFileSync(html, '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" ' +
@@ -795,6 +917,13 @@ app.whenReady().then(async () => {
     const imagesOrigin = "http://127.0.0.1:"+server.address().port;
     const win = new BrowserWindow({show:false, width:1000, height:720, webPreferences:{nodeIntegration:true, contextIsolation:false, offscreen:true}});
     ipcMain.handle("markdown-undo-input", (_event, text) => win.webContents.debugger.sendCommand("Input.insertText", {text}));
+    ipcMain.handle("markdown-copy-shortcut", async (_event, key) => {
+        const modifiers = process.platform === "darwin" ? 4 : 2;
+        const event = {key, code: "Key" + key.toUpperCase(), windowsVirtualKeyCode: key.toUpperCase().charCodeAt(0), modifiers};
+        await win.webContents.debugger.sendCommand("Input.dispatchKeyEvent", {...event, type:"rawKeyDown",
+            commands: key === "c" ? ["Copy"] : []});
+        await win.webContents.debugger.sendCommand("Input.dispatchKeyEvent", {...event, type:"keyUp"});
+    });
     ipcMain.handle("markdown-reduced-motion", (_event, reduced) => win.webContents.debugger.sendCommand("Emulation.setEmulatedMedia",
         {features:[{name:"prefers-reduced-motion",value:reduced ? "reduce" : "no-preference"}]}));
     const external = [];

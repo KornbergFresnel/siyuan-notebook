@@ -19,7 +19,7 @@ func RenderAttributeViewTable(attrView *av.AttributeView, view *av.View, query s
 func renderAttributeViewTable(attrView *av.AttributeView, view *av.View, query string, depth *int,
 	cachedAttrViews map[string]*av.AttributeView, ignoreRows, deferTemplateValues bool,
 	renderContext *AttributeViewRenderContext) (ret *av.Table) {
-	if !ignoreRows && !deferTemplateValues && view.LayoutType != av.LayoutTypeCalendar {
+	if !ignoreRows && !deferTemplateValues && view.LayoutType != av.LayoutTypeCalendar && view.LayoutType != av.LayoutTypeChart {
 		viewable := attrView.RenderedViewables[view.ID]
 		if nil != viewable {
 			if ret = av.TableFromViewable(viewable); nil != ret {
@@ -77,10 +77,10 @@ func renderAttributeViewTable(attrView *av.AttributeView, view *av.View, query s
 		return
 	}
 
-	rowsValues := generateAttrViewItems(attrView, view) // 生成行
-	historical := renderContext.HistoricalAttributeViewID != "" && renderContext.HistoricalAttributeViewID == attrView.ID
-	if !historical {
-		filterNotFoundAttrViewItems(rowsValues) // 实时视图过滤不存在的绑定块，历史源保留当时的条目身份。
+	rowsValues := generateAttrViewItems(attrView, view)
+	var ialIDs []string
+	if !renderContext.isHistoricalAttributeView(attrView.ID) {
+		ialIDs = prepareAttributeViewItems(attrView, rowsValues, renderContext)
 	}
 
 	// 生成行单元格
@@ -129,14 +129,6 @@ func renderAttributeViewTable(attrView *av.AttributeView, view *av.View, query s
 	// 回填补全数据
 	fillAttributeViewKeyValues(attrView, ret)
 
-	// 批量获取块属性以提升性能
-	var ialIDs []string
-	for _, row := range ret.Rows {
-		blockVal := row.GetBlockValue()
-		if !historical && nil != blockVal && !blockVal.IsDetached {
-			ialIDs = append(ialIDs, blockVal.Block.ID)
-		}
-	}
 	ials := BatchGetBlockAttrs(ialIDs)
 
 	// 渲染自动生成的字段值，比如关联、汇总、创建时间和更新时间

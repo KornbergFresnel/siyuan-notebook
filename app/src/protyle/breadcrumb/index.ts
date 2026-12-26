@@ -6,11 +6,12 @@ import {getIconByType} from "../../editor/getIcon";
 import {fetchPost, fetchSyncPost} from "../../util/fetch";
 import {Constants} from "../../constants";
 import {MenuItem} from "../../menus/Menu";
-import {net2LocalAssets, updateReadonly} from "./action";
+import {net2LocalAssets, optimizeTypography, updateReadonly} from "./action";
 import {openFileAttr} from "../../menus/commonMenuItem";
 import {toggleEditMode} from "../util/toggleEditMode";
 import {RecordMedia, RecordMediaInputEndedError} from "../util/RecordMedia";
 import {hideMessage, showMessage} from "../../dialog/message";
+import {renderMessageAction} from "../../dialog/messageAction";
 import {uploadFiles} from "../upload";
 import {hasClosestBlock, hasTopClosestByClassName, isInEmbedBlock} from "../util/hasClosest";
 import {needSubscribe} from "../../util/needSubscribe";
@@ -27,7 +28,6 @@ import {ipcRenderer} from "electron";
 /// #endif
 import {onGet} from "../util/onGet";
 import {hasUnloadedDocumentBlocks} from "../util/documentRange";
-import {hideElements} from "../ui/hideElements";
 import {reloadProtyle} from "../util/reload";
 import {Menu} from "../../plugin/Menu";
 import {getNoContainerElement} from "../wysiwyg/getBlock";
@@ -40,7 +40,8 @@ import {getBreadcrumbCustomIcon} from "./icon";
 import {listIndent, listOutdent} from "../wysiwyg/list";
 import {improveBreadcrumbAppearance} from "./appearance";
 import {getCloudURL} from "../../config/util/about";
-import {decodeHTML, escapeAttr, escapeAriaLabel, escapeHtml, escapeSearchHighlight} from "../../util/escape";
+import {escapeAttr, escapeAriaLabel} from "../../util/escape";
+import {breadcrumbItemContents} from "./item";
 import {refreshUndoButtons} from "../undo/globalUndo";
 import {getAllEditor} from "../../layout/getAll";
 import {genEmbedStatTip, type IBlockStat, type IEmbedStat} from "../../layout/status";
@@ -113,7 +114,7 @@ export class Breadcrumb {
         }
         /// #endif
         element.innerHTML = `${isMobile() ?
-            `<button class="protyle-breadcrumb__icon" data-type="mobile-menu">${window.siyuan.languages.breadcrumb}</button>` :
+            `<button type="button" class="protyle-breadcrumb__toggle" data-type="mobile-menu"><span class="protyle-breadcrumb__icon">${window.siyuan.languages.breadcrumb}</span></button>` :
             '<div class="protyle-breadcrumb__bar"></div>'}
 <span class="protyle-breadcrumb__space"></span>
 <div class="protyle-breadcrumb__plugin protyle-breadcrumb__actions">
@@ -695,9 +696,7 @@ ${isMobile() ? `<button class="${menuButtonClass}" data-type="command-panel" dat
             showMessage(error instanceof RecordMediaInputEndedError ?
                 window.siyuan.languages.recordInterrupted : window.siyuan.languages["record-tip"]);
         };
-        this.messageId = showMessage(`<div class="fn__flex fn__flex-wrap">
-<span class="fn__flex-center">${window.siyuan.languages.recording}</span><span class="fn__space"></span>
-<button class="b3-button b3-button--white">${window.siyuan.languages.endRecord}</button></div>`, -1);
+        this.messageId = showMessage(renderMessageAction(window.siyuan.languages.recording, window.siyuan.languages.endRecord), -1);
         document.querySelector(`#message [data-id="${this.messageId}"] button`).addEventListener("click", () => {
             this.stopRecord(protyle);
         });
@@ -773,9 +772,7 @@ ${isMobile() ? `<button class="${menuButtonClass}" data-type="command-panel" dat
         if (!this.pendingRecordFiles.has(file)) {
             return;
         }
-        const messageId = showMessage(`<div class="fn__flex fn__flex-wrap">
-<span class="fn__flex-center">${window.siyuan.languages.uploadError}</span><span class="fn__space"></span>
-<button class="b3-button b3-button--white">${window.siyuan.languages.retry}</button></div>`, -1);
+        const messageId = showMessage(renderMessageAction(window.siyuan.languages.uploadError, window.siyuan.languages.retry), -1);
         this.recordUploadMessageIds.set(file, messageId);
         document.querySelector(`#message [data-id="${messageId}"] button`)?.addEventListener("click", () => {
             this.uploadRecord(protyle, file, rootID);
@@ -1070,7 +1067,8 @@ ${isMobile() ? `<button class="${menuButtonClass}" data-type="command-panel" dat
                             click() {
                                 if (!needSubscribe()) {
                                     confirmDialog({
-                                        title: "📦 " + window.siyuan.languages.uploadAssets2CDN,
+                                        titleIcon: "iconUpload",
+                                        title: window.siyuan.languages.uploadAssets2CDN,
                                         text: window.siyuan.languages.uploadAssets2CDNConfirmTip,
                                         confirm: () => {
                                             fetchPost("/api/asset/uploadCloud", {id: protyle.block.id});
@@ -1089,7 +1087,8 @@ ${isMobile() ? `<button class="${menuButtonClass}" data-type="command-panel" dat
                                         return;
                                     }
                                     confirmDialog({
-                                        title: "🤩 " + window.siyuan.languages.share2Liandi,
+                                        titleIcon: "iconPublish",
+                                        title: window.siyuan.languages.share2Liandi,
                                         text: window.siyuan.languages.share2LiandiConfirmTip.replace("${accountServer}", getCloudURL("")),
                                         confirm: () => {
                                             fetchPost("/api/export/export2Liandi", {id: protyle.block.parentID});
@@ -1139,10 +1138,7 @@ ${isMobile() ? `<button class="${menuButtonClass}" data-type="command-panel" dat
                             accelerator: window.siyuan.config.keymap.editor.general.optimizeTypography.custom,
                             icon: "iconFormat",
                             click: () => {
-                                hideElements(["toolbar"], protyle);
-                                fetchPost("/api/format/autoSpace", {
-                                    id: protyle.block.rootID
-                                });
+                                void optimizeTypography(protyle);
                             }
                         }).element);
                     }
@@ -1368,23 +1364,27 @@ ${isMobile() ? `<button class="${menuButtonClass}" data-type="command-panel" dat
         }
         refreshUndoButtons(protyle);
         /// #if !MOBILE
-        let range: Range;
         let blockElement: Element;
         if (nodeElement &&
             !nodeElement.classList.contains("list")   // 列表 id 不会返回数据，因此不进行处理 https://github.com/siyuan-note/siyuan/issues/11685
         ) {
             blockElement = nodeElement;
-        } else if (getSelection().rangeCount > 0) {
-            range = getSelection().getRangeAt(0);
-            if (!protyle.wysiwyg.element.isEqualNode(range.startContainer) && !protyle.wysiwyg.element.contains(range.startContainer)) {
-                if (protyle.element.id === "searchPreview") {
-                    // https://github.com/siyuan-note/siyuan/issues/8807
-                    blockElement = hasClosestBlock(protyle.wysiwyg.element.querySelector('[data-type="search-mark"]')) as Element;
-                } else {
-                    blockElement = getNoContainerElement(protyle.wysiwyg.element.firstElementChild) || protyle.wysiwyg.element.firstElementChild;
+        } else {
+            const selection = getSelection();
+            const start = selection.rangeCount > 0 && selection.getRangeAt(0).startContainer;
+            const editor = protyle.wysiwyg.element;
+            if (start && editor.contains(start)) {
+                blockElement = hasClosestBlock(start) || undefined;
+            }
+            if (!blockElement && protyle.element.id === "searchPreview") {
+                // 预览首次渲染时高亮尚未就绪，先按搜索结果块定位。
+                const hit = protyle.highlight.ranges[protyle.highlight.rangeIndex]?.startContainer;
+                const mark = hit && hit !== editor && editor.contains(hit) ? hit : editor.querySelector(".search-mark--hl");
+                blockElement = hasClosestBlock(mark) || Array.from(editor.querySelectorAll(`[data-node-id="${protyle.block.id}"]`))
+                    .find(item => !isInEmbedBlock(item));
+                if (blockElement?.classList.contains("list")) {
+                    blockElement = getNoContainerElement(blockElement) || undefined;
                 }
-            } else {
-                blockElement = hasClosestBlock(range.startContainer) as Element;
             }
         }
         if (!blockElement) {
@@ -1448,20 +1448,13 @@ ${isMobile() ? `<button class="${menuButtonClass}" data-type="command-panel" dat
                     `data-node-id="${item.id}"${item.globalType ? ' data-global-type="document"' : ""}`;
                 const hideIcon = hideIcons && !!item.name?.trim();
                 const previewOnItem = hideIcon && item.globalType !== "notebook";
-                const customIcon = !hideIcon && global && getBreadcrumbCustomIcon(item.icon, "protyle-breadcrumb__graphic");
-                const icon = hideIcon ? "" : customIcon ? (item.globalType === "notebook" ? customIcon :
-                    `<span class="popover__block protyle-breadcrumb__graphic" data-id="${item.id}">${customIcon}</span>`) :
-                    item.globalType === "notebook" ?
-                    '<svg><use xlink:href="#iconNotebook"></use></svg>' :
-                    `<svg class="popover__block" data-id="${item.id}"><use xlink:href="#${getIconByType(item.type, item.subType)}"></use></svg>`;
                 if (index === 0 && !global && !protyle.options.render.breadcrumbDocName) {
                     html += `<span class="protyle-breadcrumb__item${isCurrent ? " protyle-breadcrumb__item--active" : ""}" data-node-id="${item.id}" role="button" tabindex="-1" aria-label="${escapeAriaLabel(item.name || (item.type === "NodeDocument" ? window.siyuan.languages._kernel[16] : window.siyuan.languages.untitled))}"${response.data.length === 1 ? ' style="max-width:none"' : ""}>
-    <svg class="popover__block" data-id="${item.id}"><use xlink:href="#${getIconByType(item.type, item.subType)}"></use></svg>
+    ${breadcrumbItemContents(item, {iconOnly: true, previewOnIcon: true})}
 </span>`;
                 } else {
                     html += `<span class="protyle-breadcrumb__item${isCurrent ? " protyle-breadcrumb__item--active" : ""}${previewOnItem ? " popover__block" : ""}" ${attributes}${previewOnItem ? ` data-id="${item.id}"` : ""} role="button" tabindex="-1" aria-label="${escapeAriaLabel(item.name || (item.type === "NodeDocument" ? window.siyuan.languages._kernel[16] : window.siyuan.languages.untitled))}"${(paths.length === 1 || index === 0) ? ' style="max-width:none"' : ""}>
-    ${icon}
-    ${item.name ? `<span class="protyle-breadcrumb__text" title="${escapeAttr(escapeHtml(decodeHTML(item.name)))}">${escapeSearchHighlight(item.name)}</span>` : ""}
+    ${breadcrumbItemContents(item, {hideIcon, customIcon: global, previewOnIcon: true})}
 </span>`;
                 }
                 if (index !== paths.length - 1) {

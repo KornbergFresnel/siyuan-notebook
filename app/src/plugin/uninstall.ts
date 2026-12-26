@@ -4,6 +4,8 @@ import {cancelPluginColorPickers} from "../colorPicker/owners";
 import {cancelPluginDatePickers} from "../datePicker/owners";
 /// #if !MOBILE
 import {getAllModels, getAllTabs} from "../layout/getAll";
+import {deactivateTabHistory} from "./tabHistory";
+import {updateNavigationButtons} from "../util/backForward";
 import {Custom} from "../layout/dock/Custom";
 import {resizeTopBar} from "../layout/util";
 import {setTabPosition} from "../layout/tabUtil";
@@ -12,6 +14,7 @@ import {Constants} from "../constants";
 import {setStorageVal} from "../protyle/util/compatibility";
 import {getAllEditor} from "../layout/getAll";
 import {unregisterCapability} from "../layout/dock/agent/frontendCapabilities";
+import {unregisterFlashcardV2PluginTypes} from "../card/flashcardV2Plugin";
 import {cancelAssetUploadsByPlugin} from "../protyle/upload/pluginEvent";
 import {removeBreadcrumbButtons} from "./breadcrumbButton";
 import {refreshDockCatalog} from "../config/entryVisibility/catalog";
@@ -81,6 +84,14 @@ export const destroyPluginByName = (app: App, name: string) => {
 };
 
 export const beginPluginTeardown = (plugin: Plugin) => {
+    /// #if !MOBILE
+    if (!isSettingsWindow()) {
+        runCleanup(plugin, "tab history", () => {
+            deactivateTabHistory(plugin);
+            updateNavigationButtons();
+        });
+    }
+    /// #endif
     cancelPluginColorPickers(plugin);
     cancelPluginDatePickers(plugin);
     runCleanup(plugin, "commands", () => unregisterPluginCommands(plugin));
@@ -118,6 +129,7 @@ export const destroyPlugin = (app: App, plugin: Plugin, isUninstall: boolean) =>
         plugin.agentCapabilities.forEach((capability) => runCleanup(plugin, "agent capability", () =>
             unregisterCapability(capability.id, capability.generation)));
     });
+    runCleanup(plugin, "flashcard type", () => unregisterFlashcardV2PluginTypes(plugin.name));
     /// #if !MOBILE
     // 移除状态栏元素。
     runCleanup(plugin, "status bar", () => {

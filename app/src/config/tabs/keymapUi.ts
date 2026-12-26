@@ -24,6 +24,18 @@ import type {App} from "../../index";
 import {CALLOUT_PRESETS} from "../../protyle/wysiwyg/calloutType";
 
 const getKeymapLabel = (key: string) => {
+    if (key === "riffCard") {
+        return window.siyuan.languages.flashcardReviewPreferredDeck;
+    }
+    if (key === "spaceRepetition") {
+        return window.siyuan.languages.keymapFlashcardReviewScope;
+    }
+    if (key === "flashcardReviewDocumentTree") {
+        return window.siyuan.languages.flashcardCustomReview;
+    }
+    if (key === "quickMakeCard") {
+        return window.siyuan.languages.configGroupCardCreation;
+    }
     const callout = CALLOUT_PRESETS.find(item => item.id === key);
     return callout ? `${window.siyuan.languages.callout} - ${callout.title}` : window.siyuan.languages[key];
 };
@@ -67,7 +79,8 @@ const bindKeymapToolbar = (root: HTMLElement) => {
     });
     root.querySelector("#keymapResetBtn")?.addEventListener("click", () => {
         confirmDialog({
-            title: "⚠️ " + window.siyuan.languages.reset,
+            titleIcon: "iconTriangleAlert",
+            title: window.siyuan.languages.reset,
             text: window.siyuan.languages.confirmReset,
             confirm: () => {
                 keymapSaveQueue = trackSettingSave(keymapSaveQueue.then(async () => {
@@ -286,7 +299,8 @@ const genKeymapItem = (keys: string) => {
             continue;
         }
         const item = config[key] ?? template[key];
-        html.push(genKeymapRowHtml(label, keys + Constants.ZWSP + key, item));
+        const description = key === "riffCard" ? window.siyuan.languages.keymapFlashcardReviewWorkspaceTip : undefined;
+        html.push(genKeymapRowHtml(label, keys + Constants.ZWSP + key, item, description));
     }
     return html.join("");
 };
@@ -378,7 +392,7 @@ const bindKeymapList = (root: HTMLElement) => {
         searchKeymapElement.dataset.keymap = "";
         resetKeymapList(keymapListElement);
     });
-    let recording: { row: HTMLElement; element: HTMLElement } | undefined;
+    let recording: {row: HTMLElement, element: HTMLElement, restoreFocusAfterSave: boolean} | undefined;
     const outsideRecording = (event: PointerEvent) => {
         if (recording && event.target !== recording.element &&
             !(event.target as HTMLElement).closest(".config-keymap__controls")) {
@@ -472,7 +486,9 @@ const bindKeymapList = (root: HTMLElement) => {
         } else if (type === "remove") {
             keys.splice(index, 1);
             saveRow(row, keys);
-            row.querySelector<HTMLButtonElement>('[data-type="add"]').focus();
+            if (event.detail === 0) {
+                row.querySelector<HTMLButtonElement>('[data-type="add"]').focus();
+            }
         } else if (type === "add") {
             const recorder = document.createElement("span");
             recorder.className = "config-keymap__key config-keymap__record";
@@ -481,7 +497,7 @@ const bindKeymapList = (root: HTMLElement) => {
             recorder.textContent = window.siyuan.languages.keymapRecording;
             recorder.setAttribute("aria-label", window.siyuan.languages.keymapRecording);
             row.querySelector(".config-keymap__bindings").append(recorder);
-            recording = {row, element: recorder};
+            recording = {row, element: recorder, restoreFocusAfterSave: event.detail === 0};
             document.addEventListener("pointerdown", outsideRecording, true);
             row.querySelector('[data-type="add"]').classList.add("config-keymap__action--active");
             sendUnregisterGlobalShortcut(window.siyuan.ws.app);
@@ -505,7 +521,7 @@ const bindKeymapList = (root: HTMLElement) => {
         if (!hotkey || ["⌘", "⇧", "⌥", "⌃"].includes(hotkey.at(-1))) {
             return;
         }
-        const {row, element} = recording;
+        const {row, element, restoreFocusAfterSave} = recording;
         const path = row.dataset.key.split(Constants.ZWSP);
         if (isDisallowedTextInputHotkey(hotkey) || isReservedKeymap(hotkey, path) ||
             !matchHotKey(hotkey, event) ||
@@ -518,10 +534,15 @@ const bindKeymapList = (root: HTMLElement) => {
         if (keys.some(key => matchHotKey(key, event))) {
             return;
         }
+        if (!restoreFocusAfterSave) {
+            element.blur();
+        }
         cancelRecording();
         keys.push(hotkey);
         saveRow(row, keys);
-        row.querySelector<HTMLButtonElement>('[data-type="add"]').focus();
+        if (restoreFocusAfterSave) {
+            row.querySelector<HTMLButtonElement>('[data-type="add"]').focus();
+        }
     }, true);
     keymapListElement.addEventListener("keyup", (event: KeyboardEvent) => {
         if ((event.target as HTMLElement).closest(".config-keymap__controls")) {

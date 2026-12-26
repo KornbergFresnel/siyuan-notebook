@@ -4,6 +4,7 @@ import {Menu} from "../../../plugin/Menu";
 import {hasClosestByAttribute, hasClosestByClassName, hasTopClosestByClassName} from "../../util/hasClosest";
 import {UDLRHint} from "../../../util/upDownHint";
 import {fetchPost, fetchSyncPost} from "../../../util/fetch";
+import {processMessage} from "../../../util/processMessage";
 import {fetchWithDocumentSelection} from "../../../util/documentSelectionRequest";
 import type {AVRelationItemPreview, AVRelationItemCellInput} from "../../../types/api";
 import {escapeAttr, escapeHtml, escapeLessThans, escapeHtmlTextAndAttr} from "../../../util/escape";
@@ -18,7 +19,7 @@ import {getColIconByType, getColId} from "./col";
 import {getFieldIdByCellElement} from "./row";
 import {isMobile} from "../../../util/functions";
 import {showMessage} from "../../../dialog/message";
-import {writeText} from "../../util/compatibility";
+import {setStorageVal, writeText} from "../../util/compatibility";
 import {Constants} from "../../../constants";
 import {openDatabaseRowByData} from "./openDatabaseRow";
 import {getAVColumnTextMeasurer, getAVRelationColumnWidth, getAVTableFitWidths} from "./columnWidth";
@@ -46,6 +47,11 @@ interface IAVItem {
     viewLayout: string;
 }
 
+interface IRelationCandidateSort {
+    column: string;
+    order: "ASC" | "DESC";
+}
+
 type TSearchAVPurpose = "addToDatabase" | "selectRelation";
 
 interface IOpenSearchAVOptions {
@@ -54,6 +60,7 @@ interface IOpenSearchAVOptions {
     position?: IPosition;
     callback?: (element: HTMLElement) => void;
     purpose: TSearchAVPurpose;
+    boundBlockIDs?: string[];
     blockID?: string;
 }
 
@@ -68,7 +75,8 @@ const genSearchList = (element: Element, keyword: string, options: IOpenSearchAV
     fetchPost("/api/av/searchAttributeView", {
         keyword,
         avID: options.avID,
-        blockID: options.blockID,
+        blockID: options.blockID || options.boundBlockIDs?.[0],
+        excludeBoundBlockIDs: options.boundBlockIDs,
         excludes: (showViews && options.avID) ? [options.avID] : undefined,
         includeViewMatches: showViews,
     }, (response) => {
@@ -79,7 +87,7 @@ const genSearchList = (element: Element, keyword: string, options: IOpenSearchAV
             const hasChildren = item.children && item.children.length > 0 && showViews;
             const expandChildren = hasChildren && item.children.some((subItem) => subItem.matched);
             const focusParent = focus?.resultIndex === index && focus.viewIndex === undefined;
-            html += `<div class="b3-list-item b3-list-item--narrow${focusParent ? " b3-list-item--focus" : ""}" data-av-id="${item.avID}" data-block-id="${item.blockID}">
+            html += `<div class="b3-list-item b3-list-item--narrow${focusParent ? " b3-list-item--focus" : ""}" data-av-id="${escapeHtmlTextAndAttr(item.avID)}" data-block-id="${escapeHtmlTextAndAttr(item.blockID)}">
     <span class="b3-list-item__toggle b3-list-item__toggle--hl${showViews ? "" : " fn__none"}" style="height:auto;align-self: stretch;margin: 4px 0;">
         <svg class="b3-list-item__arrow${expandChildren ? " b3-list-item__arrow--open" : ""}">${hasChildren ? '<use xlink:href="#iconRight"></use>' : ""}</svg>
     </span>
@@ -97,7 +105,7 @@ const genSearchList = (element: Element, keyword: string, options: IOpenSearchAV
                 item.children.forEach((subItem, viewIndex) => {
                     const viewDefaultName = getViewName(subItem.viewLayout);
                     const focusView = focus?.resultIndex === index && focus.viewIndex === viewIndex;
-                    html += `<div style="padding-left: 48px;" class="b3-list-item b3-list-item--narrow${focusView ? " b3-list-item--focus" : ""}" data-av-id="${subItem.avID}" data-view-id="${subItem.viewID}" data-block-id="${subItem.blockID}">
+                    html += `<div style="padding-left: 48px;" class="b3-list-item b3-list-item--narrow${focusView ? " b3-list-item--focus" : ""}" data-av-id="${escapeHtmlTextAndAttr(subItem.avID)}" data-view-id="${escapeHtmlTextAndAttr(subItem.viewID)}" data-block-id="${escapeHtmlTextAndAttr(subItem.blockID)}">
 <span class="b3-list-item__text">${escapeHtml(subItem.viewName)}</span> 
 <span class="b3-list-item__meta">${viewDefaultName}</span>
 </div>`;
@@ -444,7 +452,7 @@ const getRelationPrimaryCell = (row: IAVRow) => {
     return row.cells.find((cell) => cell.value?.type === "block");
 };
 
-const genRelationHeaderHTML = (columns: IAVColumn[], gridTemplate: string, sort?: {column: string, order: "ASC" | "DESC"}) => {
+const genRelationHeaderHTML = (columns: IAVColumn[], gridTemplate: string, sort?: IRelationCandidateSort) => {
     let html = `<div class="av__relation-table-header" data-relation-type="header" style="grid-template-columns:${gridTemplate}">
 <span class="av__relation-table-check"></span>`;
     columns.forEach((column, index) => {
@@ -480,7 +488,7 @@ style="grid-template-columns:${gridTemplate}">
                 escapeHtmlTextAndAttr(primaryValue.block?.content || window.siyuan.languages.untitled);
             html += `<span data-relation-column="${escapeAttr(column.id)}" class="av__relation-table-cell av__relation-table-primary" data-row-id="${escapeAttr(row.id)}"
 data-value-id="${escapeAttr(primaryCell.id || "")}"
-style="${primaryCell.bgColor ? `background-color:${primaryCell.bgColor};` : ""}${primaryCell.color ? `color:${primaryCell.color};` : ""}">
+style="${primaryCell.bgColor ? `--b3-av-cell-background:${primaryCell.bgColor};` : ""}${primaryCell.color ? `color:${primaryCell.color};` : ""}">
     ${selected ? '<svg class="b3-menu__icon fn__grab"><use xlink:href="#iconDrag"></use></svg>' : ""}
     <span class="av__relation-row-icon">${getAVBlockIconHTML(primaryValue)}</span>
     <span class="b3-menu__label fn__ellipsis${isDetached ? "" : " popover__block"}${useRenderedContent ? " av__celltext--template" : ""}"
@@ -568,6 +576,9 @@ export const bindRelationEvent = (options: {
     const listElement = options.menuElement.querySelector(".b3-menu__items") as HTMLElement;
     // 移动端菜单顶部会插入抓手标题，关联面板根节点按类名定位
     const relationElement = options.menuElement.querySelector(".av__relation") as HTMLElement;
+    const {sourceAvId, keyId, avId: targetAVID} = relationElement.dataset;
+    const sortStorageKey = Constants.LOCAL_AV_RELATION_SORT_PREFIX + sourceAvId + ":" + keyId;
+    const savedSort = window.siyuan.storage[sortStorageKey] as (IRelationCandidateSort & {targetAVID: string}) | undefined;
     const measureText = getAVColumnTextMeasurer(initialBlock);
     const state = {
         page: 0,
@@ -578,8 +589,24 @@ export const bindRelationEvent = (options: {
         refreshPending: false,
         columns: [] as IAVColumn[],
         gridTemplate: "",
-        sort: undefined as {column: string, order: "ASC" | "DESC"} | undefined,
+        sort: savedSort && savedSort.targetAVID === targetAVID && typeof savedSort.column === "string" && savedSort.column &&
+            (savedSort.order === "ASC" || savedSort.order === "DESC") ? {column: savedSort.column, order: savedSort.order} : undefined,
         controller: undefined as AbortController | undefined,
+    };
+    const saveSort = (sort: IRelationCandidateSort) => {
+        const value = {targetAVID, ...sort};
+        window.siyuan.storage[sortStorageKey] = value;
+        setStorageVal(sortStorageKey, value);
+    };
+    const clearSort = (sort: IRelationCandidateSort) => {
+        state.sort = undefined;
+        const stored = window.siyuan.storage[sortStorageKey] as typeof savedSort;
+        if (stored?.targetAVID === targetAVID && stored?.column === sort.column && stored.order === sort.order) {
+            delete window.siyuan.storage[sortStorageKey];
+            if (!window.siyuan.config.readonly && !window.siyuan.isPublish) {
+                fetchPost("/api/storage/removeLocalStorageVal", {app: Constants.SIYUAN_APPID, key: sortStorageKey});
+            }
+        }
     };
     let searchTimer: number;
     let loaderTimer: number | undefined;
@@ -776,7 +803,7 @@ ${genRelationLoaderHTML(false)}`;
         getRelationKeyboardTarget(listElement, state.keyword.trim() !== "");
         updateCopyRelatedItems(options.menuElement);
     };
-    const loadPage = (reset: boolean, preservePosition = false) => {
+    const loadPage = async (reset: boolean, preservePosition = false) => {
         const block = getCurrentBlock();
         if (!block || searchTimer) return;
         if (state.loading && !reset) {
@@ -800,6 +827,7 @@ ${genRelationLoaderHTML(false)}`;
         const page = reset ? 1 : state.page + 1;
         const pageSize = reset ? pageCount * RELATION_PAGE_SIZE : RELATION_PAGE_SIZE;
         const keyword = state.keyword;
+        const sort = state.sort;
         const controller = new AbortController();
         const selectedItems = getSelectedItems();
         state.controller = controller;
@@ -807,22 +835,36 @@ ${genRelationLoaderHTML(false)}`;
         // 已有条目刷新时保留列表尺寸，首次加载和追加分页显示底部加载提示。
         setLoading(initialLoad || !reset, initialLoad && reset, controller);
         let succeeded = false;
-        fetchPost("/api/av/getAttributeViewRelationCandidates", {
+        const request = {
             includeNewItemPreview: true,
             blockID: getAVHostBlockID(block),
             ...(cellScope.context ? {relationCellContext: cellScope.context} : {}),
-            avID: relationElement.getAttribute("data-source-av-id"),
-            keyID: relationElement.getAttribute("data-key-id"),
+            avID: sourceAvId,
+            keyID: keyId,
             keyword,
             page,
             pageSize,
             selectedBlockIDs: selectedItems.map((item) => item.id),
             excludeItemIDs: relationElement.dataset.subItemsParent === "true" ? options.cellElements.map(cell =>
                 getFieldIdByCellElement(cell, block.getAttribute("data-av-type") as TAVView)) : undefined,
-            sort: state.sort,
-        }, response => {
-            if (controller.signal.aborted || keyword !== state.keyword || !getCurrentBlock() ||
-                response.code !== 0 || !response.data) {
+            sort,
+        };
+        const isCurrent = () => !controller.signal.aborted && keyword === state.keyword && getCurrentBlock();
+        try {
+            let response = await fetchSyncPost("/api/av/getAttributeViewRelationCandidates", request, undefined, false, controller.signal);
+            if (sort && response.code === -1 && isCurrent()) {
+                // 已记住的排序列可能已被删除，查询第一页以恢复默认顺序。
+                const fallback = await fetchSyncPost("/api/av/getAttributeViewRelationCandidates",
+                    {...request, sort: undefined, page: 1}, undefined, false, controller.signal);
+                if (isCurrent() && fallback.code === 0 && fallback.data?.columns?.some(column => column.id === sort.column) === false) {
+                    clearSort(sort);
+                    response = fallback;
+                    reset = true;
+                    preservePosition = false;
+                    listElement.scrollTop = 0;
+                }
+            }
+            if (!isCurrent() || !processMessage(response) || response.code !== 0 || !response.data) {
                 return;
             }
             const rows = response.data.rows as IAVRow[] || [];
@@ -878,16 +920,19 @@ ${genRelationLoaderHTML(false)}`;
             }
             positionMenu();
             succeeded = true;
-        }, undefined, undefined, controller.signal).finally(() => {
-            if (state.controller !== controller) {
-                return;
+        } catch (error) {
+            if (!controller.signal.aborted) {
+                console.warn("Relation candidates request failed", error);
             }
-            state.loading = false;
-            setLoading(false);
-            if (succeeded) {
-                ensureListFilled();
+        } finally {
+            if (state.controller === controller) {
+                state.loading = false;
+                setLoading(false);
+                if (succeeded) {
+                    ensureListFilled();
+                }
             }
-        });
+        }
     };
     listElement.addEventListener("mousedown", event => {
         const target = event.target as HTMLElement;
@@ -906,7 +951,12 @@ ${genRelationLoaderHTML(false)}`;
         }
         event.stopPropagation();
         const column = header.dataset.relationColumn;
-        state.sort = {column, order: state.sort?.column === column && state.sort.order === "ASC" ? "DESC" : "ASC"};
+        if (state.sort?.column === column && state.sort.order === "DESC") {
+            clearSort(state.sort);
+        } else {
+            state.sort = {column, order: state.sort?.column === column ? "DESC" : "ASC"};
+            saveSort(state.sort);
+        }
         listElement.scrollTop = 0;
         loadPage(true);
     });
@@ -1047,7 +1097,7 @@ export const getRelationHTML = (data: IAV, cellElements?: HTMLElement[]) => {
         }
     });
     if (colRelationData && colRelationData.avID) {
-        return `<div data-av-id="${colRelationData.avID}" data-source-av-id="${data.id}" data-key-id="${colId}"${data.subItems?.enabled && colId === data.subItems.parentKeyID ? ' data-sub-items-parent="true"' : ""} class="fn__flex-column av__relation">
+        return `<div data-av-id="${escapeHtmlTextAndAttr(colRelationData.avID)}" data-source-av-id="${escapeHtmlTextAndAttr(data.id)}" data-key-id="${escapeHtmlTextAndAttr(colId)}"${data.subItems?.enabled && colId === data.subItems.parentKeyID ? ' data-sub-items-parent="true"' : ""} class="fn__flex-column av__relation">
 <div>
 <div class="b3-menu__item" data-type="nobg">
     <div class="b3-form__icona fn__flex-1" style="overflow: visible">
@@ -1089,7 +1139,7 @@ const getRelationValue = (menuElement: HTMLElement, items?: HTMLElement[]) => {
 const genCreatedRelationRowHTML = (menuElement: HTMLElement, rowID: string, content: string, blockID = "", isDetached = true) => {
     const headerElement = menuElement.querySelector('[data-relation-type="header"]') as HTMLElement;
     const columns = headerElement?.querySelectorAll<HTMLElement>(".av__relation-table-cell");
-    let cellsHTML = `<span data-relation-column="${escapeAttr(columns?.[0]?.dataset.relationColumn || "")}" class="av__relation-table-cell av__relation-table-primary" data-row-id="${rowID}">
+    let cellsHTML = `<span data-relation-column="${escapeAttr(columns?.[0]?.dataset.relationColumn || "")}" class="av__relation-table-cell av__relation-table-primary" data-row-id="${escapeHtmlTextAndAttr(rowID)}">
     <svg class="b3-menu__icon fn__grab"><use xlink:href="#iconDrag"></use></svg>
     <span class="av__relation-row-icon">${getAVBlockIconHTML({isDetached})}</span>
     <span class="b3-menu__label fn__ellipsis${isDetached ? "" : " popover__block"}" data-id="${escapeAttr(isDetached ? "" : blockID)}">${escapeHtmlTextAndAttr(content)}</span>
@@ -1097,7 +1147,7 @@ const genCreatedRelationRowHTML = (menuElement: HTMLElement, rowID: string, cont
     for (let i = 1; i < (columns?.length || 1); i++) {
         cellsHTML += `<span data-relation-column="${escapeAttr(columns[i].dataset.relationColumn)}" class="av__relation-table-cell${columns[i].classList.contains("fn__none") ? " fn__none" : ""}"></span>`;
     }
-    return `<div data-row-id="${rowID}" data-position="west" data-type="setRelationCell"
+    return `<div data-row-id="${escapeHtmlTextAndAttr(rowID)}" data-position="west" data-type="setRelationCell"
 data-relation-type="selected" class="b3-menu__item av__relation-table-row" draggable="true"
 style="grid-template-columns:${headerElement?.style.gridTemplateColumns || "32px 240px"}">
 <span class="av__relation-table-check"><svg><use xlink:href="#iconCheck"></use></svg></span>${cellsHTML}</div>`;

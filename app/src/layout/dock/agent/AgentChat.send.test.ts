@@ -2,16 +2,15 @@ import * as assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {createSourceFile, isClassDeclaration, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, getNameOfDeclaration, isClassDeclaration, ScriptTarget, transpileModule} from "../../../testSupport/typescript.mjs";
 import type {AgentComposerData} from "./AgentComposer";
 import {AgentMessageQueue} from "./AgentMessageQueue";
 
-const source = createSourceFile("AgentChat.ts", readFileSync("src/layout/dock/agent/AgentChat.ts", "utf8"),
-    ScriptTarget.Latest, true);
+const source = createSourceFile("AgentChat.ts", readFileSync("src/layout/dock/agent/AgentChat.ts", "utf8"));
 const declaration = source.statements.find(item => isClassDeclaration(item) && item.name?.text === "AgentChat");
 assert.ok(declaration && isClassDeclaration(declaration));
 const methods = ["sendMessage", "sendQueuedMessage", "continueEditorTask"].map(name => {
-    const method = declaration.members.find(item => item.name?.getText(source) === name);
+    const method = declaration.members.find(item => getNameOfDeclaration(item)?.getText(source) === name);
     assert.ok(method);
     return method.getText(source);
 });
@@ -27,6 +26,8 @@ const createChat = () => {
     const context: any = {
         window: {siyuan: {languages: {aiEdit: "AI Edit"}, config: {appearance: {lang: "en_US"}}}},
         listCapabilityManifests: (): [] => [],
+        isBuiltinAIModelID: (id: string) => id?.startsWith("builtin:"),
+        getBuiltinAISelectionScope: () => "0:current:1:1",
         quotePreview: (text: string) => text,
         SessionStore: {newSessionId: () => "entry", getRevision: () => 1},
         SessionRevisionConflict,
@@ -91,6 +92,26 @@ test("sending a new message resets composer height after clearing and before sta
     assert.deepEqual(events, ["clear", "reset", "send", "finish"]);
     assert.deepEqual(sent, ["Message"]);
     assert.equal(chat.entries[0].content, "Message");
+});
+
+test("a paid model bound to a previous account session cannot send or clear a draft", async () => {
+    const {chat, events, sent} = createChat();
+    chat.getSelectedModel = () => "builtin:deepseek/deepseek-flash";
+    chat.builtinSelectionSession = "0:other:0";
+    await chat.sendMessage();
+    assert.deepEqual(events, []);
+    assert.deepEqual(sent, []);
+});
+
+test("an Agent Stop pending on the previous run keeps the next draft unsent", async () => {
+    const {chat, events, sent} = createChat();
+    const controller = new AbortController();
+    controller.abort(new DOMException("agent-user-stop", "AbortError"));
+    chat.sessionRuns.get = () => ({controller, sessionID: "session"});
+    await chat.sendMessage();
+    assert.deepEqual(events, []);
+    assert.deepEqual(sent, []);
+    assert.equal(chat.queuedMessages.get("session").length, 0);
 });
 
 test("rejected sends preserve the current draft and its manually selected height", async () => {

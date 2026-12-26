@@ -2,9 +2,9 @@ import * as assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {createSourceFile, isVariableStatement, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, isVariableStatement, ScriptTarget, transpileModule} from "../../testSupport/typescript.mjs";
 
-const source = createSourceFile("search.ts", readFileSync("src/mobile/menu/search.ts", "utf8"), ScriptTarget.ES2021, true);
+const source = createSourceFile("search.ts", readFileSync("src/mobile/menu/search.ts", "utf8"));
 const declarations = source.statements.filter(isVariableStatement).flatMap(statement =>
     Array.from(statement.declarationList.declarations));
 const declaration = declarations.find(item => item.name.getText(source) === "openSearchResult");
@@ -66,4 +66,21 @@ test("mobile search ignores out-of-order fold checks and callbacks from an older
     state.open({}, first);
     state.opens[0].after({});
     assert.equal(state.highlights.length, 0);
+});
+
+test("mobile search opens the selected mirror and highlights the representative's matched words", () => {
+    const state = setup();
+    state.open({}, {
+        dataset: {mirrorId: "other-mirror", notebookId: "other-notebook"},
+        closest(selector: string) {
+            assert.equal(selector, '[data-type="search-item"]');
+            return {keywords: ["Giffgaff"]};
+        },
+    });
+    state.folds[0](false);
+    assert.equal(state.opens[0].id, "other-mirror");
+    assert.equal(state.opens[0].notebookID, "other-notebook");
+    const editor = {id: "opened-mirror"};
+    state.opens[0].after(editor);
+    assert.deepEqual(state.highlights, [{protyle: editor, id: "other-mirror", keywords: ["Giffgaff"]}]);
 });

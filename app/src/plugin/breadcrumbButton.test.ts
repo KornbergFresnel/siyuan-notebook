@@ -5,7 +5,7 @@ import {tmpdir} from "node:os";
 import * as path from "node:path";
 import {test} from "node:test";
 import {promisify} from "node:util";
-import {ModuleKind, ScriptTarget, transpileModule} from "typescript";
+import {ModuleKind, ScriptTarget, transpileModule} from "../testSupport/typescript.mjs";
 
 const {parse} = require("ifdef-loader/preprocessor");
 
@@ -161,7 +161,7 @@ for (const mobile of [false, true]) {
             "config/entryVisibility/profile", "config/entryVisibility/mobileToolbarContext", "protyle/toolbar/defaults",
             "mobile/util/toolbarActions", "protyle/wysiwyg/codeBlockUtil", "protyle/gutter/turnIntoMenu",
             "protyle/wysiwyg/calloutType", "plugin/dockKey", "plugin/topBarKey", "util/escape",
-            "menus/declarations/imageOCRMenu", "menus/declarations/menuDeclaration"];
+            "menus/declarations/imageOCRMenu", "menus/declarations/menuDeclaration", "card/flashcardV2AuthoringTypes"];
         const sources = Object.fromEntries(modules.map(id => [id, transpileModule(parse(
             readFileSync(path.join("src", id + ".ts"), "utf8"), {MOBILE: mobile, BROWSER: true}, false, true), {
             compilerOptions: {target: ScriptTarget.ES2021, module: ModuleKind.CommonJS},

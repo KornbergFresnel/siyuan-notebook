@@ -23,7 +23,7 @@ const menuOf = (menu: unknown): MenuItemNode[] => menu as MenuItemNode[];
 
 
 test("startup editing menu uses requested or system language and preserves native roles", () => {
-    for (const [requested, system, expected] of [["zh-CN", "en", "zh-CN"], ["", "zh-Hant", "zh-TW"], ["", "en-US", "en"], ["", "vi-VN", "vi"]]) {
+    for (const [requested, system, expected] of [["zh-CN", "en", "zh-CN"], ["", "zh-Hant", "zh-TW"], ["", "en-US", "en"], ["", "sv-SE", "sv"], ["", "vi-VN", "vi"]]) {
         const language = resolveStartupMenuLanguage({
             argLang: requested, workspaceDir: "", isRemote: false, systemLanguages: [system],
         });
@@ -72,7 +72,13 @@ test("macOS menu loads translations from language identifiers without an i18n pa
         const edit = menu.find(item => item.role === "editMenu");
         assert.equal(edit.label, languages.edit);
         assert.equal(itemsOf(edit).find(item => item.role === "copy").label, languages.copy);
-        assert.equal(itemsOf(edit).find(item => item.role === "undo").accelerator, "custom-undo");
+        const [undo, redo] = itemsOf(edit);
+        assert.equal(undo.label, languages.undo);
+        assert.equal(undo.role, undefined);
+        assert.equal(undo.accelerator, "custom-undo");
+        assert.equal(redo.label, languages.redo);
+        assert.equal(redo.role, undefined);
+        assert.equal(redo.accelerator, undefined);
     }
 });
 

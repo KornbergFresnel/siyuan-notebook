@@ -6,7 +6,7 @@
 		"id": "20211226121329-c5v3dto",
 		"title": "Kernel API",
 		"type": "doc",
-		"updated": "20261024163429"
+		"updated": "20261201155052"
 	},
 	"Children": [
 		{
@@ -19,7 +19,39 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "內核 API 透過 HTTP 提供文檔、內容區塊、資源檔案等資料操作，適合腳本和外部工具整合。呼叫前需啟動思源內核，並依介面要求使用 API Token。具體參數和範例見下方 API 文件。"
+					"Data": "腳本和外部工具可以透過 HTTP 介面讀寫思源的文件、內容區塊和資源檔案。呼叫前請啟動思源，並按介面要求提供 API Token。"
+				}
+			]
+		},
+		{
+			"ID": "20261201155052-ldw4g9q",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261201155052-ldw4g9q",
+				"updated": "20261201155052"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "要檢查連線，可以在瀏覽器裡開啟思源的存取地址，在主機名和連接埠號後加上 "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "/api/system/version"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "。傳回結果中的 "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "data"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " 就是目前核心版本。更多介面和引數見下方文件。"
 				}
 			]
 		},

@@ -7,7 +7,7 @@
 		"id": "20200923234731-h3zkwm2",
 		"title": "FAQ",
 		"type": "doc",
-		"updated": "20261111211629"
+		"updated": "20261201183337"
 	},
 	"Children": [
 		{
@@ -85,7 +85,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Notes, assets, history, snapshots, flashcard progress and the current history retention period are preserved. Accounts, authentication, sync and encryption keys, AI/MCP connections, secrets, variables, language and network configuration are also preserved."
+					"Data": "Resetting leaves notes, assets, history, snapshots, flashcard progress, and history retention unchanged. It also keeps your accounts, authentication and sync settings, keys, AI and MCP connections, credentials, variables, language, and network settings."
 				}
 			]
 		},
@@ -114,6 +114,543 @@
 				{
 					"Type": "NodeText",
 					"Data": "All clients connected to this workspace must finish saving before the reset; if saving fails, the reset is cancelled. The clients then reload. When started from the local desktop app, the app exits after reloading; restart it to continue. Mobile and browser clients only reload."
+				}
+			]
+		},
+		{
+			"ID": "20220708111435-xmj42q4",
+			"Type": "NodeHeading",
+			"HeadingLevel": 2,
+			"Properties": {
+				"id": "20220708111435-xmj42q4",
+				"updated": "20261128162557"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "What should I do if the data repo key is lost?"
+				}
+			]
+		},
+		{
+			"ID": "20261021111316-pu0s77m",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261021111316-pu0s77m",
+				"updated": "20261128162557"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "The data repo key protects snapshots and sync data. It is separate from the encrypted-notebook master password and key backups. Resetting the data repo cannot recover a lost master password or replace matching encryption key backups."
+				}
+			]
+		},
+		{
+			"ID": "20261021111316-rfqpx3c",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261021111316-rfqpx3c",
+				"updated": "20261128162557"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Resetting the repository deletes its key and all local snapshots from this device and turns off cloud sync. It leaves the documents in your workspace intact."
+				}
+			]
+		},
+		{
+			"ID": "20220708111435-a2z4tpd",
+			"Type": "NodeList",
+			"ListData": {},
+			"Properties": {
+				"id": "20220708111435-a2z4tpd",
+				"updated": "20261128162557"
+			},
+			"Children": [
+				{
+					"ID": "20220708111435-kw4fp2b",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20220708111435-kw4fp2b",
+						"updated": "20261021111316"
+					},
+					"Children": [
+						{
+							"ID": "20220708111435-2ozs1pt",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20220708111435-2ozs1pt",
+								"updated": "20261021111316"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "Check another device that synced this workspace. If it still has the key, choose "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "Settings"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " - "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "Account & Sync"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " - "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "Data repo"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " - "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "Data repo key"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " - "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "Copy key string"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " there and import the key on this device"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20220708111435-ptoqng0",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20220708111435-ptoqng0",
+						"updated": "20261021111316"
+					},
+					"Children": [
+						{
+							"ID": "20220708111435-vqcxyea",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20220708111435-vqcxyea",
+								"updated": "20261021111316"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "Only reset the repository if you cannot retrieve a working key from any device"
+								}
+							]
+						},
+						{
+							"ID": "20220708111435-w2hbl28",
+							"Type": "NodeList",
+							"ListData": {
+								"Typ": 1
+							},
+							"Properties": {
+								"id": "20220708111435-w2hbl28",
+								"updated": "20261021111316"
+							},
+							"Children": [
+								{
+									"ID": "20220708111435-nev43mp",
+									"Type": "NodeListItem",
+									"ListData": {
+										"Typ": 1,
+										"Delimiter": 46,
+										"Marker": "MS4=",
+										"Num": 1
+									},
+									"Properties": {
+										"id": "20220708111435-nev43mp",
+										"updated": "20261021111316"
+									},
+									"Children": [
+										{
+											"ID": "20220708111435-zrahxh3",
+											"Type": "NodeParagraph",
+											"Properties": {
+												"id": "20220708111435-zrahxh3",
+												"updated": "20261021111316"
+											},
+											"Children": [
+												{
+													"Type": "NodeText",
+													"Data": "If you use on-demand downloads, switch to “Download all” and wait for it to finish. Quit SiYuan normally and back up the entire workspace. For encrypted notebooks, save a separate key backup and check that the master password works"
+												}
+											]
+										}
+									]
+								},
+								{
+									"ID": "20220708111435-extloil",
+									"Type": "NodeListItem",
+									"ListData": {
+										"Typ": 1,
+										"Delimiter": 46,
+										"Marker": "Mi4=",
+										"Num": 2
+									},
+									"Properties": {
+										"id": "20220708111435-extloil",
+										"updated": "20261021111316"
+									},
+									"Children": [
+										{
+											"ID": "20220708111435-cjteir8",
+											"Type": "NodeParagraph",
+											"Properties": {
+												"id": "20220708111435-cjteir8",
+												"updated": "20261021111316"
+											},
+											"Children": [
+												{
+													"Type": "NodeText",
+													"Data": "Restart SiYuan and choose "
+												},
+												{
+													"Type": "NodeTextMark",
+													"TextMarkType": "kbd",
+													"TextMarkTextContent": "Settings"
+												},
+												{
+													"Type": "NodeText",
+													"Data": " - "
+												},
+												{
+													"Type": "NodeTextMark",
+													"TextMarkType": "kbd",
+													"TextMarkTextContent": "Account & Sync"
+												},
+												{
+													"Type": "NodeText",
+													"Data": " - "
+												},
+												{
+													"Type": "NodeTextMark",
+													"TextMarkType": "kbd",
+													"TextMarkTextContent": "Data repo"
+												},
+												{
+													"Type": "NodeText",
+													"Data": " - "
+												},
+												{
+													"Type": "NodeTextMark",
+													"TextMarkType": "kbd",
+													"TextMarkTextContent": "Data repo key"
+												},
+												{
+													"Type": "NodeText",
+													"Data": " - "
+												},
+												{
+													"Type": "NodeTextMark",
+													"TextMarkType": "kbd",
+													"TextMarkTextContent": "Reset data repo"
+												}
+											]
+										}
+									]
+								},
+								{
+									"ID": "20220708111435-29zhnwl",
+									"Type": "NodeListItem",
+									"ListData": {
+										"Typ": 1,
+										"Delimiter": 46,
+										"Marker": "My4=",
+										"Num": 3
+									},
+									"Properties": {
+										"id": "20220708111435-29zhnwl",
+										"updated": "20261021111316"
+									},
+									"Children": [
+										{
+											"ID": "20220708111435-pfbzbnj",
+											"Type": "NodeParagraph",
+											"Properties": {
+												"id": "20220708111435-pfbzbnj",
+												"updated": "20261021111316"
+											},
+											"Children": [
+												{
+													"Type": "NodeText",
+													"Data": "Generate a new repository key on one device and import it on the others"
+												}
+											]
+										}
+									]
+								},
+								{
+									"ID": "20220708111435-rsas3a7",
+									"Type": "NodeListItem",
+									"ListData": {
+										"Typ": 1,
+										"Delimiter": 46,
+										"Marker": "NC4=",
+										"Num": 4
+									},
+									"Properties": {
+										"id": "20220708111435-rsas3a7",
+										"updated": "20261021111316"
+									},
+									"Children": [
+										{
+											"ID": "20220708111435-i8ykkah",
+											"Type": "NodeParagraph",
+											"Properties": {
+												"id": "20220708111435-i8ykkah",
+												"updated": "20261021111316"
+											},
+											"Children": [
+												{
+													"Type": "NodeText",
+													"Data": "Sync to a new cloud directory and check that your notes and assets are all there"
+												}
+											]
+										}
+									]
+								},
+								{
+									"ID": "20220708111435-jjdh23m",
+									"Type": "NodeListItem",
+									"ListData": {
+										"Typ": 1,
+										"Delimiter": 46,
+										"Marker": "NS4=",
+										"Num": 5
+									},
+									"Properties": {
+										"id": "20220708111435-jjdh23m",
+										"updated": "20261021111316"
+									},
+									"Children": [
+										{
+											"ID": "20220708111435-yrc4wlj",
+											"Type": "NodeParagraph",
+											"Properties": {
+												"id": "20220708111435-yrc4wlj",
+												"updated": "20261021111316"
+											},
+											"Children": [
+												{
+													"Type": "NodeText",
+													"Data": "Only after verifying your data and saving the keys and backups needed for recovery should you delete any old cloud directories or snapshots"
+												}
+											]
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"ID": "20261201183337-fonjcdv",
+			"Type": "NodeHeading",
+			"HeadingLevel": 2,
+			"Properties": {
+				"id": "20261201183337-fonjcdv",
+				"updated": "20261201183337"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Why can I see an image on my computer but not on my phone?"
+				}
+			]
+		},
+		{
+			"ID": "20261201183337-zda3vv1",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261201183337-zda3vv1",
+				"updated": "20261201183337"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "On the computer, check the image link. If it starts with "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "file://"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ", it points to a file on that computer. Reinsert the original image as a copied asset using the steps in "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20201210194734-v2rmiaq",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "Insert picture or file"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ", then sync both devices."
+				}
+			]
+		},
+		{
+			"ID": "20261201183337-ecud63d",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261201183337-ecud63d",
+				"updated": "20261201183337"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "If the link begins with "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "assets/"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ", check that the computer has finished syncing and the phone shows the latest note text. If the phone downloads assets on demand, connect it to the network and reopen the note to load the image. Unlock the notebook first if it is encrypted. See "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20260905184908-022q2es",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "Asset downloads"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "."
+				}
+			]
+		},
+		{
+			"ID": "20260807094000-a1s2e3n",
+			"Type": "NodeHeading",
+			"HeadingLevel": 2,
+			"Properties": {
+				"id": "20260807094000-a1s2e3n",
+				"updated": "20261201183337"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Why are assets retained after I delete images or files from a document?"
+				}
+			]
+		},
+		{
+			"ID": "20260807094000-faqen01",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20260807094000-faqen01",
+				"updated": "20261128162557"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "When you insert an image or attachment, the note stores a reference to the file. Deleting it from the note removes just that reference."
+				}
+			]
+		},
+		{
+			"ID": "20260807094000-faqen02",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20260807094000-faqen02",
+				"updated": "20261201155052"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "For example, if two notes share an image, removing it from the first leaves it visible in the second. Databases, title images, and HTML can also use the same file."
+				}
+			]
+		},
+		{
+			"ID": "20260807094000-faqen03",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20260807094000-faqen03",
+				"updated": "20261128162557"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "To free space, review the files under "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Settings"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Assets"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Unreferenced assets"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " and remove only those you no longer need. You can recover files deleted by mistake from "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20210615213222-vs5tzbd",
+					"TextMarkBlockRefSubtype": "d",
+					"TextMarkTextContent": "Data history"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " during the retention period."
 				}
 			]
 		},
@@ -192,436 +729,213 @@
 			]
 		},
 		{
-			"ID": "20210428222532-nfvnq4d",
+			"ID": "20220909100946-x94gyft",
 			"Type": "NodeHeading",
 			"HeadingLevel": 2,
 			"Properties": {
-				"id": "20210428222532-nfvnq4d",
-				"updated": "20261024163429"
-			},
-			"Children": [
-				{
-					"Type": "NodeHeadingC8hMarker",
-					"Data": "## "
-				},
-				{
-					"Type": "NodeText",
-					"Data": "How does SiYuan store data?"
-				}
-			]
-		},
-		{
-			"ID": "20210428222603-g1752n7",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20210428222603-g1752n7",
-				"updated": "20230112002556"
+				"id": "20220909100946-x94gyft",
+				"updated": "20261128162557"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "The data is saved in the "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "block-ref",
-					"TextMarkBlockRefID": "20230106104821-9nfphwm",
-					"TextMarkBlockRefSubtype": "s",
-					"TextMarkTextContent": "workspace"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " folder, in the workspace/data/ folder:"
+					"Data": "How to upgrade to a new version?"
 				}
 			]
 		},
 		{
-			"ID": "20210428222603-moih9fe",
+			"ID": "20220909100946-nieof3y",
 			"Type": "NodeList",
 			"ListData": {},
 			"Properties": {
-				"id": "20210428222603-moih9fe",
-				"updated": "20261024163429"
+				"id": "20220909100946-nieof3y",
+				"updated": "20261128162557"
 			},
 			"Children": [
 				{
-					"ID": "20210428222603-gxgx3vi",
+					"ID": "20220909100946-zpelmha",
 					"Type": "NodeListItem",
 					"ListData": {
 						"BulletChar": 42,
 						"Marker": "Kg=="
 					},
 					"Properties": {
-						"id": "20210428222603-gxgx3vi",
-						"updated": "20230622164117"
+						"id": "20220909100946-zpelmha",
+						"updated": "20220909100946"
 					},
 					"Children": [
 						{
-							"ID": "20210428222603-0goch51",
+							"ID": "20220909100946-8qnhzi2",
 							"Type": "NodeParagraph",
 							"Properties": {
-								"id": "20210428222603-0goch51",
-								"updated": "20230622164117"
+								"id": "20220909100946-8qnhzi2",
+								"updated": "20220909100946"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "​"
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "assets"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ is used to save all inserted "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "block-ref",
-									"TextMarkBlockRefID": "20200924100744-br924ar",
-									"TextMarkBlockRefSubtype": "s",
-									"TextMarkTextContent": "assets"
+									"Data": "If you installed SiYuan from an app store, update it through the same store"
 								}
 							]
 						}
 					]
 				},
 				{
-					"ID": "20221202214756-6a5qi9y",
+					"ID": "20220909100946-ej9yi4j",
 					"Type": "NodeListItem",
 					"ListData": {
 						"BulletChar": 42,
 						"Marker": "Kg=="
 					},
 					"Properties": {
-						"id": "20221202214756-6a5qi9y",
-						"updated": "20230622164118"
+						"id": "20220909100946-ej9yi4j",
+						"updated": "20260803171606"
 					},
 					"Children": [
 						{
-							"ID": "20221202214756-polklnd",
+							"ID": "20220909100946-n3d5619",
 							"Type": "NodeParagraph",
 							"Properties": {
-								"id": "20221202214756-polklnd",
-								"updated": "20230622164118"
+								"id": "20220909100946-n3d5619",
+								"updated": "20260803171606"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "​"
+									"Data": "If you used the Windows or macOS installer, turn on "
 								},
 								{
 									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "emojis"
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "Settings"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ is used to save emoji images"
+									"Data": " - "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "About"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " - "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "Automatically download update installation package"
+								},
+								{
+									"Type": "NodeText",
+									"Data": ". Once the update downloads, you can choose whether to install it when you quit"
 								}
 							]
 						}
 					]
 				},
 				{
-					"ID": "20221202214758-dtqv6vc",
+					"ID": "20220909100946-kw38sog",
 					"Type": "NodeListItem",
 					"ListData": {
 						"BulletChar": 42,
 						"Marker": "Kg=="
 					},
 					"Properties": {
-						"id": "20221202214758-dtqv6vc",
-						"updated": "20230622164121"
+						"id": "20220909100946-kw38sog",
+						"updated": "20220909100946"
 					},
 					"Children": [
 						{
-							"ID": "20221202214758-5u6jitp",
+							"ID": "20220909100946-3n9cy34",
 							"Type": "NodeParagraph",
 							"Properties": {
-								"id": "20221202214758-5u6jitp",
-								"updated": "20230622164121"
+								"id": "20220909100946-3n9cy34",
+								"updated": "20220909100946"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "​"
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "snippets"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ is used to save code snippets"
+									"Data": "To update manually, download the latest package for your operating system"
 								}
 							]
 						}
 					]
+				}
+			]
+		},
+		{
+			"ID": "20220909100946-9eyc3uh",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20220909100946-9eyc3uh",
+				"updated": "20261128162557"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "You can also choose "
 				},
 				{
-					"ID": "20221202214811-2s26txl",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20221202214811-2s26txl",
-						"updated": "20261024163429"
-					},
-					"Children": [
-						{
-							"ID": "20221202214811-p1eevpi",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20221202214811-p1eevpi",
-								"updated": "20261024163429"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "​"
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "storage"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ is used to save query conditions, layouts and "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "block-ref",
-									"TextMarkBlockRefID": "20221223221636-ms2b4w9",
-									"TextMarkBlockRefSubtype": "s",
-									"TextMarkTextContent": "flashcards"
-								},
-								{
-									"Type": "NodeText",
-									"Data": ", etc"
-								}
-							]
-						}
-					]
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Check update"
 				},
 				{
-					"ID": "20210428222603-vtr89xq",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20210428222603-vtr89xq",
-						"updated": "20230622164124"
-					},
-					"Children": [
-						{
-							"ID": "20210428222603-criebuv",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20210428222603-criebuv",
-								"updated": "20230622164124"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "​"
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "templates"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ is used to save "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "block-ref",
-									"TextMarkBlockRefID": "20201204184532-3qm9l8n",
-									"TextMarkBlockRefSubtype": "s",
-									"TextMarkTextContent": "template snippets"
-								}
-							]
-						}
-					]
+					"Type": "NodeText",
+					"Data": " under "
 				},
 				{
-					"ID": "20210428222603-456vgdh",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20210428222603-456vgdh",
-						"updated": "20230622164126"
-					},
-					"Children": [
-						{
-							"ID": "20210428222603-m3djncm",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20210428222603-m3djncm",
-								"updated": "20230622164126"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "​"
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "widgets"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ is used to save "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "block-ref",
-									"TextMarkBlockRefID": "20210824202056-udkf7wg",
-									"TextMarkBlockRefSubtype": "s",
-									"TextMarkTextContent": "widgets"
-								}
-							]
-						}
-					]
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Settings"
 				},
 				{
-					"ID": "20230512170526-zvfzhdo",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20230512170526-zvfzhdo",
-						"updated": "20230622164127"
-					},
-					"Children": [
-						{
-							"ID": "20230512170526-3ivxdkg",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20230512170526-3ivxdkg",
-								"updated": "20230622164127"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "​"
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "plugins"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ is used to save "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "block-ref",
-									"TextMarkBlockRefID": "20230506205948-yah52eb",
-									"TextMarkBlockRefSubtype": "s",
-									"TextMarkTextContent": "plugins"
-								}
-							]
-						}
-					]
+					"Type": "NodeText",
+					"Data": " - "
 				},
 				{
-					"ID": "20230622163438-rv3hdrd",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20230622163438-rv3hdrd",
-						"updated": "20230622164128"
-					},
-					"Children": [
-						{
-							"ID": "20230622163438-7doq6me",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20230622163438-7doq6me",
-								"updated": "20230622164128"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "​"
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "public"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ is used to save public data"
-								}
-							]
-						}
-					]
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "About"
 				},
 				{
-					"ID": "20210428222603-27so3jy",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20210428222603-27so3jy",
-						"updated": "20261016191102"
-					},
-					"Children": [
-						{
-							"ID": "20210428222603-pwyr56t",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20210428222603-pwyr56t",
-								"updated": "20261016191102"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "The rest of the folders are the notebook folders created by the user, files with the suffix of "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": ".sy"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​​​​ in the notebook folder store document data. Ordinary notebooks store document data as JSON. Encrypted notebooks store document files as ciphertext, which must not be read or edited directly as JSON. See "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "block-ref",
-									"TextMarkBlockRefID": "20260907120000-cryen01",
-									"TextMarkBlockRefSubtype": "d",
-									"TextMarkTextContent": "Encrypted Notebook"
-								}
-							]
-						}
-					]
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Current version"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " or download SiYuan from the "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "a",
+					"TextMarkAHref": "https://b3log.org/siyuan/",
+					"TextMarkTextContent": "official website"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "."
+				}
+			]
+		},
+		{
+			"ID": "20261109130054-ss6gsc3",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261109130054-ss6gsc3",
+				"updated": "20261128162557"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "If a document uses a file format newer than this client supports, readable titles and icons remain visible as dimmed placeholders in the document tree. Upgrade SiYuan to open or edit these documents; you can still use the expand arrow to browse their child documents."
 				}
 			]
 		},
@@ -631,26 +945,12 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20220808181753-3ligpvz",
-				"updated": "20261016191102"
+				"updated": "20261128162557"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Does it support data synchronization through a third-party sync disk?"
-				}
-			]
-		},
-		{
-			"ID": "20220808181718-tcv74v2",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20220808181718-tcv74v2",
-				"updated": "20220808181719"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Data synchronization through third-party synchronization disks is not supported, otherwise data may be corrupted. "
+					"Data": "Can I keep my workspace in a synced folder?"
 				}
 			]
 		},
@@ -664,7 +964,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Although it does not support third-party sync disks, it supports "
+					"Data": "No. Syncing the workspace folder directly can corrupt your data. To use your own storage service, see "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -684,12 +984,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20221112210525-icjpxq3",
-				"updated": "20221112210600"
+				"updated": "20261128162031"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "In addition, you can also consider manually exporting and importing data to achieve data synchronization:"
+					"Data": "To move notes once, export Data on one device and import it on the other. Back up the destination workspace first. See the import and export guide for details."
 				}
 			]
 		},
@@ -724,34 +1024,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Desktop: "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Settings"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "App"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Data"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " - "
+									"Data": "On desktop and mobile, choose "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -760,67 +1033,16 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": " / "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Settings"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "App"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Data"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " - "
+									"Data": " or "
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
 									"TextMarkTextContent": "Import Data"
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20220619172044-r6xfdvm",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20220619172044-r6xfdvm",
-						"updated": "20261016191102"
-					},
-					"Children": [
-						{
-							"ID": "20220619172044-ccusmko",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20220619172044-ccusmko",
-								"updated": "20261016191102"
-							},
-							"Children": [
+								},
 								{
 									"Type": "NodeText",
-									"Data": "Mobile: "
+									"Data": " under "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -844,51 +1066,6 @@
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
 									"TextMarkTextContent": "Data"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Export Data"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " / "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Settings"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "App"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Data"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Import Data"
 								}
 							]
 						}
@@ -906,247 +1083,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "On macOS, SiYuan will access the Desktop, Documents, and iCloud drive folders to detect whether the workspace is placed under the iCloud synchronization path. Please rest assured that SiYuan will never snoop on your personal data."
-				}
-			]
-		},
-		{
-			"ID": "20211129190925-mzmhh3v",
-			"Type": "NodeHeading",
-			"HeadingLevel": 2,
-			"Properties": {
-				"id": "20211129190925-mzmhh3v",
-				"updated": "20211129190928"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Is SiYuan open source?"
-				}
-			]
-		},
-		{
-			"ID": "20220526112843-3ufaqy8",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20220526112843-3ufaqy8",
-				"updated": "20230820183340"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "SiYuan is completely open source, and the complete source code can be found on GitHub."
-				}
-			]
-		},
-		{
-			"ID": "20220909100946-x94gyft",
-			"Type": "NodeHeading",
-			"HeadingLevel": 2,
-			"Properties": {
-				"id": "20220909100946-x94gyft",
-				"updated": "20261024163013"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "How to upgrade to a new version?"
-				}
-			]
-		},
-		{
-			"ID": "20220909100946-nieof3y",
-			"Type": "NodeList",
-			"ListData": {},
-			"Properties": {
-				"id": "20220909100946-nieof3y",
-				"updated": "20260803171606"
-			},
-			"Children": [
-				{
-					"ID": "20220909100946-zpelmha",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20220909100946-zpelmha",
-						"updated": "20220909100946"
-					},
-					"Children": [
-						{
-							"ID": "20220909100946-8qnhzi2",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20220909100946-8qnhzi2",
-								"updated": "20220909100946"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "If installed via app store, please update via app store"
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20220909100946-ej9yi4j",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20220909100946-ej9yi4j",
-						"updated": "20260803171606"
-					},
-					"Children": [
-						{
-							"ID": "20220909100946-n3d5619",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20220909100946-n3d5619",
-								"updated": "20260803171606"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "If it is installed through the installation package on the desktop, you can open the option of "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Settings"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "About"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Automatically download update installation package"
-								},
-								{
-									"Type": "NodeText",
-									"Data": ", so that SiYuan automatically downloads the latest installer and prompts you to install it. When you exit, you can open the release announcement, then choose Install now or Not now"
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20220909100946-kw38sog",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20220909100946-kw38sog",
-						"updated": "20220909100946"
-					},
-					"Children": [
-						{
-							"ID": "20220909100946-3n9cy34",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20220909100946-3n9cy34",
-								"updated": "20220909100946"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "If it is installed by manual installation package, please download the installation package again to install"
-								}
-							]
-						}
-					]
-				}
-			]
-		},
-		{
-			"ID": "20220909100946-9eyc3uh",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20220909100946-9eyc3uh",
-				"updated": "20261024163013"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "You can "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Check update"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "​ in "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Settings"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " - "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "About"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " - "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Current Version"
-				},
-				{
-					"Type": "NodeText",
-					"Data": ", or pay attention to "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "a",
-					"TextMarkAHref": "https://b3log.org/siyuan/",
-					"TextMarkTextContent": "Official website"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " to get the new version."
-				}
-			]
-		},
-		{
-			"ID": "20261109130054-ss6gsc3",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261109130054-ss6gsc3",
-				"updated": "20261109130054"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "If a document uses a file format newer than this client supports, readable titles and icons remain visible as dimmed placeholders in the document tree. Upgrade SiYuan to open or edit these documents; you can still use the expand arrow to browse their child documents."
+					"Data": "On macOS, SiYuan checks the Desktop, Documents, and iCloud Drive folders to see whether iCloud syncs your workspace."
 				}
 			]
 		},
@@ -1161,7 +1098,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "What if some blocks (such as paragraph blocks in list items) cannot find the block icon?"
+					"Data": "Why are some block icons missing?"
 				}
 			]
 		},
@@ -1175,7 +1112,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "By default, block indicators are simplified. Lists with only one item retain both the list and list item indicators. To also show indicators hidden by the simplified display along the current block's first-child chain, turn on "
+					"Data": "SiYuan simplifies block icons by default. For example, the first paragraph inside a list item may have no visible icon. Turn on "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -1211,7 +1148,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": ". Each indicator opens the corresponding block menu and provides a drag handle."
+					"Data": " to open the menu for that paragraph or drag it by its icon."
 				}
 			]
 		},
@@ -1284,462 +1221,435 @@
 			]
 		},
 		{
-			"ID": "20260807094000-a1s2e3n",
+			"ID": "20210428222532-nfvnq4d",
 			"Type": "NodeHeading",
 			"HeadingLevel": 2,
 			"Properties": {
-				"id": "20260807094000-a1s2e3n",
-				"updated": "20261024164212"
+				"id": "20210428222532-nfvnq4d",
+				"updated": "20261128162557"
 			},
 			"Children": [
 				{
+					"Type": "NodeHeadingC8hMarker",
+					"Data": "## "
+				},
+				{
 					"Type": "NodeText",
-					"Data": "Why are assets retained after I delete images or files from a document?"
+					"Data": "How does SiYuan store data?"
 				}
 			]
 		},
 		{
-			"ID": "20260807094000-faqen01",
+			"ID": "20210428222603-g1752n7",
 			"Type": "NodeParagraph",
 			"Properties": {
-				"id": "20260807094000-faqen01",
-				"updated": "20260807094000"
+				"id": "20210428222603-g1752n7",
+				"updated": "20261128162557"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Images and files inserted into a document are references to assets. Deleting content from a document removes only the reference at that location, not the corresponding asset, because the same asset may also be referenced by other documents, databases, document title images, or HTML."
-				}
-			]
-		},
-		{
-			"ID": "20260807094000-faqen02",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20260807094000-faqen02",
-				"updated": "20261024164212"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Determining whether an asset is completely unused requires scanning the entire workspace. Performing this check every time a reference is deleted would affect editing performance. Automatically deleting assets would also make undo and multi-device synchronization unreliable and could cause accidental data loss."
-				}
-			]
-		},
-		{
-			"ID": "20261024164212-67csx38",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261024164212-67csx38",
-				"updated": "20261024164212"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Therefore, SiYuan does not automatically delete assets when content references are removed and does not provide an option to enable this behavior."
-				}
-			]
-		},
-		{
-			"ID": "20260807094000-faqen03",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20260807094000-faqen03",
-				"updated": "20260807094000"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "After confirming that these files are no longer needed, review and clean them in "
+					"Data": "SiYuan keeps your notes and related files in the "
 				},
 				{
 					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Settings"
+					"TextMarkType": "code",
+					"TextMarkTextContent": "data"
 				},
 				{
 					"Type": "NodeText",
-					"Data": " - "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Assets"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " - "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Unreferenced assets"
-				},
-				{
-					"Type": "NodeText",
-					"Data": ". Cleanup operations are recorded in "
+					"Data": " folder of your "
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "block-ref",
-					"TextMarkBlockRefID": "20210615213222-vs5tzbd",
-					"TextMarkBlockRefSubtype": "d",
-					"TextMarkTextContent": "Data history"
+					"TextMarkBlockRefID": "20230106104821-9nfphwm",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "workspace"
 				},
 				{
 					"Type": "NodeText",
-					"Data": ". If an asset is deleted by mistake, select Assets in Data History and roll it back."
+					"Data": ". Here are the main folders inside it."
 				}
 			]
 		},
 		{
-			"ID": "20220708111435-xmj42q4",
-			"Type": "NodeHeading",
-			"HeadingLevel": 2,
-			"Properties": {
-				"id": "20220708111435-xmj42q4",
-				"updated": "20261021111316"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "What should I do if the data repo key is lost?"
-				}
-			]
-		},
-		{
-			"ID": "20261021111316-pu0s77m",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261021111316-pu0s77m",
-				"updated": "20261021111316"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "The data repo key protects snapshots and sync data. It is separate from the encrypted-notebook master password and key backups. Resetting the data repo cannot recover a lost master password or replace matching encryption key backups."
-				}
-			]
-		},
-		{
-			"ID": "20261021111316-rfqpx3c",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261021111316-rfqpx3c",
-				"updated": "20261021111316"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Before resetting, exit SiYuan normally and back up the complete workspace. If you have encrypted notebooks, also keep separate, matching encryption key backups and confirm that the master password works. Delete old cloud sync directories and snapshots only after the new sync completes, data is verified, and recovery materials are safely preserved."
-				}
-			]
-		},
-		{
-			"ID": "20220708111435-a2z4tpd",
+			"ID": "20210428222603-moih9fe",
 			"Type": "NodeList",
 			"ListData": {},
 			"Properties": {
-				"id": "20220708111435-a2z4tpd",
-				"updated": "20261021111316"
+				"id": "20210428222603-moih9fe",
+				"updated": "20261128162557"
 			},
 			"Children": [
 				{
-					"ID": "20220708111435-kw4fp2b",
+					"ID": "20210428222603-gxgx3vi",
 					"Type": "NodeListItem",
 					"ListData": {
 						"BulletChar": 42,
 						"Marker": "Kg=="
 					},
 					"Properties": {
-						"id": "20220708111435-kw4fp2b",
-						"updated": "20261021111316"
+						"id": "20210428222603-gxgx3vi",
+						"updated": "20230622164117"
 					},
 					"Children": [
 						{
-							"ID": "20220708111435-2ozs1pt",
+							"ID": "20210428222603-0goch51",
 							"Type": "NodeParagraph",
 							"Properties": {
-								"id": "20220708111435-2ozs1pt",
-								"updated": "20261021111316"
+								"id": "20210428222603-0goch51",
+								"updated": "20230622164117"
 							},
 							"Children": [
 								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "assets"
+								},
+								{
 									"Type": "NodeText",
-									"Data": "If the data repo key is correctly initialized on multiple devices before, the key is the same on all devices and can be set in "
+									"Data": " holds "
 								},
 								{
 									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Settings"
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20200924100744-br924ar",
+									"TextMarkBlockRefSubtype": "s",
+									"TextMarkTextContent": "assets"
 								},
 								{
 									"Type": "NodeText",
-									"Data": " - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Account & Sync"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Data repo"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Data repo key"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Copy key string"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " retrieve"
+									"Data": " inserted into notes"
 								}
 							]
 						}
 					]
 				},
 				{
-					"ID": "20220708111435-ptoqng0",
+					"ID": "20221202214756-6a5qi9y",
 					"Type": "NodeListItem",
 					"ListData": {
 						"BulletChar": 42,
 						"Marker": "Kg=="
 					},
 					"Properties": {
-						"id": "20220708111435-ptoqng0",
-						"updated": "20261021111316"
+						"id": "20221202214756-6a5qi9y",
+						"updated": "20230622164118"
 					},
 					"Children": [
 						{
-							"ID": "20220708111435-vqcxyea",
+							"ID": "20221202214756-polklnd",
 							"Type": "NodeParagraph",
 							"Properties": {
-								"id": "20220708111435-vqcxyea",
-								"updated": "20261021111316"
+								"id": "20221202214756-polklnd",
+								"updated": "20230622164118"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "emojis"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " holds custom emoji images"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20221202214758-dtqv6vc",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20221202214758-dtqv6vc",
+						"updated": "20230622164121"
+					},
+					"Children": [
+						{
+							"ID": "20221202214758-5u6jitp",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20221202214758-5u6jitp",
+								"updated": "20230622164121"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "snippets"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " holds code snippets"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20221202214811-2s26txl",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20221202214811-2s26txl",
+						"updated": "20261024163429"
+					},
+					"Children": [
+						{
+							"ID": "20221202214811-p1eevpi",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20221202214811-p1eevpi",
+								"updated": "20261024163429"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "storage"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " stores search queries, layouts, and "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20221223221636-ms2b4w9",
+									"TextMarkBlockRefSubtype": "s",
+									"TextMarkTextContent": "flashcard"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " data"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20210428222603-vtr89xq",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20210428222603-vtr89xq",
+						"updated": "20230622164124"
+					},
+					"Children": [
+						{
+							"ID": "20210428222603-criebuv",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20210428222603-criebuv",
+								"updated": "20230622164124"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "templates"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " holds "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20201204184532-3qm9l8n",
+									"TextMarkBlockRefSubtype": "s",
+									"TextMarkTextContent": "template snippets"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20210428222603-456vgdh",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20210428222603-456vgdh",
+						"updated": "20230622164126"
+					},
+					"Children": [
+						{
+							"ID": "20210428222603-m3djncm",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20210428222603-m3djncm",
+								"updated": "20230622164126"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "widgets"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " holds "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20210824202056-udkf7wg",
+									"TextMarkBlockRefSubtype": "s",
+									"TextMarkTextContent": "widgets"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20230512170526-zvfzhdo",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20230512170526-zvfzhdo",
+						"updated": "20230622164127"
+					},
+					"Children": [
+						{
+							"ID": "20230512170526-3ivxdkg",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20230512170526-3ivxdkg",
+								"updated": "20230622164127"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "plugins"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " holds "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20230506205948-yah52eb",
+									"TextMarkBlockRefSubtype": "s",
+									"TextMarkTextContent": "plugins"
+								},
+								{
+									"Type": "NodeText",
+									"Data": ". The "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "themes"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " and "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "icons"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " folders hold third-party themes and icon packs"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20230622163438-rv3hdrd",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20230622163438-rv3hdrd",
+						"updated": "20230622164128"
+					},
+					"Children": [
+						{
+							"ID": "20230622163438-7doq6me",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20230622163438-7doq6me",
+								"updated": "20230622164128"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "public"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " holds public data"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20210428222603-27so3jy",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20210428222603-27so3jy",
+						"updated": "20261016191102"
+					},
+					"Children": [
+						{
+							"ID": "20210428222603-pwyr56t",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20210428222603-pwyr56t",
+								"updated": "20261016191102"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "If it has not been configured correctly before (for example, the keys on multiple devices are inconsistent) or all devices are unavailable and the key string cannot be obtained, you can reset the key by following the steps below:"
-								}
-							]
-						},
-						{
-							"ID": "20220708111435-w2hbl28",
-							"Type": "NodeList",
-							"ListData": {
-								"Typ": 1
-							},
-							"Properties": {
-								"id": "20220708111435-w2hbl28",
-								"updated": "20261021111316"
-							},
-							"Children": [
-								{
-									"ID": "20220708111435-nev43mp",
-									"Type": "NodeListItem",
-									"ListData": {
-										"Typ": 1,
-										"Delimiter": 46,
-										"Marker": "MS4=",
-										"Num": 1
-									},
-									"Properties": {
-										"id": "20220708111435-nev43mp",
-										"updated": "20261021111316"
-									},
-									"Children": [
-										{
-											"ID": "20220708111435-zrahxh3",
-											"Type": "NodeParagraph",
-											"Properties": {
-												"id": "20220708111435-zrahxh3",
-												"updated": "20261021111316"
-											},
-											"Children": [
-												{
-													"Type": "NodeText",
-													"Data": "Exit SiYuan normally and back up the complete workspace; for encrypted notebooks, also preserve matching encryption key backups and the master password"
-												}
-											]
-										}
-									]
+									"Data": "Each notebook has its own folder. The "
 								},
 								{
-									"ID": "20220708111435-extloil",
-									"Type": "NodeListItem",
-									"ListData": {
-										"Typ": 1,
-										"Delimiter": 46,
-										"Marker": "Mi4=",
-										"Num": 2
-									},
-									"Properties": {
-										"id": "20220708111435-extloil",
-										"updated": "20261021111316"
-									},
-									"Children": [
-										{
-											"ID": "20220708111435-cjteir8",
-											"Type": "NodeParagraph",
-											"Properties": {
-												"id": "20220708111435-cjteir8",
-												"updated": "20261021111316"
-											},
-											"Children": [
-												{
-													"Type": "NodeTextMark",
-													"TextMarkType": "kbd",
-													"TextMarkTextContent": "Settings"
-												},
-												{
-													"Type": "NodeText",
-													"Data": " - "
-												},
-												{
-													"Type": "NodeTextMark",
-													"TextMarkType": "kbd",
-													"TextMarkTextContent": "Account & Sync"
-												},
-												{
-													"Type": "NodeText",
-													"Data": " - "
-												},
-												{
-													"Type": "NodeTextMark",
-													"TextMarkType": "kbd",
-													"TextMarkTextContent": "Data repo"
-												},
-												{
-													"Type": "NodeText",
-													"Data": " - "
-												},
-												{
-													"Type": "NodeTextMark",
-													"TextMarkType": "kbd",
-													"TextMarkTextContent": "Data repo key"
-												},
-												{
-													"Type": "NodeText",
-													"Data": " - "
-												},
-												{
-													"Type": "NodeTextMark",
-													"TextMarkType": "kbd",
-													"TextMarkTextContent": "Reset data repo"
-												}
-											]
-										}
-									]
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": ".sy"
 								},
 								{
-									"ID": "20220708111435-29zhnwl",
-									"Type": "NodeListItem",
-									"ListData": {
-										"Typ": 1,
-										"Delimiter": 46,
-										"Marker": "My4=",
-										"Num": 3
-									},
-									"Properties": {
-										"id": "20220708111435-29zhnwl",
-										"updated": "20261021111316"
-									},
-									"Children": [
-										{
-											"ID": "20220708111435-pfbzbnj",
-											"Type": "NodeParagraph",
-											"Properties": {
-												"id": "20220708111435-pfbzbnj",
-												"updated": "20261021111316"
-											},
-											"Children": [
-												{
-													"Type": "NodeText",
-													"Data": "Reinitialize the data repo key. After initializing the key on one device, other devices import the key"
-												}
-											]
-										}
-									]
+									"Type": "NodeText",
+									"Data": " files in a regular notebook contain JSON. In encrypted notebooks, you cannot read or edit these files directly as JSON. See "
 								},
 								{
-									"ID": "20220708111435-rsas3a7",
-									"Type": "NodeListItem",
-									"ListData": {
-										"Typ": 1,
-										"Delimiter": 46,
-										"Marker": "NC4=",
-										"Num": 4
-									},
-									"Properties": {
-										"id": "20220708111435-rsas3a7",
-										"updated": "20261021111316"
-									},
-									"Children": [
-										{
-											"ID": "20220708111435-i8ykkah",
-											"Type": "NodeParagraph",
-											"Properties": {
-												"id": "20220708111435-i8ykkah",
-												"updated": "20261021111316"
-											},
-											"Children": [
-												{
-													"Type": "NodeText",
-													"Data": "Use a new cloud sync directory; delete the old directory only after the new sync completes, data is verified, and recovery materials are safely preserved"
-												}
-											]
-										}
-									]
-								},
-								{
-									"ID": "20220708111435-jjdh23m",
-									"Type": "NodeListItem",
-									"ListData": {
-										"Typ": 1,
-										"Delimiter": 46,
-										"Marker": "NS4=",
-										"Num": 5
-									},
-									"Properties": {
-										"id": "20220708111435-jjdh23m",
-										"updated": "20261021111316"
-									},
-									"Children": [
-										{
-											"ID": "20220708111435-yrc4wlj",
-											"Type": "NodeParagraph",
-											"Properties": {
-												"id": "20220708111435-yrc4wlj",
-												"updated": "20261021111316"
-											},
-											"Children": [
-												{
-													"Type": "NodeText",
-													"Data": "Delete old cloud snapshots only after the new sync completes, data is verified, and recovery materials are safely preserved"
-												}
-											]
-										}
-									]
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20260907120000-cryen01",
+									"TextMarkBlockRefSubtype": "d",
+									"TextMarkTextContent": "Encrypted Notebook"
 								}
 							]
 						}
@@ -1784,15 +1694,19 @@
 			},
 			"Children": [
 				{
+					"Type": "NodeText",
+					"Data": "For paid features and subscriptions, see "
+				},
+				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "block-ref",
 					"TextMarkBlockRefID": "20230805231614-vqn28eh",
 					"TextMarkBlockRefSubtype": "s",
-					"TextMarkTextContent": "Member&apos;s privileges"
+					"TextMarkTextContent": "Membership benefits"
 				},
 				{
 					"Type": "NodeText",
-					"Data": " can only be used after payment, please refer to "
+					"Data": " and "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -1803,6 +1717,35 @@
 				{
 					"Type": "NodeText",
 					"Data": "."
+				}
+			]
+		},
+		{
+			"ID": "20211129190925-mzmhh3v",
+			"Type": "NodeHeading",
+			"HeadingLevel": 2,
+			"Properties": {
+				"id": "20211129190925-mzmhh3v",
+				"updated": "20261128162557"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Is SiYuan open source?"
+				}
+			]
+		},
+		{
+			"ID": "20220526112843-3ufaqy8",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20220526112843-3ufaqy8",
+				"updated": "20261128162557"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Yes. The full source code is available on GitHub."
 				}
 			]
 		},
@@ -1831,7 +1774,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "The name \"SiYuan\" comes from the Chinese idiom \"饮水思源\", which means \"when drinking water, one should remember where it comes from\" and is used to describe the virtues of not forgetting one's roots and gratitude."
+					"Data": "The name SiYuan comes from the Chinese idiom “饮水思源”, which means “when drinking water, remember its source”. It expresses gratitude for where we come from."
 				}
 			]
 		},
@@ -1845,7 +1788,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "We hope that users of SiYuan note-taking software for knowledge management will not forget the sources and connections of their knowledge, and more importantly, will not forget to contribute to society and all of humanity with what they have learned."
+					"Data": "We hope your notes help you remember where ideas came from, discover connections between them, and use what you learn to give back to others."
 				}
 			]
 		}

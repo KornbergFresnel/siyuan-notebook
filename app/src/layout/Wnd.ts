@@ -1,6 +1,9 @@
 import {toggleMenu} from "../menus/menuToggle";
 import {copyDocumentTitlePreview} from "../protyle/header/documentTitlePreview";
+import {getFlashcardV2InlineEditor} from "../card/flashcardV2InlineEditor";
 import {Layout} from "./index";
+import {revealAndroidTabletTab} from "./androidTabletTabStrip";
+import {observeDocumentTabs} from "./documentTabs";
 import {genUUID} from "../util/genID";
 import {
     fixWndFlex1,
@@ -38,7 +41,7 @@ import {getAllModels} from "./getAll";
 import {clearCounter} from "./status";
 import {saveScroll} from "../protyle/scroll/saveScroll";
 import {restoreTabPosition, saveTabPosition} from "../protyle/scroll/tabPosition";
-import {saveBackScroll} from "../util/backForward";
+import {saveBackScroll, updateNavigationButtons} from "../util/backForward";
 import {Asset} from "../asset";
 import {newFile} from "../util/newFile";
 import {MenuItem} from "../menus/Menu";
@@ -54,19 +57,18 @@ import {newCenterEmptyTab, resizeTabs, setTabPosition} from "./tabUtil";
 import {setPosition} from "../util/setPosition";
 import {clearOBG} from "./dock/util";
 import {recordBeforeResizeTop, restoreBeforeResizeTop} from "../protyle/util/resize";
-import {isPhablet, sanitizeClosedTabs, setStorageVal} from "../protyle/util/compatibility";
+import {isPhablet, setStorageVal} from "../protyle/util/compatibility";
 import {setTitle} from "../util/processTitle";
 import {dragOverScroll} from "../boot/globalEvent/dragover";
 import {
     clearDocumentTabMovePreview,
     clearTabDragPreview,
-    clearTabHoverSwitch,
     findDefaultTabNextId,
     findNextTabId,
     getDocumentTabMovePosition,
-    reorderTabItems,
-    scheduleTabHoverSwitch
+    reorderTabItems
 } from "./tabDrag";
+import {clearTabHoverSwitch, scheduleTabHoverSwitch} from "../util/tabHoverSwitch";
 import {parseDocumentTreeDragData} from "../util/fileTreeMove";
 import {pathPosix} from "../util/pathName";
 import {flushDocumentTitleBeforeClose} from "../protyle/header/documentTitleClose";
@@ -207,6 +209,19 @@ export class Wnd {
         if (!dragElement) {
             return;
         }
+        observeDocumentTabs(this.headersElement, () => this.children.filter(tab => {
+            const init = tab.headElement?.dataset.initdata;
+            return tab.model instanceof Editor || (!tab.model && init && JSON.parse(init).instance === "Editor");
+        }).map(tab => tab.headElement));
+        // 页签栏还会因分屏和侧栏伸缩而变窄，手动横向滚动时保留浏览位置。
+        let headerWidth = 0;
+        new ResizeObserver(([entry]) => {
+            const width = entry.contentRect.width;
+            if (width > 0 && width !== headerWidth) {
+                this.showHeading();
+            }
+            headerWidth = width;
+        }).observe(this.headersElement);
         this.headersElement.addEventListener("mousedown", (event) => {
             // 点击鼠标滚轮关闭
             if (event.button !== 1) {
@@ -290,6 +305,12 @@ export class Wnd {
             }
         });
         const tabHeadersElement = this.headersElement.parentElement;
+        tabHeadersElement.addEventListener("dragenter", (event) => {
+            if (event.dataTransfer.types.includes(Constants.SIYUAN_DROP_TAB)) {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+            }
+        });
         tabHeadersElement.addEventListener("dragleave", (event: DragEvent) => {
             const isBlockDrag = event.dataTransfer.types.includes(Constants.SIYUAN_DROP_BLOCK);
             const isTabDrag = event.dataTransfer.types.includes(Constants.SIYUAN_DROP_TAB);
@@ -366,6 +387,7 @@ export class Wnd {
                 return;
             }
             event.preventDefault();
+            event.dataTransfer.dropEffect = "move";
             const tabBarElement = it.firstElementChild as HTMLElement;
             dragOverScroll(event, tabBarElement.getBoundingClientRect(), tabBarElement, "x");
             let oldTabHeaderElement = tabBarElement.querySelector("li[data-clone='true']") as HTMLElement;
@@ -391,19 +413,17 @@ export class Wnd {
             }
             const newTabHeaderElement = hasClosestByAttribute(event.target, "data-type", "tab-header");
             if (!newTabHeaderElement) {
-                if (!oldTabHeaderElement.classList.contains("item--pin")) {
-                    it.classList.add("layout-tab-bars--drag");
-                }
                 return;
             }
-            it.classList.remove("layout-tab-bars--drag");
             if (newTabHeaderElement !== oldTabHeaderElement &&
                 ((oldTabHeaderElement.classList.contains("item--pin") && newTabHeaderElement.classList.contains("item--pin")) ||
                     (!oldTabHeaderElement.classList.contains("item--pin") && !newTabHeaderElement.classList.contains("item--pin")))) {
                 const rect = newTabHeaderElement.getClientRects()[0];
                 if (event.clientX > rect.left + rect.width / 2) {
-                    newTabHeaderElement.after(oldTabHeaderElement);
-                } else {
+                    if (newTabHeaderElement.nextElementSibling !== oldTabHeaderElement) {
+                        newTabHeaderElement.after(oldTabHeaderElement);
+                    }
+                } else if (newTabHeaderElement.previousElementSibling !== oldTabHeaderElement) {
                     newTabHeaderElement.before(oldTabHeaderElement);
                 }
             }
@@ -665,6 +685,7 @@ export class Wnd {
         if (!currentElement) {
             return;
         }
+        if (revealAndroidTabletTab(this.headersElement, currentElement)) return;
         if (currentElement.offsetLeft + currentElement.clientWidth > this.headersElement.scrollLeft + this.headersElement.clientWidth) {
             this.headersElement.scrollLeft = currentElement.offsetLeft + currentElement.clientWidth - this.headersElement.clientWidth;
         } else if (currentElement.offsetLeft < this.headersElement.scrollLeft) {
@@ -705,9 +726,15 @@ export class Wnd {
                             }
                         }
                     }
+                    const wasHidden = item.panelElement.classList.contains("fn__none");
                     item.panelElement.classList.remove("fn__none");
-                    if (isPhablet() && item.model instanceof Editor) {
-                        restoreTabPosition(item.model.editor.protyle);
+                    if (item.model instanceof Editor) {
+                        if (wasHidden) {
+                            item.model.editor.protyle.databaseAttributePanel?.onTabShow();
+                        }
+                        if (isPhablet()) {
+                            restoreTabPosition(item.model.editor.protyle);
+                        }
                     }
                 }
                 currentTab = item;
@@ -1026,27 +1053,26 @@ export class Wnd {
 
     private removeTabAction = (id: string, isBatchClose = false, animate = true, isSaveLayout = true, sourceRemoved = false) => {
         let removedTab = false;
+        let removedCustom = false;
         this.children.find((item, index) => {
             if (item.id !== id) {
                 return;
             }
             removedTab = !!item.headElement;
+            removedCustom = removedTab && item.model instanceof Custom;
             /// #if !BROWSER
             if (!sourceRemoved && removedTab && item.model instanceof Editor && item.model.editor) {
                 flushClosingWindowTab(item.model.editor);
             }
             /// #endif
-            window.siyuan.storage[Constants.LOCAL_CLOSED_TABS] =
-                sanitizeClosedTabs(window.siyuan.storage[Constants.LOCAL_CLOSED_TABS]);
+            const storedTabs = window.siyuan.storage[Constants.LOCAL_CLOSED_TABS];
+            const closedTabs = Array.isArray(storedTabs) ? storedTabs.slice() : [];
             if (item.headElement && !isSensitiveTab(item) && !isCustomTabUninstalled(item)) {
                 const tabJSON = {};
                 layoutToJSON(item, tabJSON);
-                window.siyuan.storage[Constants.LOCAL_CLOSED_TABS].push(tabJSON);
+                closedTabs.push(tabJSON);
             }
-            while (window.siyuan.storage[Constants.LOCAL_CLOSED_TABS].length > Constants.SIZE_UNDO) {
-                window.siyuan.storage[Constants.LOCAL_CLOSED_TABS].shift();
-            }
-            setStorageVal(Constants.LOCAL_CLOSED_TABS, window.siyuan.storage[Constants.LOCAL_CLOSED_TABS]);
+            setStorageVal(Constants.LOCAL_CLOSED_TABS, closedTabs);
             if (item.model instanceof Custom && item.model.beforeDestroy) {
                 try {
                     item.model.beforeDestroy();
@@ -1126,6 +1152,9 @@ export class Wnd {
             resizeTabs(false);
             return true;
         });
+        if (removedCustom) {
+            updateNavigationButtons();
+        }
         // 初始化移除窗口，但 centerLayout 还没有赋值 https://ld246.com/article/1658718634416
         if (window.siyuan.layout.centerLayout) {
             const wnd = getWndByLayout(window.siyuan.layout.centerLayout);
@@ -1152,7 +1181,7 @@ export class Wnd {
     };
 
     // 源已关闭或删除时立即清理明文，不能再等待该源上的保存和上传。
-    // Pending title saves resolve to the close result; other paths remain synchronous.
+    // Pending editor saves resolve to the close result.
     public removeTab(id: string, isBatchClose = false, animate = true, isSaveLayout = true, sourceRemoved = false,
                      canClose?: () => boolean): boolean | Promise<boolean> {
         for (let index = 0; index < this.children.length; index++) {
@@ -1164,6 +1193,19 @@ export class Wnd {
                 }
                 if (canClose?.() === false) {
                     return false;
+                }
+                if (item.model instanceof Custom && item.model.type === "siyuan-card") {
+                    const model = item.model;
+                    const editor = getFlashcardV2InlineEditor(item.panelElement);
+                    if (editor) {
+                        return editor.close(false).then(saved => {
+                            if (!saved || !this.children.includes(item) || item.model !== model || canClose?.() === false) {
+                                return false;
+                            }
+                            this.removeTabAction(id, isBatchClose, animate, isSaveLayout);
+                            return true;
+                        });
+                    }
                 }
                 if ((item.model instanceof Editor) && item.model.editor?.protyle) {
                     if (item.model.editor.isUploading()) {

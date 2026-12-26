@@ -7,7 +7,7 @@
 		"id": "20240530101000-hq9sn3k",
 		"title": "アイコン",
 		"type": "doc",
-		"updated": "20261024163013"
+		"updated": "20261217152720"
 	},
 	"Children": [
 		{
@@ -17,7 +17,7 @@
 			"Properties": {
 				"ID": "20240530101000-opc5fld",
 				"id": "20240530101000-zxczszi",
-				"updated": "20261024163013"
+				"updated": "20261217152720"
 			},
 			"Children": [
 				{
@@ -32,12 +32,23 @@
 			"Properties": {
 				"ID": "20240530101000-umjkbir",
 				"id": "20240530101000-opr6teb",
-				"updated": "20240530101000"
+				"updated": "20261217152720"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "アイコンパックをコミュニティマーケットプレイスからダウンロードするか手動でインストールできます。"
+					"Data": "アイコンパックを使うと、ツールバー、パネル、メニューのアイコンを変更できます。画面の配色やデザインを変える方法は"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20240530101000-bpj42r0",
+					"TextMarkBlockRefSubtype": "d",
+					"TextMarkTextContent": "テーマ"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "をご覧ください。"
 				}
 			]
 		},
@@ -48,7 +59,7 @@
 			"Properties": {
 				"ID": "20240530101000-epqfxh3",
 				"id": "20240530101000-76iu5iz",
-				"updated": "20261016202856"
+				"updated": "20261128154408"
 			},
 			"Children": [
 				{
@@ -153,6 +164,47 @@
 			]
 		},
 		{
+			"ID": "20261128154110-6jarckl",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128154110-6jarckl",
+				"updated": "20261128154110"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "インストール後、"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "設定"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "スタイル"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "アイコン"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " でアイコンパックを選びます。"
+				}
+			]
+		},
+		{
 			"ID": "20240530101000-b7c3qgh",
 			"Type": "NodeHeading",
 			"HeadingLevel": 3,
@@ -216,7 +268,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "アイコンを入手して解凍します"
+									"Data": "ダウンロードしたアイコンパックを展開します"
 								}
 							]
 						}
@@ -324,7 +376,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "このフォルダにアイコンをコピーします"
+									"Data": "展開したアイコンパックのフォルダをここにコピーします"
 								}
 							]
 						}
@@ -402,12 +454,12 @@
 			"Properties": {
 				"ID": "20240530101000-0arkvyy",
 				"id": "20240530101000-yzw65g2",
-				"updated": "20261024163013"
+				"updated": "20261128154110"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "開発"
+					"Data": "開発者向け参考：アイコンパックの制作"
 				}
 			]
 		},
@@ -473,7 +525,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "アイコンにわかりやすい名前を付けます (例: "
+									"Data": "アイコンパックに名前を付けます（例："
 								},
 								{
 									"Type": "NodeTextMark",
@@ -482,7 +534,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​)"
+									"Data": "）"
 								}
 							]
 						}
@@ -589,17 +641,13 @@
 							},
 							"Children": [
 								{
-									"Type": "NodeText",
-									"Data": "開いたフォルダに "
-								},
-								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "code",
 									"TextMarkTextContent": "alice"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ という新しいフォルダを作成し、その中に "
+									"Data": " フォルダーを作り、その中に "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -608,7 +656,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ と "
+									"Data": " と "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -617,7 +665,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ の 2 つのファイルを作成します。具体的な例は、"
+									"Data": " を作成する。例は "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -627,7 +675,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": " を参考にしてください"
+									"Data": " を参照"
 								}
 							]
 						}

@@ -20,7 +20,7 @@ import {
     setStorageVal,
     writeText,
 } from "../protyle/util/compatibility";
-import {openCard} from "../card/openCard";
+import {flashcardMenuActions} from "../card/flashcardMenu";
 import {openSetting} from "../config";
 import {getAllDocks, getAllModels} from "../layout/getAll";
 import {getDockHotkey} from "../layout/dock/hotkey";
@@ -31,7 +31,6 @@ import {showMessage} from "../dialog/message";
 import {getFileTreeIconHTML} from "../emoji/fileTreeIcon";
 import {togglePinDock} from "./dockLayout";
 import {escapeAttr, escapeHtml} from "../util/escape";
-import {viewCards} from "../card/viewCards";
 import {Dialog} from "../dialog";
 import {openInputDialog} from "../dialog/inputDialog";
 import {confirmDialog} from "../dialog/confirmDialog";
@@ -125,7 +124,8 @@ export const mainMenu = async (app: App, rect: DOMRect, openOnly = false, target
                                     openWorkspace(localPath.filePaths[0]);
                                 } else {
                                     confirmDialog({
-                                        title: "🏗️ " + window.siyuan.languages.createWorkspace,
+                                        titleIcon: "iconWorkspace",
+                                        title: window.siyuan.languages.createWorkspace,
                                         text: window.siyuan.languages.createWorkspaceTip + `<br><br><code class="fn__code">${escapeHtml(localPath.filePaths[0])}</code>`,
                                         confirm: () => {
                                             openWorkspace(localPath.filePaths[0]);
@@ -159,6 +159,7 @@ export const mainMenu = async (app: App, rect: DOMRect, openOnly = false, target
                         icon: "iconFolder",
                         click() {
                             const createWorkspaceDialog = openInputDialog({
+                                titleIcon: "iconWorkspace",
                                 title: window.siyuan.languages.new,
                                 value: "",
                                 onConfirm: (value, dialog) => {
@@ -182,6 +183,7 @@ export const mainMenu = async (app: App, rect: DOMRect, openOnly = false, target
                                     selectHTML += `<option value="${escapeAttr(escapeHtml(item))}"${index === 0 ? ' selected="selected"' : ""}>${escapeHtml(pathPosix().basename(item))}</option>`;
                                 });
                                 const openWorkspaceDialog = new Dialog({
+                                    titleIcon: "iconOpen",
                                     title: window.siyuan.languages.openBy,
                                     content: `<div class="b3-dialog__content">
             <select class="b3-text-field fn__block">${selectHTML}</select>
@@ -204,6 +206,7 @@ export const mainMenu = async (app: App, rect: DOMRect, openOnly = false, target
                                         return;
                                     }
                                     confirmDialog({
+                                        titleIcon: "iconWorkspace",
                                         title: window.siyuan.languages.confirm,
                                         text: `${escapeHtml(pathPosix().basename(window.siyuan.config.system.workspaceDir))} -> ${escapeHtml(pathPosix().basename(openPath))}?`,
                                         confirm: () => {
@@ -244,6 +247,7 @@ export const mainMenu = async (app: App, rect: DOMRect, openOnly = false, target
                                         return;
                                     }
                                     confirmDialog({
+                                        titleIcon: "iconWorkspace",
                                         title: window.siyuan.languages.confirm,
                                         text: `${escapeHtml(pathPosix().basename(window.siyuan.config.system.workspaceDir))} -> ${escapeHtml(pathPosix().basename(item.path))}?`,
                                         confirm: () => {
@@ -317,22 +321,13 @@ export const mainMenu = async (app: App, rect: DOMRect, openOnly = false, target
                             label: window.siyuan.languages.riffCard,
                             type: "submenu",
                             icon: "iconRiffCard",
-                            submenu: [{
-                                id: "spaceRepetition",
-                                iconHTML: "",
-                                label: window.siyuan.languages.spaceRepetition,
-                                accelerator: window.siyuan.config.keymap.general.riffCard.custom,
-                                click: () => {
-                                    openCard(app);
-                                }
-                            }, {
-                                id: "manage",
-                                iconHTML: "",
-                                label: window.siyuan.languages.manage,
-                                click: () => {
-                                    viewCards(app, "", window.siyuan.languages.all, "");
-                                }
-                            }],
+                            submenu: flashcardMenuActions.filter(action => !action.mobileOnly && !action.hidden?.()).map(action => ({
+                                id: action.id,
+                                icon: action.icon,
+                                label: window.siyuan.languages[action.label],
+                                accelerator: action.keymap ? window.siyuan.config.keymap.general[action.keymap]?.custom : undefined,
+                                click: () => action.run(app),
+                            })),
                         }).element);
                     }
                     window.siyuan.menus.menu.append(new MenuItem({

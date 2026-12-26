@@ -3,7 +3,7 @@ import * as assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
 import {runInNewContext} from "node:vm";
-import * as ts from "typescript";
+import * as ts from "../../testSupport/typescript.mjs";
 import * as clipboardData from "./clipboardData";
 import * as browserCompatibility from "./browserCompatibility";
 
@@ -84,6 +84,39 @@ describe("Harmony clipboard bridge", () => {
     it("reports failed fallback and allows successful plain text fallback for copy", async () => {
         assert.equal((await createHarness(false, false).api.writeClipboardData(data)).status, "failed");
         assert.equal((await createHarness(false, true).api.writeClipboardData(data)).status, "plain");
+    });
+});
+
+describe("Android clipboard bridge", () => {
+    it("keeps internal block HTML in the HTML representation of a single item", async () => {
+        const data = {
+            textPlain: "Note",
+            textHTML: "<p>Note</p>",
+            textSiyuan: '<div data-type="NodeParagraph">Note</div>',
+        };
+        let plain = "";
+        let html = "";
+        const module = {exports: {}};
+        runInNewContext(source, {
+            module, exports: module.exports, console,
+            require: (id: string) => id === "./clipboardData" ? clipboardData : {},
+            window: {
+                siyuan: {config: {system: {container: "android"}}},
+                JSAndroid: {
+                    writeHTMLClipboard: (text: string, value: string) => { plain = text; html = value; },
+                    writeSiYuanHTMLClipboard: () => { throw new Error("Internal HTML must not be a separate clipboard item"); },
+                    readClipboard: () => plain,
+                    readHTMLClipboard: () => html,
+                },
+            },
+        });
+        const api = module.exports as typeof import("./compatibility");
+        assert.equal((await api.writeClipboardData(data)).status, "rich");
+        assert.equal(plain, data.textPlain);
+        const read = await api.readClipboard();
+        assert.equal(read.textPlain, data.textPlain);
+        assert.equal(read.textHTML, data.textHTML);
+        assert.equal(read.siyuanHTML, data.textSiyuan);
     });
 });
 

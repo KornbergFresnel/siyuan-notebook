@@ -2,11 +2,11 @@ import * as assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {createSourceFile, isVariableStatement, ModuleKind, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, isVariableStatement, ModuleKind, ScriptTarget, transpileModule} from "../../testSupport/typescript.mjs";
 import {DATABASE_ROW_COMMANDS} from "../../command/databaseRowNavigation";
 
 const loadFunction = (path: string, name: string, globals: Record<string, unknown>) => {
-    const source = createSourceFile(path, readFileSync(path, "utf8"), ScriptTarget.ES2021, true);
+    const source = createSourceFile(path, readFileSync(path, "utf8"));
     const declaration = source.statements.find(statement => isVariableStatement(statement) &&
         statement.declarationList.declarations.some(item => item.name.getText(source) === name));
     assert.ok(declaration);
@@ -111,7 +111,7 @@ test("mindmap shortcuts bypass hidden source editing in editable and readonly do
     }
 });
 
-const globalFixture = (disabled: boolean, hasRange = true, foreignRange = false) => {
+const globalFixture = (disabled: boolean, hasRange = true, foreignRange = false, host = "") => {
     const calls: string[] = [];
     const contexts: Array<{protyle: unknown, previousRange?: unknown}> = [];
     const body = {localName: "div", closest: (): null => null};
@@ -122,7 +122,10 @@ const globalFixture = (disabled: boolean, hasRange = true, foreignRange = false)
         block: {id: "doc", rootID: "doc"},
         preview: {element: {classList: {contains: () => true}}},
         getInstance: () => ({isFullscreen: () => false, setFullscreen: () => calls.push("fullscreen")}),
-        element: {contains: (node: unknown) => node === body || (node as any)?.localName === "div"},
+        element: {
+            contains: (node: unknown) => node === body || (node as any)?.localName === "div",
+            closest: (selector: string) => selector.split(", ").includes(host) ? {} : null,
+        },
         wysiwyg: {element: {contains: (node: unknown) => node === body || (node as any)?.localName === "div"}},
         undo: {undo: () => calls.push("undo"), redo: () => calls.push("redo")},
     };
@@ -146,7 +149,7 @@ const globalFixture = (disabled: boolean, hasRange = true, foreignRange = false)
             event.preventDefault();
             return true;
         },
-        window: {siyuan: {config: {keymap: {general: bindings, editor: {general: bindings}}}}},
+        window: {siyuan: {languages: {untitled: "Untitled"}, config: {keymap: {general: bindings, editor: {general: bindings}}}}},
         hasClosestByClassName: () => false,
         isOnlyMeta: () => false,
         matchHotKey: (binding: string, event: {key: string}) => binding === event.key,
@@ -159,7 +162,13 @@ const globalFixture = (disabled: boolean, hasRange = true, foreignRange = false)
             contexts.push(context);
         },
         isEncryptedBox: () => false,
-        fetchPost: () => calls.push("spaceRepetition"),
+        getDocDisplayName: (name: string, empty: boolean) => empty ? "Untitled" : name,
+        openCardByScope: (_app: unknown, scope: string, id: string, title: string) => {
+            assert.equal(scope, "doc");
+            assert.equal(id, protyle.block.rootID);
+            assert.equal(title, "Untitled");
+            calls.push("spaceRepetition");
+        },
         zoomOut: () => calls.push("exitFocus"),
         openBacklink: () => calls.push("backlinks"),
         openGraph: () => calls.push("graphView"),
@@ -172,6 +181,41 @@ const globalFixture = (disabled: boolean, hasRange = true, foreignRange = false)
     const edit = loadFunction("src/boot/globalEvent/keydown.ts", "editKeydown", {...globals, documentKeydown});
     return {edit: (event: any) => edit({}, event), calls, contexts, protyle, range, body, globals};
 };
+
+test("flashcard shortcuts anchor to visible selected blocks or the text caret", () => {
+    const {globals, protyle, range} = globalFixture(false);
+    const block = (id: string, top: number) => ({
+        getAttribute: (name: string) => name === "data-node-id" ? id : "NodeParagraph",
+        getBoundingClientRect: () => ({left: 420, top, bottom: top + 30, height: 30}),
+    });
+    const selected = [block("above", 0), block("visible", 250), block("next", 280)];
+    const current = selected[1];
+    const caret = {left: 500, bottom: 270, height: 18};
+    let rangeRect = {left: 0, bottom: 0, height: 0};
+    Object.assign(range, {startContainer: current, getBoundingClientRect: () => rangeRect});
+    Object.assign(protyle.element, {getBoundingClientRect: () => ({top: 60, bottom: 600})});
+    Object.assign(protyle.wysiwyg.element, {querySelectorAll: () => selected});
+    const calls: unknown[] = [];
+    const edit = loadFunction("src/boot/globalEvent/keydown.ts", "editKeydown", {
+        ...globals, documentKeydown: () => false, hasClosestBlock: (element: Element) => element,
+        openFlashcardCreationMenu: (ids: string[], rect: DOMRect) => calls.push([[...ids], rect]),
+    });
+    const press = () => edit({}, keyboardEvent("quickMakeCard"));
+    press();
+    rangeRect = caret;
+    press();
+    selected.length = 0;
+    press();
+    rangeRect = {left: 0, bottom: 0, height: 0};
+    press();
+    const bounds = current.getBoundingClientRect();
+    assert.deepEqual(calls, [
+        [["above", "visible", "next"], bounds],
+        [["above", "visible", "next"], bounds],
+        [["visible"], caret],
+        [["visible"], bounds],
+    ]);
+});
 
 test("readonly plugin shortcuts receive the editor with a valid selection or no selection", () => {
     for (const bodyTarget of [false, true]) {
@@ -260,6 +304,21 @@ test("document readonly shortcut works without a body selection", () => {
             assert.equal(fixture.edit(keyboardEvent("switchReadonly")), true);
             assert.deepEqual(fixture.calls, ["switchReadonly"]);
         }
+    }
+});
+
+test("flashcard editors consume the mode shortcut without entering export preview", () => {
+    for (const host of [".card__block", "[data-flashcard-source-editor]"]) {
+        const fixture = globalFixture(false, true, false, host);
+        for (const control of [false, true]) {
+            const event = keyboardEvent("editMode", control);
+            assert.equal(fixture.edit(event), true);
+            assert.equal(event.defaultPrevented, true);
+            assert.deepEqual(fixture.calls, []);
+        }
+        fixture.protyle.preview.element.classList.contains = () => false;
+        assert.equal(fixture.edit(keyboardEvent("editMode")), true);
+        assert.deepEqual(fixture.calls, ["editMode"]);
     }
 });
 
@@ -448,8 +507,12 @@ test("document shortcuts use summary titles and document-specific empty labels",
                 matchHotKey: (binding: string, event: {key: string}) => binding === event.key,
                 isEncryptedBox: () => false,
                 getDocDisplayName: (name: string, empty: boolean) => empty ? emptyTitle : name,
-                fetchPost: (_url: string, _data: unknown, callback: (value: unknown) => void) => callback({data: {}}),
-                openCardByData: (_app: unknown, _data: unknown, _type: string, _id: string, name: string) => calls.push(name),
+                openCardByScope: (_app: unknown, scope: string, id: string, name: string, openOnly: boolean) => {
+                    assert.equal(scope, "doc");
+                    assert.equal(id, "doc");
+                    assert.equal(openOnly, true);
+                    calls.push(name);
+                },
                 openBacklink: (options: {title: string}) => calls.push(options.title),
                 openGraph: (options: {title: string}) => calls.push(options.title),
                 openOutline: (options: {title: string}) => calls.push(options.title),
@@ -463,4 +526,77 @@ test("document shortcuts use summary titles and document-specific empty labels",
             assert.deepEqual(calls, Array(4).fill(title.trim() ? title : emptyTitle));
         }
     }
+});
+
+test("document tree review shortcut uses the open document even when a block is focused", () => {
+    const bindings = new Proxy({}, {get: (_target, key) => key});
+    const config = {readonly: false, keymap: {general: bindings, editor: {general: bindings}}};
+    const calls: unknown[][] = [];
+    const keydown = loadFunction("src/boot/globalEvent/keydown.ts", "documentKeydown", {
+        window: {siyuan: {config}},
+        matchHotKey: (binding: string, event: {key: string}) => binding === event.key,
+        isEncryptedBox: (notebookId: string) => notebookId === "encrypted",
+        openFlashcardV2DocumentTree: (_app: unknown, ...scope: unknown[]) => calls.push(scope),
+    });
+    const protyle = {block: {id: "heading", rootID: "doc", showAll: true}, notebookId: "ordinary", options: {}};
+    const press = (repeat = false) => {
+        const event = Object.assign(keyboardEvent("flashcardReviewDocumentTree"), {repeat});
+        const handled = Boolean(keydown({}, event, protyle, null, false));
+        assert.equal(event.defaultPrevented, handled);
+        return handled;
+    };
+    assert.equal(press(), true);
+    assert.equal(press(true), true);
+    config.readonly = true;
+    assert.equal(press(), false);
+    config.readonly = false;
+    protyle.notebookId = "encrypted";
+    assert.equal(press(), false);
+    assert.deepEqual(calls, [["doc", "review"]]);
+});
+
+test("flashcard shortcut reviews a focused block and keeps the whole document scope in the regular view", () => {
+    const bindings = new Proxy({}, {get: (_target, key) => key});
+    const config = {readonly: false, keymap: {general: bindings, editor: {general: bindings}}};
+    const calls: unknown[][] = [];
+    const keydown = loadFunction("src/boot/globalEvent/keydown.ts", "documentKeydown", {
+        window: {siyuan: {config}},
+        matchHotKey: (binding: string, event: {key: string}) => binding === event.key,
+        isEncryptedBox: (notebookId: string) => notebookId === "encrypted",
+        getDocDisplayName: (name: string) => name,
+        openCardByScope: (_app: unknown, ...args: unknown[]) => calls.push(args),
+        openFlashcardV2BlockScope: (_app: unknown, ...args: unknown[]) => calls.push(args),
+    });
+    const protyle = {block: {id: "heading", rootID: "doc", showAll: true}, notebookId: "ordinary",
+        options: {backlinkData: undefined as object | undefined}, lite: false, title: {getText: () => "Document"},
+        wysiwyg: {element: {dataset: {docType: "NodeHeading"}}}};
+    const press = (repeat = false) => {
+        const event = Object.assign(keyboardEvent("spaceRepetition"), {repeat});
+        const handled = keydown({}, event, protyle, null, false);
+        assert.equal(event.defaultPrevented, Boolean(handled));
+        return handled;
+    };
+    assert.equal(press(), true);
+    assert.equal(press(true), true);
+    protyle.block.showAll = false;
+    assert.equal(press(), true);
+    protyle.block.showAll = true;
+    protyle.block.id = "doc";
+    assert.equal(press(), true);
+    protyle.block.id = "list-item";
+    protyle.wysiwyg.element.dataset.docType = "NodeListItem";
+    assert.equal(press(), true);
+    protyle.options.backlinkData = {};
+    assert.equal(press(), true);
+    protyle.options.backlinkData = undefined;
+    protyle.notebookId = "encrypted";
+    assert.equal(press(), false);
+    protyle.notebookId = "ordinary";
+    config.readonly = true;
+    assert.equal(press(), false);
+    assert.deepEqual(calls, [
+        ["heading", "NodeHeading", "directReview"], ["doc", "doc", "Document", true],
+        ["doc", "doc", "Document", true], ["list-item", "NodeListItem", "directReview"],
+        ["doc", "doc", "Document", true],
+    ]);
 });

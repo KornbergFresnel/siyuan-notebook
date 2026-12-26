@@ -68,10 +68,41 @@ func TestEditorEmbedBreadcrumbParentPathDefaults(t *testing.T) {
 	}
 }
 
-func TestNewEditorEnablesBlockRefCheck(t *testing.T) {
-	editor := NewEditor()
-	if nil == editor.CheckBlockRef || !*editor.CheckBlockRef {
-		t.Fatalf("block reference checks should be enabled by default: %#v", editor.CheckBlockRef)
+func TestNewEditorDisablesBlockRefCheck(t *testing.T) {
+	for _, editor := range []*Editor{NewEditor(), NormalizeEditor(nil), NormalizeEditor(&Editor{})} {
+		if editor.CheckBlockRef == nil || *editor.CheckBlockRef {
+			t.Fatal("block reference checks should be disabled by default")
+		}
+	}
+}
+
+func TestEditorUploadImgMaxWidthPercentDefaults(t *testing.T) {
+	if value := NewEditor().UploadImgMaxWidthPercent; value == nil || *value != 50 {
+		t.Fatalf("new editors must limit uploads to 50%%, got %v", value)
+	}
+	for _, entry := range []struct {
+		body string
+		want int
+	}{
+		{`{}`, 50},
+		{`{"uploadImgMaxWidthPercent":null}`, 50},
+		{`{"uploadImgMaxWidthPercent":0}`, 0},
+		{`{"uploadImgMaxWidthPercent":37}`, 37},
+		{`{"uploadImgMaxWidthPercent":100}`, 100},
+		{`{"uploadImgMaxWidthPercent":-1}`, 50},
+		{`{"uploadImgMaxWidthPercent":101}`, 50},
+	} {
+		var editor Editor
+		if err := json.Unmarshal([]byte(entry.body), &editor); err != nil {
+			t.Fatal(err)
+		}
+		value := NormalizeEditor(&editor).UploadImgMaxWidthPercent
+		if value == nil || *value != entry.want {
+			t.Fatalf("unexpected upload image maximum width for %s: %v", entry.body, value)
+		}
+	}
+	if value := NormalizeEditor(nil).UploadImgMaxWidthPercent; value == nil || *value != 50 {
+		t.Fatalf("normalizing a missing editor must use 50%%, got %v", value)
 	}
 }
 
@@ -141,6 +172,22 @@ func TestNormalizeAssetOpen(t *testing.T) {
 	}
 	if assetOpen.ShiftClick != AssetOpenActionApp {
 		t.Fatalf("expected app fallback, got %q", assetOpen.ShiftClick)
+	}
+}
+
+func TestNormalizeLocalFileOpenConfirmation(t *testing.T) {
+	if got := NewEditor().LocalFileOpenConfirmation; got != "all" {
+		t.Fatalf("new editor confirmation mode = %q", got)
+	}
+	for _, tc := range []struct{ input, want string }{
+		{"", "all"},
+		{"all", "all"},
+		{"invalid", "all"},
+		{"risky-or-unknown", "risky-or-unknown"},
+	} {
+		if got := NormalizeEditor(&Editor{LocalFileOpenConfirmation: tc.input}).LocalFileOpenConfirmation; got != tc.want {
+			t.Errorf("confirmation mode for %q = %q, want %q", tc.input, got, tc.want)
+		}
 	}
 }
 

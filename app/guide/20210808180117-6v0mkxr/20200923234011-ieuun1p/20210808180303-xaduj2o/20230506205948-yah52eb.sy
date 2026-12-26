@@ -6,7 +6,7 @@
 		"id": "20230506205948-yah52eb",
 		"title": "Plugins",
 		"type": "doc",
-		"updated": "20261109164000"
+		"updated": "20261128150301"
 	},
 	"Children": [
 		{
@@ -69,7 +69,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20230506210937-yel1yei",
-				"updated": "20261016191345"
+				"updated": "20261128150307"
 			},
 			"Children": [
 				{
@@ -88,25 +88,12 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "The plugin is installed through the plugin marketplace. After installation, the plugin will be placed in the folder "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "workspace/data/plugins/"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "​. You can enable or disable plugins in "
+					"Data": "Install plugins from "
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "kbd",
 					"TextMarkTextContent": "Settings"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "​"
 				},
 				{
 					"Type": "NodeText",
@@ -119,7 +106,30 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​"
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Plugin"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". Enable or disable them under "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Settings"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Marketplace"
 				},
 				{
 					"Type": "NodeText",
@@ -132,10 +142,6 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​"
-				},
-				{
-					"Type": "NodeText",
 					"Data": " - "
 				},
 				{
@@ -145,9 +151,47 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": ". If a plugin requires a newer version of SiYuan, the marketplace shows the required version. SiYuan skips loading the plugin on that device and keeps its synced enable setting."
+					"Data": ". SiYuan stores them in "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "workspace/data/plugins/"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". If this device needs a newer version of SiYuan, the marketplace shows the required version. SiYuan skips loading the plugin on this device and keeps its synced setting."
 				}
 			]
+		},
+		{
+			"ID": "20261128150301-wtkjuww",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128150301-wtkjuww",
+				"updated": "20261128150301"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Check the plugin description for supported platforms and where to find its commands."
+				}
+			]
+		},
+		{
+			"ID": "20261128150301-8bmiqyn",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128150301-8bmiqyn",
+				"updated": "20261128150301"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Updates and disabling"
+				}
+			],
+			"HeadingLevel": 2
 		},
 		{
 			"ID": "20261109164000-b185358",
@@ -164,17 +208,31 @@
 			]
 		},
 		{
+			"ID": "20261108053000-cqfr7a2",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261108053000-cqfr7a2",
+				"updated": "20261128150307"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "In the updates list, enable “Skip Update all” to keep a specific package out of Update all. This applies to plugins, themes, icons, templates, and widgets. You can still update it individually or turn the switch off later. The preference is saved in the current workspace configuration and does not sync between devices."
+				}
+			]
+		},
+		{
 			"ID": "20230506210937-jxzxwz7",
 			"Type": "NodeHeading",
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20230506210937-jxzxwz7",
-				"updated": "20260809232000"
+				"updated": "20261128150301"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Push on plugin marketplace"
+					"Data": "Developer reference: publishing a plugin"
 				}
 			]
 		},
@@ -199,20 +257,6 @@
 				{
 					"Type": "NodeText",
 					"Data": "."
-				}
-			]
-		},
-		{
-			"ID": "20261108053000-cqfr7a2",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261108053000-cqfr7a2",
-				"updated": "20261108053000"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "In the updates list, enable “Skip Update all” to keep a specific package out of Update all. This applies to plugins, themes, icons, templates, and widgets. You can still update it individually or turn the switch off later. The preference is saved in the current workspace configuration and does not sync between devices."
 				}
 			]
 		}

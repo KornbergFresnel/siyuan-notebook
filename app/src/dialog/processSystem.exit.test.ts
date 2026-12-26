@@ -2,7 +2,7 @@ import * as assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {createSourceFile, isVariableStatement, ModuleKind, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, isVariableStatement, ModuleKind, ScriptTarget, transpileModule} from "../testSupport/typescript.mjs";
 import {escapeHtml, escapeHtmlTextAndAttr} from "../util/escape";
 
 const {parse} = require("ifdef-loader/preprocessor");
@@ -19,7 +19,7 @@ for (const mobile of [false, true]) {
         "https://github.com/siyuan-note/siyuan/releases/tag/v3.8.11-beta.3"]) {
         test(`downloaded update prompt uses the package announcement (${releaseURL}, mobile=${mobile})`, async () => {
             const source = createSourceFile("processSystem.ts", parse(readFileSync("src/dialog/processSystem.ts", "utf8"),
-                {MOBILE: mobile, BROWSER: true}, false, true), ScriptTarget.ES2021, true);
+                {MOBILE: mobile, BROWSER: true}, false, true));
             const declaration = source.statements.filter(isVariableStatement)
                 .flatMap(item => Array.from(item.declarationList.declarations))
                 .find(item => item.name.getText(source) === "exitSiYuan");
@@ -44,8 +44,11 @@ for (const mobile of [false, true]) {
                 }}},
             };
             const exports = {} as typeof import("./confirmDialog");
+            const scrimClasses: string[] = [];
+            const scrim = {classList: {add: (name: string) => scrimClasses.push(name)}, style: {opacity: ""}};
             class TestDialog {
-                element = {addEventListener() {}, setAttribute() {}, querySelector: () => ({focus() {}})};
+                element = {addEventListener() {}, setAttribute() {}, querySelector: (selector: string) =>
+                    selector === ".b3-dialog__scrim" ? scrim : {focus() {}}};
                 constructor({content}: {content: string}) { rendered.push(content); }
                 focusWhenReady() {}
             }
@@ -63,6 +66,8 @@ for (const mobile of [false, true]) {
             assert.equal(installs.length, 0);
             assert.equal(quits, 0);
             assert.equal(rendered.length, 1);
+            assert.deepEqual(scrimClasses, mobile ? [] : ["b3-dialog__scrim--frosted"]);
+            assert.equal(scrim.style.opacity, mobile ? "" : "1");
             assert.match(rendered[0], /id="confirmDialogConfirmBtn">Install now<\/button>/);
             assert.match(rendered[0], /id="cancelDialogConfirmBtn">Not now<\/button>/);
             if (releaseURL?.startsWith("https://")) {
@@ -83,7 +88,7 @@ for (const mobile of [false, true]) {
     test(`exit sync failure offers retry and explicit force exit (mobile=${mobile})`, async () => {
         for (const installPkgPath of ["", "update.dmg"]) {
             const source = createSourceFile("processSystem.ts", parse(readFileSync("src/dialog/processSystem.ts", "utf8"),
-                {MOBILE: mobile, BROWSER: true}, false, true), ScriptTarget.ES2021, true);
+                {MOBILE: mobile, BROWSER: true}, false, true));
             const declaration = source.statements.filter(isVariableStatement)
                 .flatMap(item => Array.from(item.declarationList.declarations))
                 .find(item => item.name.getText(source) === "exitSiYuan");

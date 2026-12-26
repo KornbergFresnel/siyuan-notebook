@@ -109,6 +109,20 @@ var confMigrations = []confMigration{
 		c.FileTree.Store(fileTree)
 		return true, nil
 	}},
+	{8, "editorBlockRefCheck", func(c *AppConf, raw []byte) (bool, error) {
+		// 缺失该选项时使用编辑器默认值；显式保存的开关状态不变。
+		editor := c.Editor.Load()
+		if editor != nil && editor.CheckBlockRef != nil {
+			return false, nil
+		}
+		if editor == nil {
+			editor = conf.NewEditor()
+		} else {
+			editor.CheckBlockRef = conf.NewEditor().CheckBlockRef
+		}
+		c.Editor.Store(editor)
+		return true, nil
+	}},
 }
 
 // CurrentConfVersion 是本内核支持的最高配置版本。
@@ -139,7 +153,17 @@ func applyConfMigrations(c *AppConf, raw []byte) (changed bool) {
 	return
 }
 
-// ApplyImportedConfMigrations 对导入的配置执行与启动加载相同的迁移。
-func ApplyImportedConfMigrations(c *AppConf, raw []byte) {
+// ApplySavedConfMigrations 在启动和导入时补齐旧配置默认值，再执行版本迁移。
+func ApplySavedConfMigrations(c *AppConf, raw []byte) {
+	// 旧版只有 rtl 开关，两个方向都应保留。缺少整个编辑器段时也沿用旧版从左到右的默认值。
+	// 在版本迁移之前处理，避免迁移补建的编辑器段带入新工作空间的默认值。
+	editor := c.Editor.Load()
+	if editor == nil {
+		editor = conf.NewEditor()
+		editor.RTLFollowLang = new(false)
+		c.Editor.Store(editor)
+	} else if editor.RTLFollowLang == nil {
+		editor.RTLFollowLang = new(false)
+	}
 	applyConfMigrations(c, raw)
 }

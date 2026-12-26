@@ -4,7 +4,7 @@ const path = require("node:path");
 const os = require("node:os");
 
 const sources = () => {
-    const ts = require("typescript");
+    const ts = require("../src/testSupport/typescript.mts");
     return Object.fromEntries([
         "layout/dock/agent/AgentStreamingMarkdown",
         "layout/dock/agent/AgentMarkdownBlocks",
@@ -59,7 +59,15 @@ const runCases = async (sources, css, luteScript) => {
             return false;
         },
     };
+    const builtinAccount = {
+        getBuiltinAIAccount: () => undefined,
+        getBuiltinAISession: () => undefined,
+        subscribeBuiltinAIAccount: () => () => {},
+    };
     const load = name => {
+        if (name === "ai/builtinAccount") {
+            return builtinAccount;
+        }
         if (!sources[name]) {
             return stub;
         }

@@ -3,7 +3,7 @@ import {test} from "node:test";
 import {readFileSync} from "node:fs";
 import {compileModule, evaluateModule} from "../testSupport/loadModule";
 import * as dockKeymap from "../util/dockKeymap";
-import {ModuleKind, transpileModule} from "typescript";
+import {ModuleKind, transpileModule} from "../testSupport/typescript.mjs";
 
 test("main-window keymap synchronization sends only actual sidebar bindings", () => {
     const config = {system: {os: "win32"}, keymap: {general: {
@@ -76,6 +76,7 @@ test("initialization and settings changes both synchronize Markdown sidebar comm
             "../setting/windowContext": {isSettingsWindow: () => setting},
             "../../layout/getAll": {getAllEditor: (): unknown[] => []},
             "../../markdown/keymapSync": {syncMarkdownKeymap: () => calls.push("sync")},
+            "../../plugin/keymap": {syncPluginCommandKeymap() {}},
         }[name]),
     });
     assert.match(source, /syncMarkdownKeymap\(\);/);

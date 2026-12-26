@@ -7,6 +7,11 @@ const {test} = require("node:test");
 const {execFileSync} = require("node:child_process");
 const {selectTests, scanReferences, scanReferenceDetails, changedFiles, parseArguments} = require("./test-changed.mjs");
 
+// 临时仓库只复制脚本，编译器仍从当前工作区加载。
+const compiler = "../src/testSupport/typescript.mts";
+const cliSource = fs.readFileSync(path.join(__dirname, "test-changed.mjs"), "utf8")
+    .replace(JSON.stringify(compiler), JSON.stringify(pathToFileURL(require.resolve(compiler)).href));
+
 const fixture = t => {
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "siyuan-test-changed-")));
     t.after(() => fs.rmSync(root, {recursive: true, force: true}));
@@ -52,8 +57,38 @@ test("only whole type declarations omit runtime edges and duplicate source reads
 });
 
 test("parse failures preserve the conservative reference scan", () => {
-    assert.deepEqual(scanReferenceDetails('import type {A} from "./a.ts"; const ='),
-        [{reference: "./a.ts", kind: "unknown"}]);
+    for (const invalid of ["const =", "const x = ;", "function f({", "/*", "const s = `"]) {
+        assert.deepEqual(scanReferenceDetails('import type {A} from "./a.ts"; require("./b"); ' + invalid), [
+            {reference: "./a.ts", kind: "unknown"},
+            {reference: "./b", kind: "unknown"},
+        ]);
+    }
+});
+
+test("static template imports and re-exports preserve dependency kinds after multibyte text", () => {
+    assert.deepEqual(scanReferenceDetails('/* 笔记📝 */ export type {A} from "./a.ts"; export * from "./b"; import(`./c`); require(`./d`);'), [
+        {reference: "./a.ts", kind: "type"},
+        {reference: "./b", kind: "runtime"},
+        {reference: "./c", kind: "runtime"},
+        {reference: "./d", kind: "runtime"},
+    ]);
+});
+
+test("native helper changes reach TS imports and CommonJS fixtures", t => {
+    const {root, write} = fixture(t);
+    const helper = write("src/compiler.mts", "export const value = 1;");
+    const direct = write("src/direct.test.ts", 'import {value} from "./compiler.mjs";');
+    const support = write("tests/helper.cjs", 'module.exports = require("../src/compiler.mts");');
+    const indirect = write("tests/indirect.test.js", 'require("./helper.cjs");');
+    assert.deepEqual(selectTests([helper], [helper, direct, support, indirect], root), [direct, indirect].sort());
+});
+
+test("JSDoc imports remain source references alongside runtime imports", () => {
+    const text = '/** @import {A} from "./doc.js"; */\nimport "./runtime.js";';
+    assert.deepEqual(scanReferenceDetails(text, "sample.js"), [
+        {reference: "./runtime.js", kind: "runtime"},
+        {reference: "./doc.js", kind: "source"},
+    ]);
 });
 
 test("embedded source, template paths and comments retain conservative dependencies", () => {
@@ -194,8 +229,7 @@ test("affected arguments reject misspellings and missing baselines", () => {
 
 test("affected CLI distinguishes no changes from an unmapped change without claiming coverage", t => {
     const {root, write} = fixture(t);
-    const script = write("app/scripts/test-changed.mjs", fs.readFileSync(path.join(__dirname, "test-changed.mjs"), "utf8")
-        .replace('from "typescript"', `from ${JSON.stringify(pathToFileURL(require.resolve("typescript")).href)}`));
+    const script = write("app/scripts/test-changed.mjs", cliSource);
     const run = (...args) => execFileSync("git", args, {cwd: root});
     run("init", "--quiet");
     run("add", ".");
@@ -221,8 +255,7 @@ test("affected CLI distinguishes no changes from an unmapped change without clai
 
 test("affected CLI runs typecheck even without runtime tests and propagates failure", t => {
     const {root, write} = fixture(t);
-    const script = write("app/scripts/test-changed.mjs", fs.readFileSync(path.join(__dirname, "test-changed.mjs"), "utf8")
-        .replace('from "typescript"', `from ${JSON.stringify(pathToFileURL(require.resolve("typescript")).href)}`));
+    const script = write("app/scripts/test-changed.mjs", cliSource);
     write("app/package.json", JSON.stringify({scripts: {typecheck: "node check.cjs"}}));
     write("app/.npmrc", "verify-deps-before-run=false\n");
     write("app/check.cjs", 'require("node:fs").writeFileSync("checked", "yes"); process.exit(7);');
@@ -250,4 +283,48 @@ test("affected CLI runs typecheck even without runtime tests and propagates fail
     const passed = invoke();
     assert.equal(passed.status, 0, passed.stderr);
     assert.equal(fs.readFileSync(path.join(root, "app/checked"), "utf8"), "passed");
+});
+
+test("affected CLI runs a Windows-sized file list without running unrelated tests", t => {
+    const {root, write} = fixture(t);
+    const script = write("app/scripts/test-changed.mjs", cliSource
+        .replace('"--import", "tsx"', `"--import", ${JSON.stringify(pathToFileURL(require.resolve("tsx")).href)}`));
+    write("app/node_modules/electron/index.js", "module.exports = {};");
+    write("app/src/affected.ts", "export const changed = 0;");
+    write("app/src/other.test.js", 'throw new Error("unselected test ran");');
+    const directory = `src/${"a".repeat(50)}/${"b".repeat(50)}`;
+    const files = Array.from({length: 210}, (_, index) => `${directory}/${"c".repeat(61)}-${index}.test.ts`);
+    assert.ok(files.join(" ").length > 32767);
+    for (const [index, file] of files.entries()) {
+        write(`app/${file}`, [
+            'import {strictEqual} from "node:assert";',
+            'import {mock, test} from "node:test";',
+            'import {readFileSync} from "node:fs";',
+            'const source: string = readFileSync("src/affected.ts", "utf8");',
+            `test("selected ${index}", () => {`,
+            '    strictEqual(typeof mock.module, "function");',
+            `    strictEqual(source.includes("fail") && ${index === 0}, false);`,
+            "});",
+        ].join("\n"));
+    }
+    const git = (...args) => execFileSync("git", args, {cwd: root});
+    git("init", "--quiet");
+    git("add", ".");
+    const tree = git("write-tree").toString("utf8").trim();
+    const {spawnSync} = require("node:child_process");
+    const env = {...process.env};
+    delete env.NODE_TEST_CONTEXT;
+    const invoke = () => spawnSync(process.execPath, [script, "--base", tree, "--run"], {encoding: "utf8", env});
+    write(`app/${files[0]}`, fs.readFileSync(path.join(root, "app", files[0]), "utf8") + "\n");
+    const passed = invoke();
+    assert.equal(passed.status, 0, passed.stderr + passed.stdout.slice(-2000));
+    assert.match(passed.stdout, /# pass 1\b/);
+    assert.match(passed.stdout, /# fail 0\b/);
+
+    write("app/src/affected.ts", "export const fail = 1;");
+    const failed = invoke();
+    assert.equal(failed.status, 1, failed.stderr + failed.stdout.slice(-2000));
+    assert.match(failed.stdout, /# pass 209\b/);
+    assert.match(failed.stdout, /# fail 1\b/);
+    assert.doesNotMatch(failed.stdout, /unselected test ran/);
 });

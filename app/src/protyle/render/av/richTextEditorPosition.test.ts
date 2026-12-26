@@ -31,7 +31,7 @@ const createPanel = (height: number) => {
             return createRect({
                 left: parseFloat(style.left) || 0,
                 top: parseFloat(style.top) || 0,
-                width: parseFloat(style.width) || 0,
+                width: Math.max(parseFloat(style.minWidth), Math.min(parseFloat(style.width), parseFloat(style.maxWidth))),
                 height: this.height,
             });
         },
@@ -79,14 +79,14 @@ describe("attribute view rich-text editor positioning", () => {
 
         assert.equal(panel.style.left, "551px");
         assert.equal(panel.style.top, "292px");
-        assert.equal(panel.style.width, "420px");
+        assert.equal(panel.style.width, "240px");
         assert.equal(panel.style.maxHeight, "480px");
         assert.equal(panel.getBoundingClientRect().bottom, 532);
     });
 
     it("aligns with the top of the cell when it fits", () => {
         Object.assign(window, {innerWidth: 1000, innerHeight: 800});
-        const panel = createPanel(240);
+        const panel = createPanel(36);
         const anchor = createAnchor({left: 100, top: 100, width: 150, height: 32});
 
         positionAVRichTextEditor(panel as unknown as HTMLElement, anchor);
@@ -97,16 +97,54 @@ describe("attribute view rich-text editor positioning", () => {
 
     it("keeps horizontal margins and follows changes to the measured panel height", () => {
         Object.assign(window, {innerWidth: 600, innerHeight: 540});
-        const panel = createPanel(240);
+        const panel = createPanel(36);
         const anchor = createAnchor({left: 551, top: 412, width: 199, height: 32});
 
         positionAVRichTextEditor(panel as unknown as HTMLElement, anchor);
-        assert.equal(panel.style.left, "172px");
-        assert.equal(panel.style.top, "292px");
+        assert.equal(panel.style.left, "352px");
+        assert.equal(panel.style.top, "412px");
 
         panel.height = 300;
         positionAVRichTextEditor(panel as unknown as HTMLElement, anchor);
         assert.equal(panel.style.top, "232px");
         assert.equal(panel.getBoundingClientRect().bottom, 532);
+    });
+
+    it("matches a wide cell and caps the width in a narrow viewport", () => {
+        const panel = createPanel(36);
+        const anchor = createAnchor({left: 32, top: 120, width: 340, height: 32});
+        Object.assign(window, {innerWidth: 600, innerHeight: 540});
+        positionAVRichTextEditor(panel as unknown as HTMLElement, anchor);
+        assert.equal(panel.style.width, "340px");
+
+        Object.assign(window, {innerWidth: 220});
+        positionAVRichTextEditor(panel as unknown as HTMLElement, anchor);
+        assert.equal(panel.getBoundingClientRect().width, 204);
+        assert.equal(panel.style.left, "8px");
+    });
+
+    it("keeps the dragged width through reflow and temporary viewport constraints", () => {
+        Object.assign(window, {innerWidth: 900, innerHeight: 540});
+        const panel = createPanel(200);
+        const anchor = createAnchor({left: 500, top: 400, width: 180, height: 32});
+        const position = () => positionAVRichTextEditor(panel as unknown as HTMLElement, anchor);
+        position();
+
+        panel.style.width = "520px";
+        panel.height = 100;
+        position();
+        assert.equal(panel.getBoundingClientRect().width, 520);
+        assert.equal(panel.style.left, "372px");
+        assert.equal(panel.style.top, "400px");
+
+        Object.assign(window, {innerWidth: 420});
+        position();
+        assert.equal(panel.getBoundingClientRect().width, 404);
+        assert.equal(panel.style.left, "8px");
+
+        Object.assign(window, {innerWidth: 1100});
+        position();
+        assert.equal(panel.getBoundingClientRect().width, 520);
+        assert.equal(panel.style.left, "500px");
     });
 });

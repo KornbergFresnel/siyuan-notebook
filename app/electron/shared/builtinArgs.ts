@@ -2,7 +2,7 @@
 // 启动开关与连接切换共用这一份名单，新增内置参数只改这里。
 const BUILTIN_ARG_NAMES = [
     "--workspace", "--openAsHidden", "--port", "--safe-mode", "--lang",
-    "--connection-session", "--remote", "--trust-remote-extensions", "--markdown",
+    "--connection-session", "--remote", "--trust-remote-extensions", "--trust-remote-js-embeds", "--trust-remote-app-links", "--markdown",
 ];
 
 // 内置参数可以写成裸名（--openAsHidden）或 name=value，比较时只看等号前的名字。
@@ -11,8 +11,10 @@ const argName = (arg: string): string => arg.split("=", 1)[0];
 // 深链不是 name=value 形式，按协议前缀判断。
 const isDeepLink = (arg: string): boolean => arg.startsWith("siyuan://");
 
+const isDesktopOIDCHandoff = (arg: string): boolean => /^siyuan:\/\/oidc-login(?:[/?#]|$)/i.test(arg);
+
 // 命令行里的第一个深链参数，没有时返回 undefined。
-const findDeepLink = (args: string[]): string | undefined => args.find(isDeepLink);
+const findDeepLink = (args: string[]): string | undefined => args.find(arg => isDeepLink(arg) && !isDesktopOIDCHandoff(arg));
 
 const isBuiltinArg = (arg: string): boolean => isDeepLink(arg) || BUILTIN_ARG_NAMES.includes(argName(arg));
 
@@ -28,4 +30,4 @@ const RESET_ON_SWITCH = new Set(["--no-proxy-server"]);
 const isDroppedOnConnectionSwitch = (arg: string): boolean => RESET_ON_SWITCH.has(argName(arg)) ||
     (isBuiltinArg(arg) && !RECOMPUTED_ON_SWITCH.has(argName(arg)) && !PRESERVED_ON_SWITCH.has(argName(arg)));
 
-export {isBuiltinArg, isDroppedOnConnectionSwitch, argName, findDeepLink, isDeepLink};
+export {isBuiltinArg, isDroppedOnConnectionSwitch, argName, findDeepLink, isDeepLink, isDesktopOIDCHandoff};

@@ -46,6 +46,49 @@ const (
 	CalcOperatorTemplate            CalcOperator = "Template"
 )
 
+func (view *View) ClearCalculationResults() {
+	clearField := func(field *BaseField) {
+		if field != nil && field.Calc != nil {
+			field.Calc.Result = nil
+		}
+	}
+	if view.GroupCalc != nil && view.GroupCalc.FieldCalc != nil {
+		view.GroupCalc.FieldCalc.Result = nil
+	}
+	for _, layout := range view.TableLayouts() {
+		if layout == nil {
+			continue
+		}
+		for _, column := range layout.Columns {
+			if column != nil {
+				clearField(column.BaseField)
+				if column.Calc != nil {
+					column.Calc.Result = nil
+				}
+			}
+		}
+	}
+	if view.Gallery != nil {
+		for _, field := range view.Gallery.CardFields {
+			if field != nil {
+				clearField(field.BaseField)
+			}
+		}
+	}
+	if view.Kanban != nil {
+		for _, field := range view.Kanban.Fields {
+			if field != nil {
+				clearField(field.BaseField)
+			}
+		}
+	}
+	for _, group := range view.Groups {
+		if group != nil {
+			group.ClearCalculationResults()
+		}
+	}
+}
+
 func Calc(viewable Viewable, attrView *AttributeView) {
 	collection := viewable.(Collection)
 
@@ -56,11 +99,14 @@ func Calc(viewable Viewable, attrView *AttributeView) {
 			continue
 		}
 
+		rule := *calc
+		rule.Result = nil
+		field.SetCalc(&rule)
 		calcField(collection, field, i, attrView)
 	}
 
 	// 分组计算
-	if groupCalc := viewable.GetGroupCalc(); nil != groupCalc {
+	if groupCalc := viewable.GetGroupCalc(); nil != groupCalc && nil != groupCalc.FieldCalc {
 		if groupCalcKey, _ := attrView.GetKey(groupCalc.Field); nil != groupCalcKey {
 			if field, fieldIndex := collection.GetField(groupCalcKey.ID); nil != field {
 				var calcResult *GroupCalc
@@ -72,7 +118,9 @@ func Calc(viewable Viewable, attrView *AttributeView) {
 
 				if nil == calcResult {
 					// 在字段上设置计算规则，使用字段结算结果作为分组计算结果，最后再清除字段上的计算规则
-					field.SetCalc(groupCalc.FieldCalc)
+					rule := *groupCalc.FieldCalc
+					rule.Result = nil
+					field.SetCalc(&rule)
 					calcField(collection, field, fieldIndex, attrView)
 					calcResult = &GroupCalc{Field: groupCalcKey.ID, FieldCalc: field.GetCalc()}
 					field.SetCalc(nil)
@@ -1549,6 +1597,9 @@ func calcFieldRollup(collection Collection, field Field, fieldIndex int) {
 			values := item.GetValues()
 			if nil != values[fieldIndex] && nil != values[fieldIndex].Rollup && 0 < len(values[fieldIndex].Rollup.Contents) {
 				for _, content := range values[fieldIndex].Rollup.Contents {
+					if isEmptyRollupNumberInput(content) {
+						continue
+					}
 					val := calculationNumber(content)
 					sum.add(val)
 					count++
@@ -1564,6 +1615,9 @@ func calcFieldRollup(collection Collection, field Field, fieldIndex int) {
 			values := item.GetValues()
 			if nil != values[fieldIndex] && nil != values[fieldIndex].Rollup && 0 < len(values[fieldIndex].Rollup.Contents) {
 				for _, content := range values[fieldIndex].Rollup.Contents {
+					if isEmptyRollupNumberInput(content) {
+						continue
+					}
 					val := calculationNumber(content)
 					calcValues = append(calcValues, val)
 				}
@@ -1583,6 +1637,9 @@ func calcFieldRollup(collection Collection, field Field, fieldIndex int) {
 			values := item.GetValues()
 			if nil != values[fieldIndex] && nil != values[fieldIndex].Rollup && 0 < len(values[fieldIndex].Rollup.Contents) {
 				for _, content := range values[fieldIndex].Rollup.Contents {
+					if isEmptyRollupNumberInput(content) {
+						continue
+					}
 					val := calculationNumber(content)
 					if val < minVal {
 						minVal = val
@@ -1599,6 +1656,9 @@ func calcFieldRollup(collection Collection, field Field, fieldIndex int) {
 			values := item.GetValues()
 			if nil != values[fieldIndex] && nil != values[fieldIndex].Rollup && 0 < len(values[fieldIndex].Rollup.Contents) {
 				for _, content := range values[fieldIndex].Rollup.Contents {
+					if isEmptyRollupNumberInput(content) {
+						continue
+					}
 					val := calculationNumber(content)
 					if val > maxVal {
 						maxVal = val
@@ -1616,6 +1676,9 @@ func calcFieldRollup(collection Collection, field Field, fieldIndex int) {
 			values := item.GetValues()
 			if nil != values[fieldIndex] && nil != values[fieldIndex].Rollup && 0 < len(values[fieldIndex].Rollup.Contents) {
 				for _, content := range values[fieldIndex].Rollup.Contents {
+					if isEmptyRollupNumberInput(content) {
+						continue
+					}
 					val := calculationNumber(content)
 					if val < minVal {
 						minVal = val

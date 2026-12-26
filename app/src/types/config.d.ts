@@ -51,6 +51,7 @@ declare namespace Config {
          */
         logLevel: string;
         onboarding: {
+            chooseAppearance?: boolean;
             state: string;
             newUser: boolean;
             dismissed: boolean;
@@ -145,6 +146,8 @@ declare namespace Config {
         enabled: boolean;
         modelId: string;
         reasoningEffort: string;
+        /** 按量付费模型与当前账号的显式选择，后台处理单独授权。 */
+        builtinDefault?: IBuiltinAIDefault;
     }
 
     /** 网页服务独立于对话模型；省略配置时搜索使用 Exa、抓取使用直接请求。 */
@@ -166,6 +169,8 @@ declare namespace Config {
         /** 流式输出渲染 Markdown，默认关闭，重置普通设置时随 AI 配置保留 */
         streamingMarkdown: boolean;
         modelId: string;
+        /** 本地付费模型默认选择，发送前仍须授权。 */
+        builtinDefault?: IBuiltinAIDefault;
         sessionTimeout: number;
         streamIdleTimeout: number;
         /** 确认等待秒数；负数回退 600，0 保留无限等待语义 */
@@ -201,10 +206,21 @@ declare namespace Config {
      */
     export interface IEditing {
         modelId: string;
+        /** 本地付费模型默认选择，发送前仍须授权。 */
+        builtinDefault?: IBuiltinAIDefault;
         reasoningEffort: string;
         maxHistoryMessages: number;
         temperature: number;
         maxCompletionTokens: number;
+    }
+
+    export interface IBuiltinAIDefault {
+        modelId: string;
+        userId: string;
+        cloudRegion: number;
+        workspaceDir: string;
+        deviceId: string;
+        statusVersion: number;
     }
 
     export interface IImageGeneration {
@@ -409,6 +425,11 @@ declare namespace Config {
          */
         lang: string;
         /**
+         * Whether the interface follows the system language of the kernel host.
+         * New workspaces follow the system by default. Existing workspaces keep their saved language.
+         */
+        langOS: boolean;
+        /**
          * List of installed light themes
          */
         lightThemes: IAppearanceTheme[];
@@ -511,6 +532,7 @@ declare namespace Config {
         | "ru"
         | "sk"
         | "sr"
+        | "sv"
         | "tr"
         | "uk"
         | "th"
@@ -610,6 +632,7 @@ declare namespace Config {
          * Asset opening behavior
          */
         assetOpen: {[K in keyof IAssetOpen]: string};
+        localFileOpenConfirmation: "all" | "risky-or-unknown";
 
         /**
          * Whether to allow to execute javascript in the SVG
@@ -648,6 +671,8 @@ declare namespace Config {
          * Whether to show backlinks at the bottom of the document
          */
         backlinkShowBottom: boolean;
+        /** 反链和提及展开正文的像素字号，0 沿用默认字号 */
+        backlinkFontSize: number;
         /**
          * Backlink sort mode
          */
@@ -698,8 +723,12 @@ declare namespace Config {
         displayNetImgMark: boolean;
         /** 全局显示图片文件名，默认关闭，不写入文档属性 */
         displayImgName: boolean;
+        /** 全局将图片标题显示在上方，默认关闭 */
+        displayImgTitleAbove: boolean;
         /** 全局在图片标题下显示提示文本，默认关闭，不写入文档属性 */
         displayImgAlt: boolean;
+        /** 新上传图片默认最大宽度，按编辑器宽度的百分比计，默认 50，0 表示不限制 */
+        uploadImgMaxWidthPercent: number;
         /**
          * Whether to show database attributes at the top of the document
          */
@@ -831,6 +860,8 @@ declare namespace Config {
          * Whether to enable single-click list item mark focus
          */
         listItemDotNumberClickFocus: boolean;
+        /** Shape for manually added mind map nodes. Supports theme (default), underline, rectangle and capsule. */
+        mindmapDefaultNodeShape: string;
         /**
          * Whether to enable the list logical reverse indentation scheme
          */
@@ -862,9 +893,15 @@ declare namespace Config {
          */
         readOnly: boolean;
         /**
-         * Whether to enable RTL (left-to-right chirography) mode
+         * Whether document content flows right to left by default.
+         * When {@link IEditor.rtlFollowLang} is enabled, this is resolved from the interface language
          */
         rtl: boolean;
+        /**
+         * Whether the default content direction follows the interface language.
+         * New workspaces enable this by default. Existing workspaces keep their saved direction.
+         */
+        rtlFollowLang: boolean;
         /** 默认关闭；自动判定段落和标题方向，各列表项独立调整标记和缩进，手动方向优先，表格列顺序不变 */
         autoDirection: boolean;
         /**
@@ -1031,6 +1068,8 @@ declare namespace Config {
          * Whether to enable top-level notebook documents
          */
         boxDocEnabled: boolean;
+        /** 锁定后在文档树保留加密笔记本的解锁入口，默认关闭。 */
+        showLockedNotebooks: boolean;
         /**
          * Whether to use SVG icons as the default icons for notebooks and documents
          */
@@ -1076,6 +1115,10 @@ declare namespace Config {
          */
         closeWindowOnLastTabClosed: boolean;
         restoreDocPosition: boolean;
+        /** Keep pinned documents in a separate scrolling area on desktop. Defaults to true. */
+        fixedPinnedDocs: boolean;
+        /** Keep pinned documents in a separate scrolling area on mobile. Defaults to true. */
+        mobileFixedPinnedDocs: boolean;
         /**
          * The storage path of the new document created using block references
          */
@@ -1139,6 +1182,24 @@ declare namespace Config {
      * Flashcard related configuration
      */
     export interface IFlashCard {
+        /** 是否启用 AnkiConnect 制卡接口 */
+        ankiConnectEnabled: boolean;
+        /** 是否允许可信本机客户端免密访问兼容接口 */
+        ankiConnectLocalWithoutKey: boolean;
+        /** 第三方卡片正文的普通笔记本 ID */
+        ankiConnectNotebook: string;
+        /** 新建图片遮挡卡复习时是否显示其他遮挡区域，默认为 false。 */
+        showOtherImageMasks: boolean;
+        /** 顶栏左键直接复习的卡包 ID，空值时打开卡包选择器。 */
+        preferredReviewSetID?: string;
+        /** 文档树自定义复习上次确认的模式，默认 normal（间隔复习），reinforcement 表示强化练习。 */
+        documentReviewMode?: string;
+        /** 文档树间隔复习排序，支持 default（默认）、due、difficulty、lapses 和 random。 */
+        documentNormalOrder?: string;
+        /** 文档树强化练习排序，可选值同 documentNormalOrder，分别记忆上次确认的选择。 */
+        documentReinforcementOrder?: string;
+        /** 默认打开方式，0：弹窗，1：页签，2：右侧分屏，3：新窗口 */
+        openMode: number;
         /**
          * Whether to enable blockquote card making
          */
@@ -1409,6 +1470,7 @@ declare namespace Config {
         goToDocumentEnd?: IKey;
         showInFolder?: IKey;
         spaceRepetition?: IKey;
+        flashcardReviewDocumentTree?: IKey;
         switchReadonly?: IKey;
         switchAdjust?: IKey;
         undo?: IKey;
@@ -1465,6 +1527,8 @@ declare namespace Config {
         check?: IKey;
         clearInline?: IKey;
         code?: IKey;
+        /** 在编辑器有有效选区时创建分组挖空，默认绑定 Alt+Z（macOS 为 Option+Z）。 */
+        flashcardClozeCards?: IKey;
         "inline-code": IKey;
         "inline-math": IKey;
         italic?: IKey;
@@ -1554,10 +1618,24 @@ declare namespace Config {
         graphView?: IKey;
         globalGraph?: IKey;
         riffCard?: IKey;
+        /** 继续上次未完成的闪卡复习，默认未绑定。没有可恢复的进度或复习已打开时不执行。 */
+        flashcardResumePreviousReview?: IKey;
+        /** 复习时搁置当前闪卡或取消搁置，默认未绑定。 */
+        flashcardBuryCurrent?: IKey;
+        /** 复习时暂停或恢复当前闪卡，默认未绑定。 */
+        flashcardSuspendCurrent?: IKey;
+        /** 复习时确认后重置当前闪卡，默认未绑定。 */
+        flashcardResetCurrent?: IKey;
+        /** 复习时确认后移除当前闪卡，默认未绑定。 */
+        flashcardRemoveCurrent?: IKey;
+        /** 打开管理闪卡，默认未绑定。 */
+        flashcardManageCards?: IKey;
         config?: IKey;
         dataHistory?: IKey;
         toggleWin?: IKey;
         lockScreen?: IKey;
+        /** 锁定当前工作空间的所有加密笔记本，默认未绑定。 */
+        lockAllEncryptedNotebooks?: IKey;
         recentDocs?: IKey;
         goToTab1?: IKey;
         goToTab2?: IKey;

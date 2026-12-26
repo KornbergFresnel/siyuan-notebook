@@ -6,7 +6,7 @@
 		"id": "20261122113000-hiyijl2",
 		"title": "Гиперссылка на блок",
 		"type": "doc",
-		"updated": "20261122113000"
+		"updated": "20261211132203"
 	},
 	"Children": [
 		{
@@ -15,7 +15,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20261122113000-hui1kf7",
-				"updated": "20261122113000"
+				"updated": "20261211132203"
 			},
 			"Children": [
 				{
@@ -33,12 +33,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-grbsujb",
-				"updated": "20261122113000"
+				"updated": "20261211132203"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Если вам нужно запустить настольное приложение SiYuan из другого места (например, из браузера или программы, поддерживающей переходы по гиперссылкам), можно использовать гиперссылку "
+					"Data": "Ссылка, начинающаяся с "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -47,113 +47,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "."
-				}
-			]
-		},
-		{
-			"ID": "20261122113000-fghywid",
-			"Type": "NodeHeading",
-			"HeadingLevel": 2,
-			"Properties": {
-				"id": "20261122113000-fghywid",
-				"updated": "20261122113000"
-			},
-			"Children": [
-				{
-					"Type": "NodeHeadingC8hMarker",
-					"Data": "## "
-				},
-				{
-					"Type": "NodeText",
-					"Data": "Формат ссылки"
-				}
-			]
-		},
-		{
-			"ID": "20261122113000-s5rwrwa",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261122113000-s5rwrwa",
-				"updated": "20261122113000"
-			},
-			"Children": [
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "siyuan://blocks/{id}"
-				},
-				{
-					"Type": "NodeText",
-					"Data": ": напрямую открывает блок содержимого; требуется, чтобы блокнот с этим блоком уже был открыт."
-				}
-			]
-		},
-		{
-			"ID": "20261122113000-pl8srt8",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261122113000-pl8srt8",
-				"updated": "20261122113000"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Поддерживаемые параметры запроса:"
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "focus=1"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " означает открытие с фокусировкой, "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "fullscreen=1"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " означает открытие на весь экран. Гиперссылки на записи базы данных также могут содержать "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "avItemID"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "、"
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "avViewID"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " и "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "avGroupID"
-				},
-				{
-					"Type": "NodeText",
-					"Data": ", которые обычно автоматически генерируются командой "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "kbd",
-					"TextMarkTextContent": "Копировать гиперссылку элемента"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "."
+					"Data": ", открывает настольное приложение на нужном блоке. Её можно вставить в браузер или другое приложение, которое умеет открывать ссылки."
 				}
 			]
 		},
@@ -163,18 +57,101 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20261122113000-ob6roj0",
-				"updated": "20261122113000"
+				"updated": "20261128151639"
 			},
 			"Children": [
 				{
-					"Type": "NodeHeadingC8hMarker",
-					"Data": "## "
-				},
-				{
 					"Type": "NodeText",
-					"Data": "Способ использования"
+					"Data": "Скопировать и открыть ссылку на блок"
 				}
 			]
+		},
+		{
+			"ID": "20261128151639-f6813tw",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128151639-f6813tw",
+				"updated": "20261128151639"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Сначала откройте блокнот с нужным блоком. Отправка ссылки не даёт получателю доступ к заметке."
+				}
+			]
+		},
+		{
+			"ID": "20261128151639-pxtupn1",
+			"Type": "NodeList",
+			"Properties": {
+				"id": "20261128151639-pxtupn1",
+				"updated": "20261128151639"
+			},
+			"Children": [
+				{
+					"ID": "20261122113000-8f8lpdf",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261122113000-8f8lpdf",
+						"updated": "20261128151655"
+					},
+					"Children": [
+						{
+							"ID": "20261122113000-x3ejen0",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261122113000-x3ejen0",
+								"updated": "20261128151655"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "Меню значка блока"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " - "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "Копировать"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " - "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "Скопировать гиперссылку блока"
+								}
+							]
+						}
+					]
+				}
+			],
+			"ListData": {}
+		},
+		{
+			"ID": "20261128151639-olnk5fe",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128151639-olnk5fe",
+				"updated": "20261128151639"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Если ссылка не открывается: регистрация протокола"
+				}
+			],
+			"HeadingLevel": 2
 		},
 		{
 			"ID": "20261122113000-mls3imw",
@@ -182,7 +159,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20261122113000-mls3imw",
-				"updated": "20261122113000"
+				"updated": "20261128151655"
 			},
 			"Children": [
 				{
@@ -207,16 +184,12 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "В Windows и macOS после запуска автоматически запрашивается регистрация протокола "
+									"Data": "В Windows и macOS при запуске SiYuan запрашивает у системы регистрацию протокола "
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "code",
 									"TextMarkTextContent": "siyuan://"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " в системе"
 								}
 							]
 						}
@@ -231,7 +204,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-m1oeff3",
-						"updated": "20261122113000"
+						"updated": "20261126172446"
 					},
 					"Children": [
 						{
@@ -254,7 +227,7 @@
 							"ListData": {},
 							"Properties": {
 								"id": "20261122113000-r9t21o5",
-								"updated": "20261122113000"
+								"updated": "20261126172446"
 							},
 							"Children": [
 								{
@@ -322,9 +295,31 @@
 															},
 															"Children": [
 																{
+																	"Type": "NodeText",
+																	"Data": "В раздел "
+																},
+																{
+																	"Type": "NodeTextMark",
+																	"TextMarkType": "code",
+																	"TextMarkTextContent": "[Desktop Entry]"
+																},
+																{
+																	"Type": "NodeText",
+																	"Data": " добавьте "
+																},
+																{
 																	"Type": "NodeTextMark",
 																	"TextMarkType": "code",
 																	"TextMarkTextContent": "MimeType=x-scheme-handler/siyuan;"
+																},
+																{
+																	"Type": "NodeText",
+																	"Data": ". Если строка MimeType уже есть, допишите в её конце "
+																},
+																{
+																	"Type": "NodeTextMark",
+																	"TextMarkType": "code",
+																	"TextMarkTextContent": "x-scheme-handler/siyuan;"
 																}
 															]
 														}
@@ -390,7 +385,7 @@
 									},
 									"Properties": {
 										"id": "20261122113000-hpfjjj6",
-										"updated": "20261122113000"
+										"updated": "20261126172446"
 									},
 									"Children": [
 										{
@@ -439,7 +434,7 @@
 											"Type": "NodeParagraph",
 											"Properties": {
 												"id": "20261122113000-s4z1exu",
-												"updated": "20261122113000"
+												"updated": "20261126172446"
 											},
 											"Children": [
 												{
@@ -451,10 +446,6 @@
 													"TextMarkType": "a",
 													"TextMarkAHref": "https://www.freedesktop.org/wiki/Software/xdg-utils/",
 													"TextMarkTextContent": "xdg-utils"
-												},
-												{
-													"Type": "NodeText",
-													"Data": ""
 												}
 											]
 										}
@@ -463,61 +454,108 @@
 							]
 						}
 					]
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-fghywid",
+			"Type": "NodeHeading",
+			"HeadingLevel": 2,
+			"Properties": {
+				"id": "20261122113000-fghywid",
+				"updated": "20261128151639"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Справка: формат ссылки"
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-s5rwrwa",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-s5rwrwa",
+				"updated": "20261122113000"
+			},
+			"Children": [
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "siyuan://blocks/{id}"
 				},
 				{
-					"ID": "20261122113000-8f8lpdf",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20261122113000-8f8lpdf",
-						"updated": "20261122113000"
-					},
-					"Children": [
-						{
-							"ID": "20261122113000-x3ejen0",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20261122113000-x3ejen0",
-								"updated": "20261122113000"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": ""
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Меню значка блока"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Копировать"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Скопировать гиперссылку блока"
-								},
-								{
-									"Type": "NodeText",
-									"Data": ""
-								}
-							]
-						}
-					]
+					"Type": "NodeText",
+					"Data": ": напрямую открывает блок содержимого; требуется, чтобы блокнот с этим блоком уже был открыт."
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-pl8srt8",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-pl8srt8",
+				"updated": "20261126150544"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Поддерживаемые параметры запроса: "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "focus=1"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " означает открытие с фокусировкой, "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "fullscreen=1"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " означает открытие на весь экран. Гиперссылки на записи базы данных также могут содержать "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "avItemID"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ", "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "avViewID"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " и "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "avGroupID"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ", которые обычно автоматически генерируются командой "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Копировать гиперссылку элемента"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "."
 				}
 			]
 		}

@@ -6,7 +6,7 @@ import * as path from "node:path";
 import {test} from "node:test";
 import {promisify} from "node:util";
 import {pathToFileURL} from "node:url";
-import {ScriptTarget, transpileModule} from "typescript";
+import {ScriptTarget, transpileModule} from "../testSupport/typescript.mjs";
 
 const browserCases = async (cdn: string, lutePath: string) => {
     const check: typeof assert = require("node:assert/strict");
@@ -110,7 +110,7 @@ test("native Vditor find integrates save notifications, shared controls, history
     const compile = (name: string) => transpileModule(readFileSync(path.join(__dirname, name), "utf8")
         .replace(/^import [\s\S]*?;\r?\n/gm, "").replace(/^export /gm, "")
         .replace('require("vditor")', "globalThis.Vditor"), {compilerOptions: {target: ScriptTarget.ES2022}}).outputText;
-    const bundle = ["identity.ts", "limits.ts", "resourcePolicy.ts", "link.ts", "panelAnimation.ts", "editor.ts"].map(compile).join("\n") +
+    const bundle = ["identity.ts", "limits.ts", "resourcePolicy.ts", "link.ts", "panelAnimation.ts", "../protyle/util/addScript.ts", "diagramPreview.ts", "editor.ts"].map(compile).join("\n") +
         "\nwindow.MarkdownEditorTest = {createMarkdownEditor};";
     const html = path.join(temporary, "index.html");
     writeFileSync(html, '<!doctype html><meta charset="utf-8"><body></body>', "utf8");

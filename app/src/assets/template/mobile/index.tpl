@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <title>SiYuan</title>
+    <link rel="preload" as="script" href="/stage/protyle/js/lute/lute.min.js?v=SIYUAN_VERSION">
     <meta name="viewport" content="width=device-width, height=device-height, interactive-widget=overlays-content, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
     <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
 </head>
 <body class="fn__flex-column" style="background-color: #1e1e1e">
-<div id="loading" class="b3-dialog b3-dialog--open" style="padding: 0; z-index: 10;">
-    <div class="b3-dialog__scrim" style="background-color: #1e1e1e"></div>
+<div id="loading" class="app-loading b3-dialog--open">
     <img style="position: absolute;width: 24vh;height: 24vh;" src="../../icon.svg">
 </div>
 <div class="mobile-safe-area"></div>

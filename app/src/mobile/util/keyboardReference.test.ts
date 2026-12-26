@@ -3,10 +3,10 @@ import {readFileSync} from "node:fs";
 import {join} from "node:path";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {createSourceFile, forEachChild, isCallExpression, isVariableDeclaration, Node, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, isCallExpression, isVariableDeclaration, Node, ScriptTarget, transpileModule} from "../../testSupport/typescript.mjs";
 import {getMobileToolbarContextPath} from "../../config/entryVisibility/mobileToolbarContext";
 
-const source = createSourceFile("keyboardToolbar.ts", readFileSync(join(__dirname, "keyboardToolbar.ts"), "utf8"), ScriptTarget.Latest);
+const source = createSourceFile("keyboardToolbar.ts", readFileSync(join(__dirname, "keyboardToolbar.ts"), "utf8"));
 let handlerSource: string;
 let keyboardSource: string;
 let entriesSource: string;
@@ -21,7 +21,7 @@ const visit = (node: Node) => {
     if (isVariableDeclaration(node) && node.name.getText(source) === "applyKeyboardToolbarEntries") {
         entriesSource = node.initializer.getText(source);
     }
-    forEachChild(node, visit);
+    node.forEachChild(visit);
 };
 visit(source);
 assert.ok(handlerSource && keyboardSource && entriesSource);
@@ -80,6 +80,26 @@ test("mobile toolbar entries initialize before an editor exists", () => {
             });
             assert.doesNotThrow(() => apply({}, []));
         }
+    }
+});
+
+test("database cell block type is available from the keyboard at a caret and with selected text", () => {
+    for (const hasText of [false, true]) {
+        const protyle = {lite: true, wysiwyg: {element: {contains: () => true}}};
+        const range = {collapsed: !hasText};
+        const apply = runInNewContext(compile(entriesSource), {
+            getCurrentEditor: () => ({protyle}),
+            getSelection: () => ({rangeCount: 1, getRangeAt: () => range}),
+            hasClosestBlock: () => ({classList: {contains: () => false}}),
+            stripSemanticMarkersFromRangeText: () => hasText ? "title" : "",
+            Constants: {ZWSP: "\u200b"}, getEntryOrder: (): string[] => [], getMobileToolbarContextPath,
+            MOBILE_TOOLBAR_ACTION_NAMES: [],
+            getBlockTypeSelection: (owner: unknown, selection: unknown) => owner === protyle && selection === range,
+            applyMobileToolbarEntries: (_element: unknown, _toolbar: unknown, options: {isAvailable: (name: string) => boolean}) => {
+                assert.ok(options.isAvailable("block-type"));
+            },
+        });
+        apply({}, []);
     }
 });
 

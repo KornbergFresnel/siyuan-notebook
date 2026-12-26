@@ -4,7 +4,7 @@ import * as assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
 import {runInNewContext} from "node:vm";
-import * as ts from "typescript";
+import * as ts from "../../../testSupport/typescript.mjs";
 import * as cellValue from "./cellValue";
 import * as dragFillValue from "./dragFillValue";
 import * as viewType from "./viewType";
@@ -161,6 +161,7 @@ describe("database item icons", () => {
                     assert.equal((html.match(/data-type="av-row-open"/g) || []).length, 1);
                     assert.equal((html.match(/data-type="av-row-update"/g) || []).length, 1);
                     assert.equal((html.match(/data-type="av-row-more"/g) || []).length, 1);
+                    assert.match(html, /<span class="av__row-actions">.*data-type="copy".*<\/button><\/span><\/span>$/);
                     if (template) {
                         const value = html.match(/data-cell-value="([^"]+)"/)[1];
                         assert.equal(JSON.parse(decodeURIComponent(value)).block.content, "Title");

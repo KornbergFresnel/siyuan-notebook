@@ -1,3 +1,5 @@
+import {restoreFlashcardV2Badges} from "../../card/flashcardV2Badge";
+import {renderImageActions} from "../render/imageActions";
 import {focusBlock, focusByOffset, focusByWbr, getEditorRange} from "../util/selection";
 import {getSelectionOffset} from "../util/selectionOffsets";
 import {Constants} from "../../constants";
@@ -5,6 +7,7 @@ import dayjs from "dayjs";
 import {transaction, turnsIntoOneTransaction, turnsOneInto, updateTransaction, wrapBlockInBlockquote} from "./transaction";
 import {mathRender} from "../render/mathRender";
 import {highlightRender} from "../render/highlightRender";
+import {renderTableCellRichElements} from "../render/tableCellRich";
 import {restoreInlineElementBoundaryHTML} from "../util/inlineElementBoundary";
 import {suspendLongTextRuns} from "../util/longTextWrap";
 import {getTableCellRichContext} from "../util/tableCellRichContext";
@@ -67,6 +70,37 @@ const normalizeInlineFontFamilyStyles = (element: ParentNode) => {
             item.style.fontFamily = normalizedFontFamily;
         }
     });
+};
+
+// 软换行两侧共用格式时，先把列表标记移到格式外，避免分块后留下不配对的 span 标签。
+const splitFormatAtListMarker = (caret: HTMLElement, editable: HTMLElement) => {
+    if (!/[ \u00a0]$/.test(caret.previousSibling?.nodeValue || "")) {
+        return;
+    }
+    const span = caret.parentElement;
+    if (span?.parentElement !== editable || span.tagName !== "SPAN" || !span.dataset.type ||
+        !span.dataset.type.split(" ").every(type => ["strong", "em", "u", "s", "mark", "sup", "sub", "text"].includes(type))) {
+        return;
+    }
+    // 浏览器可能把空格和列表标记放在相邻的文本节点中。
+    span.normalize();
+    const prefix = caret.previousSibling;
+    if (prefix?.nodeType !== 3) {
+        return;
+    }
+    const marker = /\n {0,3}(?:[-+*]|\d{1,9}[.)])[ \u00a0]$/.exec(prefix.textContent);
+    if (!marker) {
+        return;
+    }
+    const before = span.cloneNode(false) as HTMLElement;
+    prefix.textContent = prefix.textContent.slice(0, marker.index);
+    while (span.firstChild !== caret) {
+        before.append(span.firstChild);
+    }
+    if (before.textContent) {
+        span.before(before);
+    }
+    span.before(marker[0]);
 };
 
 export const beforeBlockquoteInput = (protyle: IProtyle, event: InputEvent) => {
@@ -249,9 +283,11 @@ const inputBlock = async (protyle: IProtyle, blockElement: HTMLElement, range: R
                 editElement.innerHTML = renderedTitleElement.innerHTML;
                 blockElement.dataset.tabsEditing = "true";
             } else {
-                blockElement.insertAdjacentHTML("afterend", html);
-                blockElement = blockElement.nextElementSibling as HTMLElement;
-                blockElement.previousElementSibling.remove();
+                const source = blockElement;
+                source.insertAdjacentHTML("afterend", html);
+                blockElement = source.nextElementSibling as HTMLElement;
+                source.remove();
+                restoreFlashcardV2Badges(source, [blockElement]);
             }
             mathRender(blockElement);
             blockElement.querySelectorAll('[data-type~="block-ref"][data-subtype="d"]').forEach(refItem => {
@@ -263,6 +299,7 @@ const inputBlock = async (protyle: IProtyle, blockElement: HTMLElement, range: R
             });
             if (!editElement.classList.contains("tab-item-title")) {
                 html = blockElement.outerHTML;
+                renderImageActions(blockElement);
             }
         }
         focusByWbr(protyle.wysiwyg.element, range);
@@ -384,6 +421,9 @@ const inputBlock = async (protyle: IProtyle, blockElement: HTMLElement, range: R
     normalizeSemanticInlineElements(editElement);
     removeEmptySemanticElementAtCaret();
     normalizeInlineFontFamilyStyles(editElement);
+    if (type === "NodeParagraph") {
+        splitFormatAtListMarker(wbrElement, editElement);
+    }
     let html = blockElement.outerHTML;
     let focusHR = false;
     if (["---", "___", "***"].includes(editElement.textContent) && type !== "NodeCodeBlock" &&
@@ -498,18 +538,19 @@ const inputBlock = async (protyle: IProtyle, blockElement: HTMLElement, range: R
         const sourcePreviousID = getPreviousBlockSibling(blockElement)?.getAttribute("data-node-id");
         blockElement.insertAdjacentHTML("afterend", html);
         blockElement = blockElement.nextElementSibling as HTMLElement;
-        blockElement.previousElementSibling.remove();
+        sourceElement.remove();
+        const replacements: HTMLElement[] = [];
+        let replacement = blockElement;
+        for (let index = 0; index < tempElement.content.childElementCount; index++) {
+            replacements.push(replacement);
+            replacement = replacement.nextElementSibling as HTMLElement;
+        }
+        restoreFlashcardV2Badges(sourceElement, replacements);
         blockElement.setAttribute(Constants.ATTRIBUTE_EDITING, "true");
         if (tempElement.content.childElementCount > 1 &&
             sourceParentElement.getAttribute("data-type") === "NodeSuperBlock" &&
             sourceParentElement.getAttribute("data-sb-layout") === "col") {
-            const selectsElement: HTMLElement[] = [];
-            let replacementElement = blockElement;
-            for (let index = 0; index < tempElement.content.childElementCount; index++) {
-                selectsElement.push(replacementElement);
-                replacementElement = replacementElement.nextElementSibling as HTMLElement;
-            }
-            const widthSourceElement = selectsElement.find(element => element.dataset.nodeId === id) || blockElement;
+            const widthSourceElement = replacements.find(element => element.dataset.nodeId === id) || blockElement;
             widthSourceElement.style.width = sourceElement.style.width;
             widthSourceElement.style.flex = sourceElement.style.flex;
             // 解析分块保持在原列中，包装与输入共用事务，并在恢复光标前完成节点移动。
@@ -517,7 +558,7 @@ const inputBlock = async (protyle: IProtyle, blockElement: HTMLElement, range: R
             superBlockOperations = {
                 ...await turnsIntoOneTransaction({
                     protyle,
-                    selectsElement,
+                    selectsElement: replacements,
                     type: "BlocksMergeSuperBlock",
                     level: "row",
                     unfocus: true,
@@ -581,6 +622,9 @@ const inputBlock = async (protyle: IProtyle, blockElement: HTMLElement, range: R
                         });
                     }
                 });
+                if (realType === "NodeTable") {
+                    renderTableCellRichElements(realElement);
+                }
                 mathRender(realElement);
                 if (index === tempElement.content.childElementCount - 1) {
                     // https://github.com/siyuan-note/siyuan/issues/11156
@@ -612,6 +656,7 @@ const inputBlock = async (protyle: IProtyle, blockElement: HTMLElement, range: R
             }
             // https://github.com/siyuan-note/siyuan/issues/14766
             html += itemHTML || realElement.outerHTML;
+            renderImageActions(realElement);
         });
     } else if (blockElement.getAttribute("data-type") === "NodeCodeBlock") {
         editElement.parentElement.removeAttribute("data-render");

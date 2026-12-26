@@ -7,6 +7,7 @@ import {captureShortcutContext, dispatchPluginShortcut} from "../../command/shor
 import {handleDocumentBoundaryHotkey} from "../../protyle/util/documentBoundaryHotkey";
 import {handleDatabaseRowShortcut} from "../../command/databaseRowShortcut";
 import {DATABASE_ROW_COMMANDS} from "../../command/databaseRowNavigation";
+import {flashcardV2CurrentCardShortcuts} from "../../card/flashcardV2State";
 
 export const mobileKeydown = (app: App, event: KeyboardEvent) => {
     // 移动端输入框默认填充无 event.key
@@ -25,14 +26,18 @@ export const mobileKeydown = (app: App, event: KeyboardEvent) => {
         if (key === "openContextMenu") {
             return false;
         }
-        // 跳过桌面页签菜单和已由预览上下文处理的条目导航。
-        if (key === "switchTab" || DATABASE_ROW_COMMANDS.some(command => command === key)) {
+        // 跳过桌面页签菜单，以及只在数据库预览或闪卡复习中处理的快捷键。
+        if (key === "switchTab" || DATABASE_ROW_COMMANDS.some(command => command === key) ||
+            flashcardV2CurrentCardShortcuts.some(command => command === key)) {
             return false;
         }
         if (matchHotKey(window.siyuan.config.keymap.general[key], event)) {
+            if (key === "lockAllEncryptedNotebooks" && event.repeat) {
+                return true;
+            }
             const protyle = getCurrentEditor()?.protyle;
-            if (protyle) {
-                execByCommand({command: key, app, protyle, previousRange: protyle.toolbar.range});
+            if (protyle || key === "flashcardManageCards" || key === "lockAllEncryptedNotebooks") {
+                execByCommand({command: key, app, protyle, previousRange: protyle?.toolbar.range});
             }
             return true;
         }

@@ -8,7 +8,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -26,7 +25,7 @@ import (
 	"github.com/siyuan-note/siyuan/kernel/util"
 )
 
-var importSyncProviderWebDAV = contractHandler(apicontract.ImportSyncProviderWebDAV, importSyncProviderWebDAVContract, prepareSyncProviderImport[apicontract.SyncWebDAVData])
+var importSyncProviderWebDAV = contractHandler(apicontract.ImportSyncProviderWebDAV, importSyncProviderWebDAVContract, limitConfigUpload[apicontract.SyncWebDAVData], prepareSyncProviderImport[apicontract.SyncWebDAVData])
 
 func prepareSyncProviderImport[Data any](c *gin.Context) *apicontract.Response[Data] {
 	form, err := c.MultipartForm()
@@ -44,83 +43,10 @@ func prepareSyncProviderImport[Data any](c *gin.Context) *apicontract.Response[D
 
 func importSyncProviderWebDAVContract(c *gin.Context, request apicontract.SyncProviderImportRequest) (ret apicontract.Response[apicontract.SyncWebDAVData]) {
 
-	f := request.File
-	fh, err := f.Open()
+	data, err := readConfigPackage(request.File)
 	if err != nil {
-		logging.LogErrorf("read upload file failed: %s", err)
-		ret = apicontract.Failure[apicontract.SyncWebDAVData](-1, err.Error())
-		return
+		return apicontract.Failure[apicontract.SyncWebDAVData](-1, err.Error())
 	}
-
-	data, err := io.ReadAll(fh)
-	fh.Close()
-	if err != nil {
-		logging.LogErrorf("read upload file failed: %s", err)
-		ret = apicontract.Failure[apicontract.SyncWebDAVData](-1, err.Error())
-		return
-	}
-
-	importDir := filepath.Join(util.TempDir, "import")
-	if err = os.MkdirAll(importDir, 0755); err != nil {
-		logging.LogErrorf("import WebDAV provider failed: %s", err)
-		ret = apicontract.Failure[apicontract.SyncWebDAVData](-1, err.Error())
-		return
-	}
-
-	writePath := filepath.Join(importDir, f.Filename)
-	if !gulu.File.IsSubPath(importDir, writePath) {
-		logging.LogErrorf("import path [%s] is not sub path of import dir [%s]", writePath, importDir)
-		ret = apicontract.Failure[apicontract.SyncWebDAVData](-1, "import path is not sub path of import dir")
-		return
-	}
-
-	if err = os.WriteFile(writePath, data, 0644); err != nil {
-		logging.LogErrorf("import WebDAV provider failed: %s", err)
-		ret = apicontract.Failure[apicontract.SyncWebDAVData](-1, err.Error())
-		return
-	}
-
-	tmpDir := filepath.Join(importDir, "webdav")
-	os.RemoveAll(tmpDir)
-	var copyError error
-	if strings.HasSuffix(strings.ToLower(writePath), ".zip") {
-		if err = gulu.Zip.Unzip(writePath, tmpDir); err != nil {
-			logging.LogErrorf("import WebDAV provider failed: %s", err)
-			ret = apicontract.Failure[apicontract.SyncWebDAVData](-1, err.Error())
-			return
-		}
-	} else if strings.HasSuffix(strings.ToLower(writePath), ".json") {
-		if err = gulu.File.CopyFile(writePath, filepath.Join(tmpDir, f.Filename)); err != nil {
-			logging.LogErrorf("import WebDAV provider failed: %s", err)
-			copyError = err
-		}
-	} else {
-		logging.LogErrorf("invalid WebDAV provider package")
-		ret = apicontract.Failure[apicontract.SyncWebDAVData](-1, "invalid WebDAV provider package")
-		return
-	}
-
-	entries, err := os.ReadDir(tmpDir)
-	if err != nil {
-		logging.LogErrorf("import WebDAV provider failed: %s", err)
-		ret = apicontract.Failure[apicontract.SyncWebDAVData](-1, err.Error())
-		return
-	}
-
-	if 1 != len(entries) {
-		logging.LogErrorf("invalid WebDAV provider package")
-		ret = apicontract.Failure[apicontract.SyncWebDAVData](-1, "invalid WebDAV provider package")
-		return
-	}
-
-	writePath = filepath.Join(tmpDir, entries[0].Name())
-	data, err = os.ReadFile(writePath)
-	if err != nil {
-		logging.LogErrorf("import WebDAV provider failed: %s", err)
-		ret = apicontract.Failure[apicontract.SyncWebDAVData](-1, err.Error())
-		return
-	}
-
 	data = util.AESDecrypt(string(data))
 	data, _ = hex.DecodeString(string(data))
 	webdav := &conf.WebDAV{}
@@ -138,9 +64,6 @@ func importSyncProviderWebDAVContract(c *gin.Context, request apicontract.SyncPr
 	}
 
 	result := apicontract.SyncWebDAVData{WebDAV: (*apicontract.SyncWebDAV)(model.Conf.Sync.Load().WebDAV)}
-	if copyError != nil {
-		return apicontract.ImportSyncProviderWebDAV.FailureWithData(-1, copyError.Error(), result)
-	}
 	ret = apicontract.Success(result)
 	return
 }
@@ -202,87 +125,14 @@ func exportSyncProviderWebDAVContract(c *gin.Context, request apicontract.EmptyR
 	return
 }
 
-var importSyncProviderS3 = contractHandler(apicontract.ImportSyncProviderS3, importSyncProviderS3Contract, prepareSyncProviderImport[apicontract.SyncS3Data])
+var importSyncProviderS3 = contractHandler(apicontract.ImportSyncProviderS3, importSyncProviderS3Contract, limitConfigUpload[apicontract.SyncS3Data], prepareSyncProviderImport[apicontract.SyncS3Data])
 
 func importSyncProviderS3Contract(c *gin.Context, request apicontract.SyncProviderImportRequest) (ret apicontract.Response[apicontract.SyncS3Data]) {
 
-	f := request.File
-	fh, err := f.Open()
+	data, err := readConfigPackage(request.File)
 	if err != nil {
-		logging.LogErrorf("read upload file failed: %s", err)
-		ret = apicontract.Failure[apicontract.SyncS3Data](-1, err.Error())
-		return
+		return apicontract.Failure[apicontract.SyncS3Data](-1, err.Error())
 	}
-
-	data, err := io.ReadAll(fh)
-	fh.Close()
-	if err != nil {
-		logging.LogErrorf("read upload file failed: %s", err)
-		ret = apicontract.Failure[apicontract.SyncS3Data](-1, err.Error())
-		return
-	}
-
-	importDir := filepath.Join(util.TempDir, "import")
-	if err = os.MkdirAll(importDir, 0755); err != nil {
-		logging.LogErrorf("import S3 provider failed: %s", err)
-		ret = apicontract.Failure[apicontract.SyncS3Data](-1, err.Error())
-		return
-	}
-
-	writePath := filepath.Join(importDir, f.Filename)
-	if !gulu.File.IsSubPath(importDir, writePath) {
-		logging.LogErrorf("import path [%s] is not sub path of import dir [%s]", writePath, importDir)
-		ret = apicontract.Failure[apicontract.SyncS3Data](-1, "import path is not sub path of import dir")
-		return
-	}
-
-	if err = os.WriteFile(writePath, data, 0644); err != nil {
-		logging.LogErrorf("import S3 provider failed: %s", err)
-		ret = apicontract.Failure[apicontract.SyncS3Data](-1, err.Error())
-		return
-	}
-
-	tmpDir := filepath.Join(importDir, "s3")
-	os.RemoveAll(tmpDir)
-	var copyError error
-	if strings.HasSuffix(strings.ToLower(writePath), ".zip") {
-		if err = gulu.Zip.Unzip(writePath, tmpDir); err != nil {
-			logging.LogErrorf("import S3 provider failed: %s", err)
-			ret = apicontract.Failure[apicontract.SyncS3Data](-1, err.Error())
-			return
-		}
-	} else if strings.HasSuffix(strings.ToLower(writePath), ".json") {
-		if err = gulu.File.CopyFile(writePath, filepath.Join(tmpDir, f.Filename)); err != nil {
-			logging.LogErrorf("import S3 provider failed: %s", err)
-			copyError = err
-		}
-	} else {
-		logging.LogErrorf("invalid S3 provider package")
-		ret = apicontract.Failure[apicontract.SyncS3Data](-1, "invalid S3 provider package")
-		return
-	}
-
-	entries, err := os.ReadDir(tmpDir)
-	if err != nil {
-		logging.LogErrorf("import S3 provider failed: %s", err)
-		ret = apicontract.Failure[apicontract.SyncS3Data](-1, err.Error())
-		return
-	}
-
-	if 1 != len(entries) {
-		logging.LogErrorf("invalid S3 provider package")
-		ret = apicontract.Failure[apicontract.SyncS3Data](-1, "invalid S3 provider package")
-		return
-	}
-
-	writePath = filepath.Join(tmpDir, entries[0].Name())
-	data, err = os.ReadFile(writePath)
-	if err != nil {
-		logging.LogErrorf("import S3 provider failed: %s", err)
-		ret = apicontract.Failure[apicontract.SyncS3Data](-1, err.Error())
-		return
-	}
-
 	data = util.AESDecrypt(string(data))
 	data, _ = hex.DecodeString(string(data))
 	s3 := &conf.S3{}
@@ -300,9 +150,6 @@ func importSyncProviderS3Contract(c *gin.Context, request apicontract.SyncProvid
 	}
 
 	result := apicontract.SyncS3Data{S3: (*apicontract.SyncS3)(model.Conf.Sync.Load().S3)}
-	if copyError != nil {
-		return apicontract.ImportSyncProviderS3.FailureWithData(-1, copyError.Error(), result)
-	}
 	ret = apicontract.Success(result)
 	return
 }
@@ -404,7 +251,7 @@ var getSyncSourceState = contractHandler(apicontract.GetSyncSourceState, getSync
 func getSyncSourceStateContract(c *gin.Context, _ apicontract.EmptyRequest) apicontract.Response[apicontract.SyncSourceState] {
 	data, err := model.GetSyncSourceState()
 	if err != nil {
-		return apicontract.Failure[apicontract.SyncSourceState](-1, err.Error())
+		return apicontract.Failure[apicontract.SyncSourceState](-1, syncFailureMessage(c, err))
 	}
 	return apicontract.Success(data)
 }
@@ -412,6 +259,7 @@ func getSyncSourceStateContract(c *gin.Context, _ apicontract.EmptyRequest) apic
 var performSync = contractHandler(apicontract.PerformSync, performSyncContract)
 
 const syncNoticeHeader = "X-Siyuan-Sync-Notice"
+const repoNoticeHeader = "X-Siyuan-Repo-Notice"
 
 func performSyncContract(c *gin.Context, request apicontract.PerformSyncRequest) (ret apicontract.Response[apicontract.Null]) {
 	confSyncSnapshot := model.Conf.LoadSync()
@@ -476,18 +324,37 @@ func syncSourceDecisionFailure(c *gin.Context, err error) apicontract.Response[a
 }
 
 func performSyncFailure(c *gin.Context, err error) apicontract.Response[apicontract.Null] {
+	if model.IsSyncCloudPending(err) {
+		if c.GetHeader(syncNoticeHeader) == "2" {
+			// 同步状态由 WebSocket 更新，HTTP 调用保留未完成结果；客户端据此跳过错误通知。
+			c.Header(syncNoticeHeader, "pending")
+		}
+		return apicontract.Failure[apicontract.Null](-1, model.Conf.Language(482))
+	}
+	return apicontract.Failure[apicontract.Null](-1, syncFailureMessage(c, err))
+}
+
+// 预览和执行同步都可能被取消，两者通过同一通知 ID 合并 HTTP 和 WebSocket 提示。
+func syncFailureMessage(c *gin.Context, err error) string {
+	repoMessage, repoNotice := model.RepoFailureNotice(err, false)
+	if repoNotice != "" {
+		c.Header(repoNoticeHeader, repoNotice)
+	}
 	if version := c.GetHeader(syncNoticeHeader); version == "1" || version == "2" {
 		notice, pushed := model.SyncErrorNoticeFor(err)
 		if version == "2" && notice.ID != "" {
 			// 同步向导通过私有响应头读取通知元数据，提示文案由 msg 承载。
 			c.Header(syncNoticeHeader, fmt.Sprintf("%s;%d;%d", notice.ID, notice.Code, notice.CloseTimeout))
-			return apicontract.Failure[apicontract.Null](-1, notice.Message)
+			return notice.Message
 		}
 		if version == "1" && pushed {
 			c.Header(syncNoticeHeader, "pushed")
 		}
 	}
-	return apicontract.Failure[apicontract.Null](-1, err.Error())
+	if repoNotice != "" {
+		return repoMessage
+	}
+	return err.Error()
 }
 
 var performBootSync = contractHandler(apicontract.PerformBootSync, performBootSyncContract)
@@ -710,7 +577,7 @@ func setSyncProviderWebDAVContract(c *gin.Context, request apicontract.SetSyncWe
 	}
 	webdav := (*conf.WebDAV)(&request.WebDAV)
 
-	err := model.SetSyncProviderWebDAV(webdav)
+	err := model.SetSyncProviderWebDAVWithDirectory(webdav, request.CloudName)
 	if err != nil {
 		ret = apicontract.FailureWithTimeout[apicontract.SyncWebDAVData](-1, err.Error(), 5000)
 		return

@@ -7,7 +7,7 @@
 		"id": "20240530101000-3ourzoa",
 		"title": "タイポグラフィの最適化",
 		"type": "doc",
-		"updated": "20261024161440"
+		"updated": "20261217152720"
 	},
 	"Children": [
 		{
@@ -17,7 +17,7 @@
 			"Properties": {
 				"ID": "20240530101000-i4b82rm",
 				"id": "20240530101000-s7xycmj",
-				"updated": "20261024161440"
+				"updated": "20261128154408"
 			},
 			"Children": [
 				{
@@ -37,7 +37,21 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "タイポグラフィの最適化は、インライン要素の前後や CJK 文字と欧文の間にスペースを補い、ドキュメント内の間隔を整えます。"
+					"Data": "タイポグラフィの最適化は、インライン要素の前後や CJK 文字と欧文の間にスペースを補い、ドキュメント内の間隔を整えます。表のリッチテキストセル内の文字にも適用されます。"
+				}
+			]
+		},
+		{
+			"ID": "20261128154110-w8ykz67",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128154110-w8ykz67",
+				"updated": "20261128154110"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "この操作で本文の空白が変わります。手作業で整えた箇所は実行後に確認してください。"
 				}
 			]
 		},
@@ -68,16 +82,25 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "エディタの右上にある "
+					"Data": "エディタ右上の "
 				},
 				{
 					"Type": "NodeTextMark",
-					"TextMarkType": "code",
+					"TextMarkType": "kbd",
 					"TextMarkTextContent": "︙"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​ メニューから \"タイポグラフィの最適化\" を実行すると、以下の要素の前後にスペースが自動的に挿入されます:"
+					"Data": " メニューから "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "タイポグラフィの最適化"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " を選ぶと、次の要素の前後に空白が入ります。"
 				}
 			]
 		},
@@ -402,7 +425,7 @@
 			"Properties": {
 				"ID": "20240530101000-4qpn99w",
 				"id": "20240530101000-37tww9e",
-				"updated": "20240530101000"
+				"updated": "20261217152720"
 			},
 			"Children": [
 				{
@@ -417,12 +440,12 @@
 			"Properties": {
 				"ID": "20240530101000-amhth8e",
 				"id": "20240530101000-tph7nw4",
-				"updated": "20240530101000"
+				"updated": "20261217152720"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "SiYuan は、タイポグラフィの最適化を実行する前にドキュメントを自動的にバックアップします。これにより、最適化の結果に満足できない場合は"
+					"Data": "実行前の文書は自動でバックアップされます。元の間隔に戻すには"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -433,7 +456,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "からロールバックが行えます。"
+					"Data": "を開いてください。"
 				}
 			]
 		},

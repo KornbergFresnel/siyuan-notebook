@@ -1,3 +1,5 @@
+@use "../util/mixin";
+
 .config-chatgpt__actions,
 .config-chatgpt__account {
   gap: 8px;
@@ -195,7 +197,8 @@
   min-height: 0;
 }
 
-.config-sync-dialog {
+.config-sync-dialog,
+.remote-connection-dialog {
   max-height: 90vh;
   max-height: 90dvh;
 }
@@ -335,8 +338,8 @@
   &-title {
     display: block;
     margin: var(--b3-ui-config-title-margin, 24px 16px 16px 16px);
-    font-size: 15px;
-    font-weight: bold;
+    font-size: 16px;
+    font-weight: 600;
 
     &--action {
       display: flex;
@@ -348,11 +351,16 @@
     background-color: var(--b3-theme-surface);
     border-radius: var(--b3-border-radius-b);
 
+    > .config-item {
+      border-bottom-color: var(--b3-config-divider, var(--b3-border-color));
+    }
+
     .config-item.config-item--last-visible {
       border-bottom: 0;
     }
 
     .b3-label__text {
+      color: var(--b3-config-description, var(--b3-theme-on-surface));
       font-size: 13px !important;
     }
   }
@@ -372,6 +380,10 @@
     font-size: 14px;
     min-height: auto;
     overflow: visible;
+
+    & + .b3-switch {
+      margin-inline-start: 12px;
+    }
   }
 
   &-font-family {
@@ -426,6 +438,7 @@
 
   &-name {
     font-size: 15px;
+    font-weight: 500;
   }
 
   &-side-panel {
@@ -443,6 +456,7 @@
 
     & > .config__side {
       user-select: none;
+      background-color: var(--b3-sidebar-background, transparent);
       width: 280px;
       display: flex;
       flex-direction: column;
@@ -618,6 +632,24 @@
     box-sizing: border-box;
     position: relative;
 
+    &__cleanup {
+      overflow: hidden;
+
+      > .config-assets__list,
+      > .config-assets__preview {
+        min-height: 0;
+      }
+
+      > .config-assets__preview > img {
+        max-width: 100%;
+        object-fit: contain;
+      }
+
+      .b3-list-item--hide-action:focus-within > .b3-list-item__action {
+        display: flex;
+      }
+    }
+
     &__list {
       overflow: auto;
       flex: 1;
@@ -730,8 +762,13 @@
       background: transparent;
       cursor: pointer;
 
+      &[data-type="add"]:focus-within:not(:hover)::after {
+        opacity: 0;
+        transform: translateY(50%) scale(.8);
+      }
+
       &--active {
-        color: var(--b3-theme-primary);
+        color: var(--b3-theme-primary-text, var(--b3-theme-primary));
       }
 
       &:disabled {
@@ -785,12 +822,17 @@
     div.config-keymap__row > .b3-list-item__text {
       padding-left: 0;
     }
+
+    &__description {
+      display: block;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 
   &-bazaar {
     &__skip-update:focus-visible {
-      outline: 2px solid var(--b3-theme-primary);
-      outline-offset: 2px;
+      @include mixin.focus-ring(2px, 2px);
     }
 
     &__main {
@@ -803,7 +845,7 @@
       backdrop-filter: blur(8px);
       background-color: var(--b3-theme-background);
       background-color: color-mix(in srgb, var(--b3-theme-background) 88%, transparent);
-      color: var(--b3-theme-primary);
+      color: var(--b3-theme-primary-text, var(--b3-theme-primary));
       display: flex;
       flex-direction: column;
       font-size: 18px;
@@ -950,6 +992,61 @@
     &__content {
       margin: 1px 16px;
 
+      &[data-custom-order="false"] .config-bazaar__drag,
+      &[data-filtered="true"] .config-bazaar__drag {
+        display: none;
+      }
+
+      &[data-custom-order="true"] > [data-package-source="downloaded"][data-package-type="plugins"] {
+        --bazaar-drag-width: var(--bazaar-plugin-drag-width, 32px);
+      }
+
+      .b3-card:hover > .config-bazaar__drag,
+      .config-bazaar__drag:focus-visible {
+        opacity: 1;
+      }
+
+      .config-bazaar__drag {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: var(--bazaar-drag-width);
+        padding: 0;
+        justify-content: center;
+        outline-offset: -2px;
+        cursor: grab;
+        touch-action: none;
+
+        > svg {
+          flex-shrink: 0;
+          pointer-events: none;
+        }
+
+        &:active {
+          cursor: grabbing;
+        }
+
+        @media (hover: none), (pointer: coarse) {
+          opacity: 1;
+
+          // 仅扩大手柄中部的触摸区域，保留卡片上下两端的滚动手势。
+          &::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            width: 44px;
+            height: 44px;
+          }
+        }
+      }
+
+      .b3-card.dragover__top {
+        box-shadow: inset 0 2px var(--b3-theme-primary);
+      }
+
+      .b3-card.dragover__bottom {
+        box-shadow: inset 0 -2px var(--b3-theme-primary);
+      }
+
       > .b3-list > .b3-list--empty {
         padding-inline: 0;
       }
@@ -979,7 +1076,7 @@
         align-self: center;
         grid-column: 1;
         grid-row: 1 / span 2;
-        margin: 0 0 0 16px;
+        margin: 0 0 0 var(--bazaar-drag-width, 16px);
       }
 
       > .fn__flex-1 {
@@ -1690,7 +1787,7 @@
 
       &--current {
         background-color: var(--b3-theme-primary-lightest);
-        color: var(--b3-theme-primary);
+        color: var(--b3-theme-primary-text, var(--b3-theme-primary));
         font-weight: 600;
       }
     }
@@ -1709,7 +1806,7 @@
 
       &--current {
         background-color: var(--b3-theme-primary-lightest);
-        color: var(--b3-theme-primary);
+        color: var(--b3-theme-primary-text, var(--b3-theme-primary));
         font-weight: 600;
       }
 
@@ -1948,4 +2045,144 @@
   max-height: 160px;
   object-fit: contain;
   margin: 8px 0;
+}
+.config-ai-wallet {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+
+  &__card {
+    margin-bottom: 16px;
+  }
+
+  &__provider-icon {
+    position: relative;
+    align-self: center;
+  }
+
+  &__provider-icon > &__provider-badge {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    box-sizing: border-box;
+    width: 34px;
+    height: 34px;
+    padding: 4px;
+    border: 1px solid var(--b3-border-color);
+    border-radius: 50%;
+    background-color: var(--b3-theme-background);
+    object-fit: contain;
+  }
+
+  &__sections {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    margin: 8px var(--b3-ui-config-padding, 24px);
+
+    h2 {
+      margin: 0 16px 12px;
+    }
+  }
+
+  &__overview {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__balance {
+    margin-top: 8px;
+    font-size: 1.5em;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  &__metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+    gap: 8px;
+  }
+
+  &__metric {
+    display: grid;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__list {
+    display: grid;
+    gap: 12px;
+    margin: 8px 0;
+  }
+
+  &__table {
+    overflow-x: auto;
+
+    &.b3-typography table {
+      width: 100%;
+      text-align: start;
+      margin: 0;
+      border: 0;
+    }
+
+    &.b3-typography table th,
+    &.b3-typography table td {
+      vertical-align: middle;
+      white-space: nowrap;
+      border: 0;
+    }
+
+    td {
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__usage-overview,
+  &__chart-grid {
+    display: grid;
+    gap: 8px;
+  }
+
+  &__usage-overview {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  }
+
+  &__usage-overview:empty {
+    display: none;
+  }
+
+  &__chart-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+
+  &__chart-panel {
+    position: relative;
+    min-width: 0;
+  }
+
+  &__chart {
+    min-width: 0;
+    height: clamp(144px, 18vw, 176px);
+    margin-top: 8px;
+  }
+
+  &__chart-data {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }

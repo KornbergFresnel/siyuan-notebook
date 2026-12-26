@@ -6,10 +6,11 @@ import * as path from "node:path";
 import {test} from "node:test";
 import {promisify} from "node:util";
 import {compileString} from "sass";
-import {createSourceFile, isIfStatement, ModuleKind, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, isIfStatement, ModuleKind, ScriptTarget, transpileModule} from "../../testSupport/typescript.mjs";
 
 const browserCases = async (source: string, resizeSource: string, luteSource: string, css: string,
-                            bridgeSource: string, coreSource: string, selectionSource: string, touchMode: boolean) => {
+                            bridgeSource: string, coreSource: string, selectionSource: string, touchMode: boolean,
+                            displaySource: string) => {
     const check: typeof assert = require("node:assert/strict");
     check.equal(matchMedia("(hover: none) and (pointer: coarse)").matches, touchMode,
         "the test exercises the requested input mode");
@@ -28,14 +29,84 @@ const browserCases = async (source: string, resizeSource: string, luteSource: st
     root.dataset.readonly = "false";
     document.body.appendChild(root);
     const dispose = api.bindImageResize(root);
-    const canvas = document.createElement("canvas");
-    canvas.width = 200;
-    canvas.height = 100;
-    const context = canvas.getContext("2d");
-    context.fillStyle = "#6495ed";
-    context.fillRect(0, 0, 200, 100);
-    const url = canvas.toDataURL();
+    const urls = new Map<string, string>();
+    const imageURL = (width: number) => {
+        const height = width / 2;
+        const key = `${width}x${height}`;
+        if (!urls.has(key)) {
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const context = canvas.getContext("2d");
+            context.fillStyle = "#6495ed";
+            context.fillRect(0, 0, width, height);
+            urls.set(key, canvas.toDataURL());
+        }
+        return urls.get(key);
+    };
+    const url = imageURL(200);
     const settle = () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    {
+        const editor = {displayImgName: false, displayImgTitleAbove: false, displayImgAlt: true};
+        Object.assign(window, {siyuan: {config: {editor}, languages: {title: "Title", rename: "Rename"}}});
+        const renderDisplay = new Function("getAssetName", "getAssetExtension", displaySource +
+            "\nreturn renderImageDisplay;")(() => "sample", () => ".png") as typeof import("./imageDisplay").renderImageDisplay;
+        for (const [path, align] of [["assets/sample.png", "center"], ["https://example.invalid/sample.png", "left"]]) {
+            const captionText = "A long image title that wraps without widening the image or covering its controls";
+            root.innerHTML = lute.Md2BlockDOM(`![description](${path} "${captionText}")`);
+            const image = root.querySelector<HTMLImageElement>("img");
+            image.loading = "eager";
+            image.src = url;
+            const container = image.parentElement;
+            container.style.textAlign = align;
+            if (!container.querySelector(".img__net") && path.startsWith("https:")) {
+                image.after(Object.assign(document.createElement("span"), {className: "img__net"}));
+            }
+            const title = container.querySelector<HTMLElement>(".protyle-action__title");
+            await image.decode();
+            await settle();
+            const original = lute.BlockDOM2StdMd(root.innerHTML);
+            const rect = () => image.getBoundingClientRect();
+            for (const [preferAbove, showName, expectedAbove] of [
+                [false, false, false], [true, false, true], [true, true, false], [true, false, true], [false, false, false],
+            ]) {
+                editor.displayImgTitleAbove = preferAbove;
+                editor.displayImgName = showName;
+                renderDisplay(root);
+                renderDisplay(root);
+                await settle();
+                await settle();
+                const titleRect = title.getBoundingClientRect();
+                const frame = container.querySelector(".protyle-image-resize");
+                const mode = `${path} titleAbove=${expectedAbove} fileName=${showName} touch=${touchMode}`;
+                check.ok(Math.abs(frame.getBoundingClientRect().top - rect().top) <= 1,
+                    `${mode}: frame top ${frame.getBoundingClientRect().top}, image top ${rect().top}, offset ${image.offsetTop}, ` +
+                    `style ${frame.getAttribute("style")}, margin ${getComputedStyle(frame).marginTop}`);
+                check.ok(Math.abs(frame.getBoundingClientRect().bottom - rect().bottom) <= 1, `${mode}: frame bottom`);
+                check.equal(getComputedStyle(title).textAlign, align);
+                check.equal(titleRect.width, rect().width, `${mode}: title width`);
+                check.equal(title.classList.contains("protyle-image-title--above"), expectedAbove);
+                check.ok(expectedAbove ? titleRect.bottom <= rect().top : titleRect.top >= rect().bottom);
+                const filename = container.querySelector(".img__name");
+                check.equal(!!filename, showName && path.startsWith("assets/"));
+                if (filename) check.ok(filename.getBoundingClientRect().bottom <= rect().top);
+                const alt = container.querySelector<HTMLElement>(".img__alt");
+                check.ok(alt.getBoundingClientRect().top >= rect().bottom);
+                check.equal(alt.classList.contains("protyle-image-caption"), expectedAbove);
+                const hit = document.elementFromPoint(titleRect.left + 10, titleRect.top + 8);
+                check.equal(hit.closest(".protyle-action__title"), title);
+                if (expectedAbove) {
+                    container.querySelectorAll<HTMLElement>(".protyle-icons, .img__net").forEach(control => {
+                        if (getComputedStyle(control).display !== "none") {
+                            check.ok(Math.abs(control.getBoundingClientRect().top - rect().top - 4) <= 1,
+                                `the image overlay follows the image: ${control.className}`);
+                        }
+                    });
+                }
+                check.equal(lute.BlockDOM2StdMd(root.innerHTML), original, "the title position is not stored in the note");
+            }
+        }
+    }
     {
         const batch = document.createElement("div");
         batch.className = "protyle-wysiwyg";
@@ -108,12 +179,15 @@ const browserCases = async (source: string, resizeSource: string, luteSource: st
         stop();
         batch.remove();
     }
-    const create = async (legacy = false) => {
+    const create = async (legacy = false, limit?: {percent?: number, naturalWidth: number}) => {
         root.style.zoom = "";
         root.innerHTML = lute.Md2BlockDOM('![description](assets/sample.png "caption")');
         const image = root.querySelector<HTMLImageElement>("img");
         image.loading = "eager";
-        image.src = url;
+        image.src = limit ? imageURL(limit.naturalWidth) : url;
+        if (limit?.percent) {
+            image.parentElement.style.maxWidth = `calc(${limit.percent}% - 8px)`;
+        }
         if (legacy) {
             image.style.width = "200px";
             image.style.height = "80px";
@@ -235,6 +309,36 @@ const browserCases = async (source: string, resizeSource: string, luteSource: st
             check.equal(lute.BlockDOM2StdMd(root.innerHTML), after, "redo restores the new width");
             check.equal(root.querySelectorAll(".protyle-block-resize").length, 3, "replay does not duplicate controls");
         }
+    }
+    // 上传限制只缩小超出比例的大图，手动拖拽时解除限制并保存实际宽度。
+    {
+        const unconstrained = await create(false, {naturalWidth: 800});
+        const fullWidth = unconstrained.clientWidth;
+        const limited = await create(false, {percent: 50, naturalWidth: 800});
+        const block = limited.closest<HTMLElement>("[data-node-id]");
+        const blockStyle = getComputedStyle(block);
+        const limit = (block.clientWidth - parseFloat(blockStyle.paddingLeft) - parseFloat(blockStyle.paddingRight)) / 2 - 8;
+        check.ok(fullWidth > limit, `the unconstrained image is wider than the upload limit: ${fullWidth} > ${limit}`);
+        check.ok(Math.abs(limited.clientWidth - limit) <= 1,
+            `the upload limit constrains oversized images: image=${limited.clientWidth}, limit=${limit}`);
+        check.ok(limited.clientWidth * 2 < 800, "the constrained image is narrower than its natural width");
+        check.equal(limited.parentElement.style.maxWidth, "calc(50% - 8px)");
+        const small = await create(false, {percent: 50, naturalWidth: 120});
+        check.equal(small.clientWidth, 120, "the upload limit does not enlarge smaller images");
+        const dragged = await create(false, {percent: 50, naturalWidth: 800});
+        check.equal(dragged.clientWidth, limit, "the dragged image starts at the upload limit");
+        updates.length = 0;
+        begin(dragged, "width", new MouseEvent("mousedown", {clientX: 300, clientY: 200}));
+        document.onmousemove(new MouseEvent("mousemove", {clientX: 340, clientY: 200}));
+        check.equal(dragged.parentElement.style.maxWidth, "", "dragging removes the upload width limit");
+        check.equal(dragged.clientWidth, limit + 40, "dragging grows the image beyond the upload limit");
+        document.onmouseup(new MouseEvent("mouseup"));
+        check.equal(updates.length, 1);
+        const replayed = document.createElement("div");
+        replayed.innerHTML = updates[0].after;
+        const saved = replayed.querySelector<HTMLElement>(".img > span:nth-child(2)");
+        check.equal(parseFloat(saved.style.width), dragged.clientWidth, "the saved image keeps the dragged width");
+        check.equal(saved.style.maxWidth, "", "the saved image keeps the manual width without the upload limit");
     }
     // 脑图隔离冒泡事件，图片缩放仍需收到节点内部的移动和松开事件。
     for (const isolated of [false, true]) {
@@ -645,11 +749,11 @@ test("image handles batch mutations and retain selection, touch visibility, sour
 }, async () => {
     const transpile = (file: string) => transpileModule(readFileSync(file, "utf8").replace(/^export /gm, ""),
         {compilerOptions: {target: ScriptTarget.ES2021}}).outputText;
-    const source = createSourceFile("index.ts", readFileSync("src/protyle/wysiwyg/index.ts", "utf8"), ScriptTarget.ES2021, true);
+    const source = createSourceFile("index.ts", readFileSync("src/protyle/wysiwyg/index.ts", "utf8"));
     let resize = "";
     let clearSelection = "";
     let selectImage = "";
-    const visit = (node: import("typescript").Node) => {
+    const visit = (node: import("../../testSupport/typescript.mjs").Node) => {
         if (isIfStatement(node) && node.expression.getText(source) === '!protyle.disabled && target.classList.contains("protyle-action__drag")') {
             resize = node.getText(source);
         }
@@ -688,9 +792,12 @@ test("image handles batch mutations and retain selection, touch visibility, sour
         {loadPaths: ["src/assets/scss"], logger: {warn() {}, debug() {}}}).css;
     const bridgeSources = ["src/util/touchDragBridge.ts", "src/util/touchDragBridgeCore.ts"].map(file =>
         transpileModule(readFileSync(file, "utf8"), {compilerOptions: {module: ModuleKind.CommonJS, target: ScriptTarget.ES2021}}).outputText);
+    const displaySource = ["imageTitle.ts", "imageDisplay.ts"].map(file =>
+        transpileModule(readFileSync(path.resolve(__dirname, file), "utf8").replace(/^import .*;\r?\n/gm, "").replace(/^export /gm, ""),
+            {compilerOptions: {target: ScriptTarget.ES2021}}).outputText).join("\n");
     const makeCode = (styles: string, touchMode: boolean) => "const __name = value => value; (" + browserCases.toString() + ")(" +
         [transpile("src/protyle/render/imageResize.ts"), resizeSource,
-            readFileSync("stage/protyle/js/lute/lute.min.js", "utf8"), styles, ...bridgeSources, selectionSource, touchMode]
+            readFileSync("stage/protyle/js/lute/lute.min.js", "utf8"), styles, ...bridgeSources, selectionSource, touchMode, displaySource]
             .map(value => JSON.stringify(value)).join(",") + ")";
     const temporary = mkdtempSync(path.join(tmpdir(), "siyuan-image-resize-test-"));
     const script = path.join(temporary, "run.cjs");

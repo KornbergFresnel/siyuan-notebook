@@ -2,13 +2,13 @@ import * as assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {createSourceFile, isCallExpression, ModuleKind, Node, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, isCallExpression, ModuleKind, Node, ScriptTarget, transpileModule} from "../../../testSupport/typescript.mjs";
 import {loadModule} from "../../../testSupport/loadModule";
 import {createAVCellUpdateOperation} from "./cellValue";
 import {isAVReadonlyType} from "./capabilities";
 import {getAVHostIdentity} from "./host";
 
-const source = createSourceFile("cell.ts", readFileSync("src/protyle/render/av/cell.ts", "utf8"), ScriptTarget.Latest);
+const source = createSourceFile("cell.ts", readFileSync("src/protyle/render/av/cell.ts", "utf8"));
 const inputSave = source.statements.find(statement => statement.getText(source).startsWith("const updateCellValueByInput"));
 let inputKeydown: Node;
 const findInputKeydown = (node: Node) => {
@@ -29,6 +29,7 @@ test("fallback text input leaves Enter available for multiline editing", async (
     const keydown = runInNewContext(inputCode, {
         type: "text", inputElement: input, electronUndo: () => false, isNotCtrl: () => true,
         isAVContinuousInputKey: continuous.isAVContinuousInputKey,
+        isAVTextConfirmKey: continuous.isAVTextConfirmKey,
         prepareAVContinuousInput: () => assert.fail("text Enter must keep editing"),
     }) as (event: KeyboardEvent) => Promise<void>;
     for (const options of [{}, {repeat: true}, {shiftKey: true}, {isComposing: true}]) {
@@ -42,10 +43,10 @@ test("fallback text input leaves Enter available for multiline editing", async (
     }
 });
 
-test("Enter selects the next scalar cell and opens the next editor only during range input", async () => {
-    const types = ["number", "url", "email", "phone", "text"];
+test("scalar Enter selects the next cell and text confirmation advances only during range input", async () => {
+    const types = ["number", "url", "email", "phone", "text", "block"];
     for (const {type, rangeInput, result} of types.flatMap(type =>
-        (type === "text" ? [true] : [false, true]).flatMap(rangeInput =>
+        [false, true].flatMap(rangeInput =>
             ["saved", "failed", "focusMoved"].map(result => ({type, rangeInput, result}))))) {
         let complete: () => void;
         let fail: () => void;
@@ -53,6 +54,7 @@ test("Enter selects the next scalar cell and opens the next editor only during r
         let saves = 0;
         let next = 0;
         let errors = 0;
+        let restoredFocus = 0;
         const scrolledCells: unknown[] = [];
         const openedCells: unknown[] = [];
         const input = {value: "42", dataset: {changed: "true"}, disabled: false};
@@ -66,6 +68,7 @@ test("Enter selects the next scalar cell and opens the next editor only during r
             protyle: {}, type, blockElement: block, cellElements: [cell], inputElement: input, avMaskElement: mask,
             inputTarget: () => ({elements: [cell], cells: [] as import("./selectionState").IAVSelectedCell[]}), electronUndo: () => false,
             isAVContinuousInputKey: continuous.isAVContinuousInputKey,
+            isAVTextConfirmKey: continuous.isAVTextConfirmKey,
             selectsNextAVCellOnEnter: continuous.selectsNextAVCellOnEnter,
             getAVCellSelection: () => rangeInput ? {input: {}} : undefined,
             cellScrollIntoView: (host: unknown, target: unknown) => {
@@ -75,7 +78,8 @@ test("Enter selects the next scalar cell and opens the next editor only during r
             popTextCell: (_protyle: unknown, targets: unknown[]) => openedCells.push(...targets),
             prepareAVContinuousInput: (_protyle: unknown, _block: unknown, _cells: unknown,
                                        open: (target: typeof nextCell) => void, rangeOnly: boolean) => {
-                assert.equal(rangeOnly, type === "text");
+                assert.equal(rangeOnly, type === "text" || type === "block");
+                if (rangeOnly && !rangeInput) return;
                 return () => {
                     next++;
                     open(nextCell);
@@ -86,12 +90,17 @@ test("Enter selects the next scalar cell and opens the next editor only during r
                 saves++;
                 return saving;
             },
-            hasClosestByClassName: (): null => null, isTableLikeView: () => true, addDragFill() {}, focusBlock() {},
+            hasClosestByClassName: (): null => null, isTableLikeView: () => true, addDragFill() {},
+            focusBlock: (target: unknown) => {
+                assert.equal(target, block);
+                restoredFocus++;
+            },
+            allowSingleCellConfirm: type === "text" || type === "block",
             document,
             window: {siyuan: {languages: {settingsPendingSaveError: "failed"}}},
             showMessage: () => {errors++;}, console: {error() {}},
         }) as (event: KeyboardEvent) => Promise<void>;
-        const event = {key: "Enter", ctrlKey: type === "text", preventDefault() {}, stopPropagation() {}} as KeyboardEvent;
+        const event = {key: "Enter", ctrlKey: type === "text" || type === "block", preventDefault() {}, stopPropagation() {}} as KeyboardEvent;
         const pending = keydown(event);
         assert.equal(saves, 1);
         assert.equal(next, 0);
@@ -102,9 +111,10 @@ test("Enter selects the next scalar cell and opens the next editor only during r
         if (result === "failed") fail();
         else complete();
         await pending;
-        assert.equal(next, result === "saved" ? 1 : 0);
-        assert.deepEqual(scrolledCells, result === "saved" && !rangeInput ? [nextCell] : []);
+        assert.equal(next, result === "saved" && (type !== "text" && type !== "block" || rangeInput) ? 1 : 0);
+        assert.deepEqual(scrolledCells, result === "saved" && !rangeInput && type !== "text" && type !== "block" ? [nextCell] : []);
         assert.deepEqual(openedCells, result === "saved" && rangeInput ? [nextCell] : []);
+        assert.equal(restoredFocus, result === "saved" ? 1 : 0);
         assert.equal(mask.isConnected, result === "failed");
         assert.equal(input.disabled, false);
         assert.equal(errors, result === "failed" ? 1 : 0);

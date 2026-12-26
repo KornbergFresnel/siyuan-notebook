@@ -402,6 +402,11 @@ type ValueBlock struct {
 	Updated          int64             `json:"updated,omitempty"`
 }
 
+// HasItemIdentity 判断数据库是否仍保留主键。关闭笔记本会移除源块索引，正常删除绑定块则会移除主键。
+func (value *Value) HasItemIdentity() bool {
+	return value != nil && value.Block != nil && (value.IsDetached || ast.IsNodeIDPattern(value.Block.ID))
+}
+
 func (value *Value) NormalizeBlockRefSubtype(avID string, attrs map[string]string) (changed bool) {
 	if nil == value || KeyTypeBlock != value.Type || nil == value.Block {
 		return
@@ -2211,6 +2216,10 @@ func (number *ValueNumber) FormatNumber() {
 }
 
 func formatNumber(content float64, format NumberFormat) string {
+	if 0 > content && NumberFormatNone != format && NumberFormatCommas != format && NumberFormatPercent != format {
+		// 负号放在货币符号之前，例如 -$42.50 而不是 $-42.50
+		return "-" + formatNumber(-content, format)
+	}
 	switch format {
 	case NumberFormatNone:
 		return strconv.FormatFloat(content, 'f', -1, 64)
@@ -2229,7 +2238,7 @@ func formatNumber(content float64, format NumberFormat) string {
 		return p.Sprintf("CN¥%.2f", content)
 	case NumberFormatEUR, "euro":
 		p := message.NewPrinter(language.German)
-		return p.Sprintf("€%.2f", content)
+		return p.Sprintf("%.2f\u00a0€", content)
 	case NumberFormatGBP, "pound":
 		p := message.NewPrinter(language.English)
 		return p.Sprintf("£%.2f", content)
@@ -2238,7 +2247,7 @@ func formatNumber(content float64, format NumberFormat) string {
 		return p.Sprintf("¥%.0f", content)
 	case NumberFormatRUB, "ruble":
 		p := message.NewPrinter(language.Russian)
-		return p.Sprintf("₽%.2f", content)
+		return p.Sprintf("%.2f\u00a0₽", content)
 	case NumberFormatINR, "rupee":
 		p := message.NewPrinter(language.Hindi)
 		return p.Sprintf("₹%.2f", content)
@@ -2252,8 +2261,9 @@ func formatNumber(content float64, format NumberFormat) string {
 		p := message.NewPrinter(language.English)
 		return p.Sprintf("CA$%.2f", content)
 	case NumberFormatCHF, "franc":
-		p := message.NewPrinter(language.French)
-		return p.Sprintf("CHF%.2f", content)
+		// 瑞士法语的货币金额使用撇号分组和小数点。
+		p := message.NewPrinter(language.English)
+		return strings.ReplaceAll(p.Sprintf("%.2f", content), ",", "'") + "\u00a0CHF"
 	case NumberFormatTHB:
 		p := message.NewPrinter(language.Thai)
 		return p.Sprintf("฿%.2f", content)
@@ -2277,10 +2287,10 @@ func formatNumber(content float64, format NumberFormat) string {
 		return p.Sprintf("NZ$%.2f", content)
 	case NumberFormatILS:
 		p := message.NewPrinter(language.Hebrew)
-		return p.Sprintf("ILS₪%.2f", content)
+		return p.Sprintf("₪%.2f", content)
 	case NumberFormatSKK:
 		p := message.NewPrinter(language.Slovak)
-		return p.Sprintf("SKK%.2f", content)
+		return p.Sprintf("%.2f\u00a0SKK", content)
 	default:
 		return strconv.FormatFloat(content, 'f', -1, 64)
 	}
@@ -2695,6 +2705,12 @@ func (r *ValueRollup) BuildContents(attrView *AttributeView, destKey *Key, relat
 func (r *ValueRollup) calcContents(calc *RollupCalc, destKey *Key) {
 	if nil == calc {
 		return
+	}
+
+	switch calc.Operator {
+	case CalcOperatorAverage, CalcOperatorMedian, CalcOperatorMin, CalcOperatorMax, CalcOperatorRange:
+		// 只筛选本次汇总构建的数值输入，日期跨度沿用日期字段的规则。
+		r.Contents = slices.DeleteFunc(r.Contents, isEmptyRollupNumberInput)
 	}
 
 	switch calc.Operator {

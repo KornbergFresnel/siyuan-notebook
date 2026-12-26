@@ -2,6 +2,7 @@ import {fetchPost, fetchSyncPost} from "../../util/fetch";
 import type {APICallbackResponse, APIPOSTRoutes} from "../../types/api";
 import {ContractFormData} from "../../util/contractFormData";
 import {exitSiYuan} from "../../dialog/processSystem";
+import {confirmDialog} from "../../dialog/confirmDialog";
 import {clearReloadSnapshot} from "../../layout/reloadSnapshot";
 import {showMessage} from "../../dialog/message";
 import {runSettingsMaintenance} from "../setting/maintenance";
@@ -22,6 +23,17 @@ export const switchWorkspace = (path: string, onApplied = () => { void exitSiYua
         clearReloadSnapshot();
         onApplied();
     });
+
+// 启动时尚未选定工作空间，移动端在本机所有工作空间之间共享此选项。
+export const requestMobileWorkspaceSelection = async (enabled?: boolean) => {
+    const result = enabled === undefined ?
+        await fetchSyncPost("/api/system/getMobileWorkspaceSelection") :
+        await fetchSyncPost("/api/system/setMobileWorkspaceSelection", {enabled});
+    if (result.code !== 0) {
+        throw new Error(result.msg);
+    }
+    return result.data;
+};
 
 export const saveUILayout = (layout: LayoutRequest["layout"], errorExit?: boolean,
                              onApplied?: (response: LayoutResponse) => void) => {
@@ -46,7 +58,6 @@ export const removeSearchCriterionSync = (name: string) => fetchSyncPost("/api/s
 export const saveOutlineState = (docID: string, expandIds: string[]) =>
     fetchPost("/api/storage/setOutlineStorage", {docID, val: {expandIds}});
 
-// 配置导入共用成功通知和重启流程，设置窗口可在导入前完成维护任务准备。
 export const importConfiguration = (file: File, prepareMaintenance = false) => {
     const importFile = async () => {
         let imported = false;
@@ -69,5 +80,11 @@ export const importConfiguration = (file: File, prepareMaintenance = false) => {
             if (!imported) resumeLayout();
         }
     };
-    return prepareMaintenance ? runSettingsMaintenance(importFile) : importFile();
+    confirmDialog({
+        titleIcon: "iconDownload",
+        title: window.siyuan.languages.importConf,
+        text: window.siyuan.languages.importConfTip,
+        confirmLabel: window.siyuan.languages.import,
+        confirm: () => prepareMaintenance ? runSettingsMaintenance(importFile) : importFile(),
+    });
 };

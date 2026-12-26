@@ -6,7 +6,7 @@
 		"id": "20261122113000-iv7j3s2",
 		"title": "Иконки",
 		"type": "doc",
-		"updated": "20261122113000"
+		"updated": "20261217152720"
 	},
 	"Children": [
 		{
@@ -15,7 +15,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20261122113000-9ohtjjx",
-				"updated": "20261122113000"
+				"updated": "20261217152720"
 			},
 			"Children": [
 				{
@@ -29,12 +29,23 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-2slxvzb",
-				"updated": "20261122113000"
+				"updated": "20261217152720"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Пакеты иконок можно загрузить из маркета сообщества или установить вручную."
+					"Data": "Пакет иконок меняет значки в панелях инструментов, боковых панелях и меню. Чтобы изменить цвета или оформление интерфейса, см. "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20261122113000-ues0d7c",
+					"TextMarkBlockRefSubtype": "d",
+					"TextMarkTextContent": "Темы"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "."
 				}
 			]
 		},
@@ -44,7 +55,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-25v5m5l",
-				"updated": "20261122113000"
+				"updated": "20261128154408"
 			},
 			"Children": [
 				{
@@ -59,7 +70,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20261122113000-pq58620",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -71,7 +82,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-c366y8r",
-						"updated": "20261122113000"
+						"updated": "20261126150544"
 					},
 					"Children": [
 						{
@@ -79,7 +90,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-xnvjzr3",
-								"updated": "20261122113000"
+								"updated": "20261126150544"
 							},
 							"Children": [
 								{
@@ -111,7 +122,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "» просматривайте онлайн иконки, созданные разработчиками сообщества"
+									"Data": " просматривайте иконки, созданные разработчиками сообщества"
 								}
 							]
 						}
@@ -144,6 +155,47 @@
 							]
 						}
 					]
+				}
+			]
+		},
+		{
+			"ID": "20261128154110-97rxvh1",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128154110-97rxvh1",
+				"updated": "20261128154110"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "После установки выберите набор значков в разделе "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Настройки"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Внешний вид"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Значок"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "."
 				}
 			]
 		},
@@ -207,7 +259,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Скачайте иконки и распакуйте архив"
+									"Data": "Распакуйте скачанный набор значков"
 								}
 							]
 						}
@@ -303,7 +355,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Скопируйте иконки в эту папку"
+									"Data": "Скопируйте сюда папку с распакованным набором значков"
 								}
 							]
 						}
@@ -378,16 +430,12 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20261122113000-pprs99u",
-				"updated": "20261122113000"
+				"updated": "20261128154110"
 			},
 			"Children": [
 				{
-					"Type": "NodeHeadingC8hMarker",
-					"Data": "## "
-				},
-				{
 					"Type": "NodeText",
-					"Data": "Разработка"
+					"Data": "Справка для разработчиков: создание пакета иконок"
 				}
 			]
 		},
@@ -397,7 +445,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-1wbev86",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -423,7 +471,7 @@
 			},
 			"Properties": {
 				"id": "20261122113000-w3chcy4",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -453,7 +501,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Придумайте красивое название для ваших иконок, например "
+									"Data": "Дайте набору значков имя, например "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -541,7 +589,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-m6v6tfr",
-						"updated": "20261122113000"
+						"updated": "20261126150544"
 					},
 					"Children": [
 						{
@@ -549,12 +597,12 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20261122113000-asp4ihv",
-								"updated": "20261122113000"
+								"updated": "20261126150544"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Создайте в открытой папке новый каталог "
+									"Data": "Создайте папку "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -563,16 +611,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​, а в "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "alice"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ создайте файлы "
+									"Data": " с файлами "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -581,7 +620,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ и "
+									"Data": " и "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -590,16 +629,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​"
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "icon.json"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​; конкретный пример см. в репозитории GitHub: siyuan-note/icon-sample"
+									"Data": " по образцу из siyuan-note/icon-sample"
 								}
 							]
 						}
@@ -717,7 +747,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-kw5sd2h",
-				"updated": "20261122113000"
+				"updated": "20261126172446"
 			},
 			"Children": [
 				{
@@ -736,7 +766,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20261122113000-363krlj",
-				"updated": "20261122113000"
+				"updated": "20261126172446"
 			},
 			"Children": [
 				{
@@ -928,7 +958,7 @@
 					},
 					"Properties": {
 						"id": "20261122113000-j2xiof8",
-						"updated": "20261122113000"
+						"updated": "20261126172446"
 					},
 					"Children": [
 						{
@@ -970,7 +1000,7 @@
 							"ListData": {},
 							"Properties": {
 								"id": "20261122113000-zs1umi7",
-								"updated": "20261122113000"
+								"updated": "20261126172446"
 							},
 							"Children": [
 								{
@@ -1019,7 +1049,7 @@
 									},
 									"Properties": {
 										"id": "20261122113000-vrnn7za",
-										"updated": "20261122113000"
+										"updated": "20261126172446"
 									},
 									"Children": [
 										{
@@ -1027,7 +1057,7 @@
 											"Type": "NodeParagraph",
 											"Properties": {
 												"id": "20261122113000-q3juodt",
-												"updated": "20261122113000"
+												"updated": "20261126172446"
 											},
 											"Children": [
 												{
@@ -1062,9 +1092,6 @@
 															"Type": "NodeCloseParen"
 														}
 													]
-												},
-												{
-													"Type": "NodeText"
 												}
 											]
 										}
@@ -1079,7 +1106,7 @@
 									},
 									"Properties": {
 										"id": "20261122113000-g466br0",
-										"updated": "20261122113000"
+										"updated": "20261126172446"
 									},
 									"Children": [
 										{
@@ -1087,7 +1114,7 @@
 											"Type": "NodeParagraph",
 											"Properties": {
 												"id": "20261122113000-tseisaw",
-												"updated": "20261122113000"
+												"updated": "20261126172446"
 											},
 											"Children": [
 												{
@@ -1122,9 +1149,6 @@
 															"Type": "NodeCloseParen"
 														}
 													]
-												},
-												{
-													"Type": "NodeText"
 												}
 											]
 										}
@@ -1461,7 +1485,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20261122113000-jkg5sjn",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -1475,7 +1499,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-05wuvgj",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -1490,7 +1514,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。"
+					"Data": "."
 				}
 			]
 		}

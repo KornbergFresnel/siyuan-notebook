@@ -1,159 +1,131 @@
 # AGENTS.md
 
-SiYuan repository guide. Module path `github.com/siyuan-note/siyuan`, license AGPL-3.0.
+Read the relevant [code and product conventions](#code-and-product-conventions) before running shell commands, writing scripts or changing code.
 
-## 1. Start a task
+## Worktrees and Git
 
-- **Baseline:** For each task verify repository, commit, branch and worktree; follow [Git rules](#git). Fetch relevant refs before analysis/editing for latest-branch work. Honor fixed commits/tags/PRs without advancing or synchronizing the branch; fetch only to resolve them. If fetch fails, disclose commit/freshness limits: read-only analysis may continue but is not latest-baseline verification. Reuse that baseline within the task; recheck after substantial pauses, repository/branch switches or relevant new commits; unrelated conversation needs no fetch
-- **Claims:** Share `worktree/tasks.json` and `worktree/tasks.lock/` under the main checkout's parent. Before edits, synchronization, builds/tests or integration, honor existing claims: acquire the short-lived lock by atomically creating the `tasks.lock/` directory (`mkdir`, not `mkdir -p`); if that path already exists in any form, stop and do not replace or remove it; while holding it, read/update `tasks.json` via same-directory temporary file and atomic replacement, then release only the lock you acquired in `finally`. Records are `{task, path, branch, source}`: unique task/owner ID, canonical checkout path, branch, full source URL or `null`. Invalid records block work. Claim the chosen checkout before editing; reuse only a verified claim for the same task. Check for conflicting work even when no claim is recorded. Never steal locks or discard uncertain/stale records without verifying ownership and inactivity
-- **Worktree selection:** Default to the existing `dev` checkout when the scope and affected files are predictable, the change is disjoint from staged or unstaged work and active tasks, and it can be verified independently. Inspect staged, unstaged and untracked changes and existing claims first; a dirty checkout alone does not require isolation. Preserve existing changes and staging, and verify that any commit includes only this task's changes. Use an isolated worktree and task branch only if the impact cannot be bounded or isolation is needed to avoid interference during parallel edits, Git operations or verification
-- **Isolated worktrees:** Create them from the verified baseline under `worktree/`. Use short, distinct names; domains/issue IDs are optional, full URLs stay in the registry. Reuse only the same task's verified directory; otherwise use a unique suffix, never overwrite. Pin independent verification to an exact SHA; if editing that isolated checkout, create a task branch first
-- **Synchronization:** Fetch is safe with local changes but does not update files. Fast-forward the main worktree only if clean and merely behind, following the claim and serial integration rules below; otherwise base independent work on verified remote commits. Never move, discard or auto-stash ongoing work. Synchronize task branches only without concurrent use, preserving work and rerunning affected checks. Read-only analysis does not authorize synchronization
-- **Evaluate proportionately:** Inspect relevant implementation/settings/snippets/shortcuts/APIs/plugins, reproduce where feasible, and check repository, encryption, `.sy` and API constraints. For major features assess compliance, licensing, privacy and cost before design. Judge even requested implementation forms (e.g. JS) against the user's goal/acceptance criteria. Preserve established practices; prefer the smallest compatible solution, including existing functionality, documentation or no code; consider user effort, persistence, reversibility and maintenance. For style workarounds, consider built-in-toggle CSS snippets before JS injection; explain enable/disable/undo where relevant
-- **Before editing:** State conclusion, evidence and uncertainty; discuss only meaningful tradeoffs. Ask if the premise is false or implementation unwarranted unless existing instructions settle the next step; also ask before goal/scope changes or unresolved product/priority/compatibility decisions. Otherwise proceed: equivalent implementations need no new approval. Unambiguous mechanical edits without behavioral/compatibility impact skip a separate evaluation round, not checks; renames, versions and docs are not automatically exempt
+- Verify the repository, branch, worktree, commit and local changes. Honor pinned revisions or fetch relevant tips. Respect reservations, avoid checkout conflicts and preserve staged, unstaged and untracked work. Keep read-only tasks non-mutating.
+- Base development and ordinary PRs on `dev`. Verify the task branch as the PR head. Fork contributors branch from upstream `dev` and push to their fork. Reserve `master` for [authorized releases](docs/RELEASE-VERIFICATION.zh-CN.md).
+- For maintainers, authorized implementation includes review, validation, signed commit, local `dev` integration, push, remote verification and cleanup within the user's scope. PR or head-push permission covers only that action. Merge commits need separate authorization.
+- Check the branch before committing. Preserve identity, signing and published history. Commit only task changes. Append full URLs for related issues or PRs to the English gitmoji subject.
+- Coordinate and serialize shared writes. Re-fetch before integration, reconcile advances and prefer fast-forward. Verify the signature and destination before pushing, then check local `dev` and the pushed remote separately.
+- After saving work, clean up only this task's processes and unused resources. Delete remote branches only if their verified tips are unchanged.
 
-## 2. Operation and compatibility boundaries
+## Implementation and compatibility
 
-- **Authorization:** Authorized SiYuan implementation defaults to review, validation, signed commit, `dev` integration/push, remote verification and cleanup. Explicit limits (analysis/draft only, no commit/push, specified PR/destination, wait) prevail. A branch alone authorizes nothing; neither unrelated changes/releases/tags nor bypassing platform confirmations are granted
-- **Runtime:** Never run `npx webpack`, `pnpm dev` or `pnpm build`, compile/replace the kernel or restart the developer instance in the main/user-active worktree. Use documented build/test commands and reuse supported Go and pnpm caches outside worktrees; isolate mutable dependency installs, build outputs, ports, runtime profiles and test data as needed, and never use real user data. Stop/report unverifiable isolation. Run `gofmt` after Go edits
-- **Cleanup/shared resources:** Coordinate shared Git refs/config/stash; never alter others' resources. After tests, stop only task-owned processes. On completion remove only own registry entry under its lock; retain paused claims. Retain task branches/worktrees until local integration and any authorized push are verified complete. Inventory task-owned companion directories and apply the same cleanup checks to them: delete only clean, unused task worktrees, temporary local or remote branches and task-owned companion directories with no unintegrated work, open PR or other need; never delete shared caches. Use permanent deletion first (`git worktree remove <path>` for Git worktrees). On Windows, use the Recycle Bin only after a non-policy removal failure and after rechecking ownership, cleanliness, permissions and Git registration. If safety policy blocks removal, record it as pending or seek formal approval; do not switch methods to evade the block. Recheck tips; remote deletion must atomically match the verified SHA, otherwise retain/report. No force-push permission: preserve shared, dirty, unpushed or in-use work
-- **Generated files:** Edit sources and regenerate; do not hand-edit `app/stage/protyle/js/lute/lute.min.js` (upstream `88250/lute`), `app/stage/build/**`, `app/src/types/dist/**`, `app/kernel/SiYuan-Kernel*`, `*.syso`, `kernel/kernel.aar`, `app/pandoc/*`, or anything marked generated. Generate `app/changelogs/**` issue/PR lists with tooling; hand-written upgrade notices/overview prose follow [Changelogs](#changelogs). API declarations/schemas originate in `kernel/apicontract/`, attribute-view capabilities in `kernel/av/capabilities.go`; before changing either, read the [generation instructions and output inventory](docs/API-CONTRACTS.md#generation-and-verification), including Petal synchronization
-- **Encrypted data:** Encrypted notebooks are released functionality; existing data must remain accessible/recoverable, never disposable or require deletion/recreation. Document/asset/attribute-view/key-envelope/backup/history/sync format changes retain authenticated reads of supported formats or provide recoverable migration before removing readers
-- **Encrypted migrations:** Envelope/AAD semantics/key-derivation changes require explicit format versions and compatibility plans. Authenticate sources, retain recovery material through failure/interruption; never regenerate MasterSalt/discard keys to bypass incompatibility. Unknown formats/corruption/authentication failures preserve data and error, never bypass authentication or use plaintext. Rebuild derived indexes only after source ciphertext authenticates
-- **Encrypted regressions:** Format changes require supported-previous-format fixtures covering affected read/export/history/backup/recovery paths. Keep compatibility policies in `docs/ENCRYPTED-NOTEBOOK.md` and `docs/ENCRYPTED-NOTEBOOK.zh-CN.md` aligned
+- Check existing behavior against the user's goal. Prefer the smallest compatible solution, including existing settings, extensions or documentation. Consult the user on scope changes and consequential product or compatibility decisions. Flag material blockers.
+- Follow the [development setup](.github/CONTRIBUTING.md). Build frontend and kernel outside main and user-active checkouts. Use test data, isolate mutable resources as needed and protect the developer instance and shared caches.
+- Preserve access to existing encrypted data and recovery paths. Test format changes against supported older data and align the English and Chinese [compatibility policies](docs/ENCRYPTED-NOTEBOOK.md#existing-data-compatibility-policy).
 
-## 3. Verification and test maintenance
+## Verification
 
-- **Frontend:** After code changes run `pnpm run lint` in `app/` (types, auto-fixing ESLint, CSS/menu/startup-language checks; not behavioral tests), reviewing its diff for scope and preserved work. Read-only tasks use non-mutating checks (`pnpm run typecheck`, ESLint without `--fix`/`--cache`), never auto-fixing lint
-- **Select by impact/risk:** Cover changed behavior, including non-API Go, frontend interactions and scripts; formatting/lint alone is insufficient. Consult `app/scripts/test.mjs` and maintenance guides. In `app/`, preview with `pnpm run test:changed --explain`, checking baseline, count and representative dependency chains. Default `HEAD` compares the worktree; committed changes need `--base <revision>`. `pnpm run test:affected` runs selections traced through imports and read/evaluated source paths. Judge scope by behavioral impact and risk, not diff size. For bounded changes with direct coverage, use `pnpm run test:focused <test-file> [...]` and explain what the selected tests cover. For changes at module boundaries, prefer integration tests; add end-to-end tests when lower-level tests cannot verify the user-visible flow. If impact or coverage is unclear, broaden verification beyond the focused set. File arguments do not narrow full-suite `pnpm test`
-- Investigate unexpectedly broad selections, never truncate genuine dependencies. Broaden uncertain/unmapped/dynamic coverage; use the full suite for widespread module/shared-setup changes. Rerun affected checks after synchronization/integration
-- `test:changed --explain` labels dependency paths as `runtime`, `type`, `source` or `unknown`. Whole-declaration type-only paths use the complete `typecheck` before `test:affected`; source-reading/unknown paths retain type dependencies. Named type bindings and ordinary imports remain conservative. Selection counts alone do not require a full-suite run; inspect paths and actual change risk
-- **Maintain coverage:** Update tests/fixtures/doubles with code, including rename/move/merge/split/delete. Names must reflect coverage; repair/remove stale names, removed-source tests and mocks of deleted exports/constants/flags/helpers. Intentional behavior changes update assertions, case names and comments, preserving adjacent assertions; delete only obsolete cases and assertions kept alive by stale stubs. Merge files only for the same subject, retaining cases/discoverability. Report updated/merged/deleted files or cases and separate unrelated failures, checking whether this change affected them; existing failures never excuse new mismatches
-- **Docs/reporting:** Documentation-only work checks accuracy, links, language alignment and diff, not auto-fixing code checks. Report scope, passed/failed/unrun checks and verification limits; successful CI/release does not prove tests passed
-- **Browser:** Open `/stage/build/desktop/`, not `/`. `kernel/server/serve.go` selects by User-Agent: `Electron` (including VSCode's browser) redirects to Electron-only `/stage/build/app/`, producing `require is not defined` in plain browsers. Electron's main window has no remote-debugging port by default
+- Test the actual diff even in isolated checkouts. Match coverage to impact, expanding for shared or uncertain dependencies. Use integration or end-to-end tests across components. Maintain tests, fixtures and mocks.
+- Reuse passing checks for unchanged inputs and scope. Rerun affected checks after edits, integration or destination advances.
+- Run `gofmt` after Go edits.
+- For docs-only changes, check the diff, accuracy, links and relevant translations.
 
-## 4. Code and product conventions
+### Frontend verification
+
+- Never share `app/node_modules` across checkouts or temporary copies, even via symlinks or junctions. After cleanup, verify webpack still resolves in any affected checkout.
+- After frontend code changes, run `pnpm run lint` in `app/` and review auto-fixes. Isolate lint if unrelated edits are at risk.
+- Use `pnpm run test:focused <files>` for direct coverage and the full `pnpm test` suite for widespread or shared setup changes.
+- Before `pnpm run test:affected`, review counts and dependency chains with `pnpm run test:changed --explain`. Both default to `HEAD`. For committed changes pass the same `--base <revision>` to both.
+- Cover source-reading and dynamic dependencies. Verify type-only dependencies with `pnpm run typecheck`, included in lint and triggered by `test:affected` when detected.
+- Open `/stage/build/desktop/` in plain browsers. An Electron User-Agent at `/` selects the Electron-only build.
+
+## Code and product conventions
 
 ### Scripting and source style
-- Confirm Bash/zsh/PowerShell before shell-specific syntax. Use separate calls with working directories for simple sequences, not chained `cd`; temporary Node/Python scripts for multi-step logic. Avoid PowerShell on Windows unless necessary
-- Never pass non-ASCII text through shell pipelines, PowerShell here-strings, `python -c`, or `node -e`; create a UTF-8 file with a file-editing tool and read it instead
-- **Comments:** Chinese, wrapped at 120 characters, describing current behavior, not history/comparisons (`不再创建`、`保留旧行为`). Remove comments restating statements, function summaries, or sequence/name/condition/order labels already evident in code. Put implementation details at definitions and flow reasons at calls, without repeating facts. Keep issue links only to explain a current rule. Exception: deprecated data fields/migrations must identify the older shape they read
-- **TypeScript/JavaScript:** semicolons, double quotes, spaces. After moving/extracting a symbol, update all callers to import its defining module; do not retain forwarding re-exports merely to avoid updating callers
+
+- Match commands to the shell and working directory. Preserve UTF-8 input and output, using files if quoting or encoding is uncertain.
+- Write Chinese comments wrapped at 120 characters. Explain non-obvious current behavior and cite issues only when needed. Identify historical data formats in migration and deprecation comments.
+- Use semicolons, double quotes and spaces in TypeScript and JavaScript. After moving symbols, update imports and remove forwarding re-exports.
 
 ### UI, CSS and icons
-- No `:has()` (performance). Expand groups to comma-separated selectors, not `:is()` (extra matching cost) or `:where()`; use `:where()` only to reduce a single selector's specificity
-- Reuse existing components/markup/styles/modifiers in `app/src/assets/scss/component/` (`b3-button`, `b3-select`, `b3-text-field`, established `block__icon` buttons) and menu/dialog/tooltip/drag implementations/APIs before replacements
-- Single-choice menus use checked submenu items, not selects: parent right-arrow, desktop hover/mobile tap, existing positioning/implementation
-- Feature CSS controls layout (placement/widths/gaps/wrapping), not shared-control height/padding/typography/colors/borders/shadows/states; no deeper selectors, inline styles or `!important` merely to restyle controls
-- Explain unmet control requirements; prefer shared extensions/modifiers. Necessary feature exceptions stay narrow, theme-variable-based, keyboard-focus/disabled-aware, retaining useful theme-hook classes. Never repurpose unrelated components (e.g. menus as forms) then cancel their styles
-- Check shared controls/classes and theme overrides, light/dark, narrow layouts and large editor fonts; preserve needed layout/touch targets, not indiscriminately remove feature CSS
-- Shared `position`/`transform`/`contain`/`overflow` changes need descendant-frame, overlay-coverage and clipping checks; prefer local positioning containers. Settings dialogs also need detail-overlay, top-drag-area and scrollbar checks at different widths
-- Never hand-write SVG. Prefer `app/appearance/icons/litheness/icon.js`, otherwise unchanged official [Lucide](https://lucide.dev/icons/) paths, adapting only attributes (e.g. stroke width) to existing style. Add previews to `app/appearance/icons/index.html` in matching order
-- Shared desktop/mobile changes inspect/update `app/src/mobile/` in the same task (menus/toolbars/dialogs/interactions/handlers); verify both implementations/shared dependencies and platform interaction. Explain desktop-only changes or missing mobile equivalents
+
+- Prefer self-explanatory controls with specific action labels, clear selection states and sensible defaults. Do not add persistent helper text by default or repeat information already conveyed by a control. Make secondary details available in context while keeping consequences for data, privacy, cost, or operation scope visible before the action.
+- Keep `:has()` out of stylesheets for performance. Expand selector groups with commas. Use `:where()` only to reduce a single selector's specificity.
+- Reuse [shared styles](app/src/assets/scss/component/) and existing menu, dialog, tooltip and drag APIs. Use checked submenu items for single choices with a parent arrow, desktop hover and mobile tap.
+- Keep layout in feature CSS and control styling in shared components or modifiers. Use the standard theme radius for controls and inner form sections; use larger radii for enclosing panels or deliberately rounded shapes. Avoid specificity overrides, inline styles and `!important` for restyling. Use theme variables for narrow exceptions and preserve theme hooks, keyboard focus and disabled states.
+- Check changed controls alongside adjacent controls. Keep persistent help only when it prevents a misunderstanding or improves a decision. Verify access to secondary help by keyboard and touch whenever applicable.
+- Check light and dark themes, narrow layouts, large fonts and touch targets as applicable. For shared positioning, transforms, containment or overflow, check descendant frames, overlays and clipping. For settings dialogs check detail overlays, drag areas and scrollbars across widths.
+- Prefer paths from `app/appearance/icons/litheness/icon.js`, then official [Lucide](https://lucide.dev/icons/) paths. Adapt only attributes and add previews to `app/appearance/icons/index.html` in matching order.
+- Identify affected platforms. For shared behavior, inspect and update desktop and `app/src/mobile/` together. Verify both and their interactions.
 
 ### Configurable menus and docks
-- Menu `data-id`/dock keys are persisted: rename/reuse needs same-change visibility/order migration. Resolve docks via `getDockEntryKey` (`app/src/config/entryVisibility/catalog.ts`): `data-entry-id`, then plugin-name/dock-ID mapping of plugin runtime types, then built-in `data-type`
-- Add/remove/rename/move/mapping changes update catalog and tests together (type/hierarchy/label/Simple default/default position). Each configurable separator needs stable `data-id`, type `separator`, and catalog order matching declarations for built-in order/custom-profile insertion
-- Align parent/child paths. Use `dockOrder.ts` six scopes, not ordinary menu siblings, for dock visibility/order/movement. Preserve placement/hidden entries/unavailable plugin slots/profiles without dock orders
-- Test catalog consistency, separators, order migration and plugin slots; no leading/trailing/consecutive separators. `ignore` controls conditional rendering, not exemption from visibility/order configuration
+
+- Migrate visibility and order when renaming or reusing persisted menu `data-id` or dock keys. Resolve docks with `getDockEntryKey` in [the catalog](app/src/config/entryVisibility/catalog.ts) and use the six [dock order scopes](app/src/config/entryVisibility/dockOrder.ts).
+- Update the catalog and tests with entry or mapping changes. Check type, hierarchy, label, Simple default and position. Preserve hidden entries, unavailable plugin slots and profiles without dock orders. `ignore` affects only rendering.
+- Give configurable separators stable `data-id` values, type `separator` and catalog order matching declarations. Test built-in and custom ordering, migration and separators. Allow at most one separator between entries and none at either end.
 
 ### Configuration, attributes and storage
-- Defaults belong in constructors (`NewAppearance`, `NewEditor`, `NewFileTree`, etc.); shared normalization fills missing containers/values. `InitConf` only projects runtime state and runs versioned migrations; no startup helper for one default
-- Old `conf.json` lacks new fields; absent sections unmarshal to zero. Plain `bool` is default-false only (exception below); default-true uses `*bool`, non-zero enums `*int`. Initialize constructors; preserve normalization's `nil` branch and saved `false` (`FileTree.CreateDocAtTop`, `Editor.CheckBlockRef`, `Search.HanSensitive`)
-- Exception: default-true plain `bool` may intentionally keep old workspaces false and new ones true (`Appearance.MenuMouseScroll`): old uses zero, new constructor
-- `POST /api/setting/set<Section>` merges: omitted retains current, `null` restores defaults. Declare `Merge` on `SettingWrite`, not per-field preservation; decode from constructor defaults, never zeroing `null`. Keep request/response `*bool` where wire `null` matters despite persisted plain `bool` (`apicontract.SettingFileTree`)
-- Resolve non-zero legacy defaults (`OCR.Auto`) in the load path knowing whether `conf.json` existed, not globals used by constructors/normalizers; a segment missing its decisive field counts as missing
-- DOM/UI attributes: `data-`, no extra `sy` (`data-ui-density`); built-in persisted notebook/document/block attributes: `custom-sy-`. Preserve persisted names/compatibility during DOM renames. Constants go beside related `Constants` in `app/src/constants.ts`, not feature modules
-- Never use browser `localStorage` directly (including `window`/`globalThis`). New user-facing settings/reader/panel preferences default to namespaced `conf.json`, kernel normalization and `createConfigNamespaceApi().patch` writes
-- `local.json` is for growing document/view/transaction-ID maps, transient/session state (scroll/dialog geometry/restored tabs), usage/reading history and plugin runtime state. Frequency is not decisive (`uiLayout` already writes frequently with silent notifications). Neither file syncs; config export includes `conf.json`
-- Read `window.siyuan.storage`; update memory/persist workspace `data/storage/local.json` via `setStorageVal` (`app/src/protyle/util/compatibility.ts`), not browser `storage` events
+
+- Set defaults in constructors and fill missing values through shared normalization. Reserve `InitConf` for runtime projection and versioned migrations.
+- Resolve legacy `conf.json` defaults at load time based on whether the file existed. Allow missing sections and treat sections missing the decisive field as absent.
+- Use `bool` for default-false, `*bool` for default-true and `*int` for non-zero enum defaults. Preserve explicit `false` and distinguish `nil`. Use a default-true plain `bool` only when existing workspaces should keep `false`.
+- For `POST /api/setting/set<Section>`, declare `Merge` on `SettingWrite`. Omission keeps current values and `null` restores constructor defaults. Use `*bool` in requests and responses where `null` matters.
+- Use `data-` for DOM attributes and `custom-sy-` for built-in persisted notebook, document and block attributes. Preserve persisted names during DOM renames. Group constants in `app/src/constants.ts`.
+- Default user settings and preferences to namespaced `conf.json` with kernel normalization and `createConfigNamespaceApi().patch`. Use `local.json` for growing ID maps, session state, usage or reading history and plugin runtime data. Neither syncs. Config export includes `conf.json`.
+- Read `window.siyuan.storage` and persist changes with `setStorageVal` in [compatibility.ts](app/src/protyle/util/compatibility.ts). Never use `localStorage` directly or rely on browser storage events.
 
 ### Platform identification
-- Use `applyPlatformClasses()` (`app/src/protyle/util/compatibility.ts`) with mutually exclusive `body--mac`, `body--windows`, `body--linux`, `body--ios`, `body--android`, `body--harmony` classes. Legacy `body--win32`/`body--win32-browser` serve existing third-party themes only; no new consumers
-- Never infer frontend platform from kernel host/container or `data-backend`. Root `data-frontend` is UI form (`desktop`, `desktop-window`, `mobile`, `browser-desktop`, `browser-mobile`) for built-in/theme CSS; `data-backend` is third-party-JS-only, never built-in CSS
+
+- Use `applyPlatformClasses()` for frontend OS classes. Reserve `body--win32` and `body--win32-browser` for existing third-party themes.
+- Use root `data-frontend` for UI form in CSS. Reserve `data-backend` for third-party JavaScript. Identify the frontend OS independently of the kernel host.
+
+### Generated artifacts and companion repositories
+
+- Regenerate artifacts from source, including bundled binaries, build outputs and generated declarations. Build `lute.min.js` with GopherJS in the verified `88250/lute` checkout and copy it to `app/stage/protyle/js/lute/`.
+- Verify companion repositories, paths, branches, baselines and local changes under their own rules. Get authorization before creating or downloading missing checkouts. Complete independent work when blocked.
+- Exclude temporary `kernel/go.mod` replacements for local testing from commits. Preserve permanent replacements.
+- Sync `app/src/types/` and other plugin-public TypeScript declarations or constants with Petal in the same task. Add an unreleased `petal/CHANGELOG.md` entry before committing Petal changes.
+- Keep Petal's README to its title and `plugin-sample` link. Document API behavior and lifecycle in declarations and put examples in `plugin-sample`.
 
 ### API contracts
-- Read and follow [docs/API-CONTRACTS.md](docs/API-CONTRACTS.md), including [generation and verification](docs/API-CONTRACTS.md#generation-and-verification). Every kernel HTTP API route needs a typed `kernel/apicontract/` contract bound by `contractHandler`; delete registration and contract together. No `any`/assertion bypasses. Preserve input compatibility, response variants, authorization and encrypted-notebook leases with regressions
-- Keep behavior/defaults/constraints/compatibility in contract and maintained Petal declaration comments; user instructions belong in bundled guides. API maintenance-guide changes are limited to contract mechanisms, compatibility policy, generation, test discovery/verification, or explicit requests; align translations, not routine endpoint details, summaries, results or focused commands
-- New endpoints enter `docs/API.md`, `docs/API.zh-CN.md`, `docs/API.ja.md` only on explicit request; contracts/generated declarations/regressions remain mandatory. For changed existing endpoints check/update all affected entries across those files without assuming equal coverage. These scope limits override broader guide instructions
-- After verifying Petal under cross-repo rules, run `pnpm run api:generate --petal ../../petal` and `pnpm run api:check --petal ../../petal` in `app/`. The example is relative to the generator's `kernel/` directory and assumes sibling Petal; substitute its verified path. Synchronize public Petal declarations; never hand-edit generated output
-- Run frontend lint, `go test ./apicontract/...` in `kernel/`, and guide-specified applicable compatibility/route tests. Ensure CI/documented discovery covers new regressions; existing automatic/full-suite discovery needs no doc edits. Change selections/commands only if tests would be missed; report task commands/results in the response or PR
+
+- Follow [API contracts](docs/API-CONTRACTS.md). Bind each kernel HTTP API route to a typed `kernel/apicontract/` contract via `contractHandler`. Remove both together. Never bypass typing with `any` or assertions. Preserve compatibility, response variants, authorization and encrypted notebook leases.
+- Document behavior, defaults, constraints and compatibility in contract and Petal comments. Update affected English, Chinese and Japanese API reference entries. Add entries only on explicit request.
+- For contracts and attribute-view capabilities, follow [generation and verification](docs/API-CONTRACTS.md#generation-and-verification), including Petal sync, frontend lint, `go test ./apicontract/...` in `kernel/` and applicable route and compatibility tests. Cover affected behavior with regression tests and verify discovery.
 
 ### Source headers
-`kernel/**/*.go` and `app/electron/main.ts` start with these exact lines, then a blank line:
-```
-// SiYuan - https://github.com/siyuan-note/siyuan
-// Copyright (c) 2020-present, b3log.org
-// SPDX-License-Identifier: AGPL-3.0-or-later
-```
-- Other-language sources have no header; remove existing ones rather than extend the convention. `//go:build` follows a blank line after the header and needs another before `package` or its constraint silently stops applying
-- Exempt `kernel/plugin/encoding/` (`grafana/sobek-webapi-encoding`, Apache-2.0) and `kernel/heif/internal/h265heic/` (`roticv/h265`, MIT): retain their own licenses
-- Before committing header changes, run `scripts/check-license-headers.mjs` (both directions; scopes in `scripts/license-header.mjs`); CI's check is non-blocking
 
-## 5. Language and documentation
+Follow [the header definitions and scope](scripts/license-header.mjs) for adding and removing SiYuan headers. Preserve third-party licenses and separate Go build constraints with blank lines. Run `node scripts/check-license-headers.mjs` before committing header changes.
 
-### i18n
-- Add new keys at the top of every `langs/*.json` object (reference `en.json`), except `_kernel`: append at the end with the next numeric key. Indent with one tab/level, no spaces. Translate each language; do not copy identical text across languages
-- Use complete translation keys for user-facing phrases; do not concatenate translated words to form a label or sentence. If composition is necessary, use a complete translatable template and verify word order, spacing, punctuation and placeholders in every supported language
-- Ellipses are three ASCII periods (`...`), never `…`/`……`. Setting-description tips and user-facing errors have no terminal period/equivalent (`.`, `。`, `।`); preserve inter-sentence punctuation, including `_kernel` errors
-- Use `ld246.com` only in `zh-CN.json`, `liuyun.io` elsewhere
-- In `zh-TW` and the Traditional Chinese guide, Block is `區塊` (also `子區塊`, `程式碼區塊`, `區塊 ID`), never `塊`; count with `個區塊`. Block Reference is `區塊引用`, Blockquote `引述區塊`; retain unrelated terms such as `分塊` (chunks) and `覈取方塊` (Checkbox)
-- Preserve `_kernel` Go format argument positions/verbs from `en.json`; use explicit indexes (`%[4]s`, `%[3]d`) for reordered translations and retain literal `%%`. After i18n edits run `python scripts/check-lang-keys.py` for key completeness and format compatibility
+## Language, guides and changelogs
 
-### Writing and guides
-- Use language-appropriate punctuation in UI, comments, guides and docs (Chinese ，。：；！？「」); UI text/punctuation belongs in i18n, not hard-coded. Across all contexts, navigation levels use ` - ` (`设置 - 快捷键 - 通用`), never arrows (`→`). Do not hand-wrap Markdown paragraphs, list items or table rows
-- Change wording only when necessary, following nearby style and preserving guidance/warnings. Put instructions by their control or guide section, not feature lists/implementation details in general descriptions
-- Follow `docs/SY-FORMAT.md`. User-visible code changes require same-change checks of relevant sections in all bundled guides, including changed/removed/reverted capabilities; remove/revise obsolete descriptions with the implementation
-- Synchronize English `app/guide/20210808180117-6v0mkxr`, Simplified Chinese `app/guide/20210808180117-czj9bvb`, Traditional Chinese `app/guide/20211226090932-5lcq56f`, Japanese `app/guide/20240530133126-axarxgx`, Russian `app/guide/20261122113000-kt3e4wz`. Before finishing, enumerate language directories and verify each counterpart; never omit Japanese or Russian or locate counterparts only by Chinese/English title matching
-- Translate content, preserve document/block IDs, generate fresh IDs for new blocks and validate changed `.sy` JSON. Developer `docs/` cannot substitute for bundled guides. Shortcut changes require guide updates; ask if the section is unclear
-- Guide prose outside lists ends with appropriate punctuation (`.`, `。`, `?`, `！`) or a colon before following content. Do not mechanically punctuate headings, navigation/reference directories, short labels, standalone links, code/formulas/technical syntax. List items have no terminal period/equivalent
-- Guide UI paths use one `NodeTextMark` with `TextMarkType: "kbd"` per level, separated by plain `NodeText` ` - `. In every language, use one ASCII space between a kbd path and adjacent prose, except block boundaries, after full-width punctuation or before punctuation; half-width punctuation before it still requires a space. Preserve internal ` - ` spaces
+### Localization and writing
+
+- Use complete phrase keys and one translatable template per composed phrase. Translate UI text and punctuation together. Verify word order, spacing, punctuation and placeholders in every locale.
+- Preserve the spelling and capitalization of the release labels `Alpha`, `Beta` and `RC` in all locales, including UI text and documentation, so they match GitHub releases and tags.
+- In `app/appearance/langs/*.json`, follow `en.json`. Add keys at the top of each object, append `_kernel` entries with the next numeric key and indent with one tab per level. Translate all locales and run `python scripts/check-lang-keys.py`.
+- Preserve `_kernel` Go argument positions, format verbs and literal `%%` from `en.json`. When reordering arguments, use explicit indexes like `%[4]s` and `%[3]d`.
+- Use locale-appropriate punctuation and three ASCII periods for ellipses. Omit final periods and their equivalents in setting descriptions and user-facing errors. Keep punctuation between sentences. Use `ld246.com` in `zh-CN.json` and `liuyun.io` in other locales.
+- In every locale, start switch descriptions with localized “when enabled” (`启用后` in Simplified Chinese, `啟用後` in Traditional Chinese) followed directly by the effect without a comma.
+- In Traditional Chinese use `區塊`, `個區塊`, `區塊引用` and `引述區塊`. Preserve unrelated terms such as `分塊` and `覈取方塊`.
+- Separate navigation levels with ` - `. Keep Markdown paragraphs, list items and table rows on single lines. Preserve relevant warnings and place instructions by their control or guide section. See the [documentation index and writing conventions](docs/README.md) for developer docs.
+
+### Bundled guides
+
+- For feature changes, update guides only for outdated instructions or new workflows needing explanation. When editing, enumerate `app/guide/` and align English, Simplified Chinese, Traditional Chinese, Japanese and Russian using [`Constants.HELP_PATH`](app/src/constants.ts).
+- Explain tasks plainly in the relevant section's tone. Include prerequisites, non-obvious steps, limitations and relevant platform differences. Preserve warnings about irreversible actions and data loss. Skip obvious details, implementation notes and changelog prose.
+- Follow the [`.sy` format](docs/SY-FORMAT.md). Preserve existing IDs, give new blocks fresh IDs and validate edited JSON.
+- Omit final periods from list items. Punctuate prose, headings, labels, standalone links and technical syntax naturally.
+- Use one `NodeTextMark` with `TextMarkType: "kbd"` per UI path level and `NodeText` for separators. Separate paths from prose with one ASCII space except at block boundaries, after full-width punctuation or before punctuation.
+
 ### Changelogs
-Align current guides/unreleased prose with code, including removals/reversions; generate issue/PR lists with tooling. Revise released notes only on explicit request, synchronizing translations and published copies
 
-## 6. Git, releases and external communication
+Generate issue and PR lists with tooling and align unreleased prose with the code. Revise released notes only on explicit request, updating translations and published copies together.
 
-### Git
-- SiYuan's baseline/integration branch is `dev`; no commits/pushes to `master` while `dev` exists. If unavailable, use the verified default (`master` only if verified). Other repos follow their rules, otherwise existing local/remote `dev` then actual default; do not assume `main`/`master` or extend SiYuan's ban
-- If user instructions/rules/branch information cannot resolve the destination, ask before edits/commits/pushes. Edit only in the claimed checkout/branch, never reset/discard to switch. Recheck branch before every commit/push and actual remote/destination before pushing, not just upstream
-- **PRs:** Ordinary development uses task-branch heads, including forks, never shared baseline branches. Verify head before creation (GitHub cannot change it). PR/head-push permission does not authorize `dev` integration or PR merge
-- **Serial integration:** After review and required tests pass, re-fetch and reconcile destination changes, one authorized task at a time. Integrate task branches into local `dev` and rerun affected checks on the integrated result. For changes made directly on `dev`, no task-branch merge is needed; preserve unrelated local changes and verify that only authorized commits would be pushed. Prefer fast-forward; synchronize or integrate a task branch into the main checkout only when it is claimed and clean. Running development instances, kernels and watch builds do not block integration or require a shutdown. Coordinate any concurrent source edits or Git operations that would conflict. Preserve and reconcile conflicts, uncommitted or unpublished work before proceeding; never overwrite it to complete integration. A dedicated integration worktree may prepare the result but does not replace updating local `dev` in the main checkout. Push only as authorized; verify commit/remote/destination before normal push and verify local and remote results separately. On rejection fetch/reconcile/revalidate; report any pending local integration or authorized push. Never silently change destinations, force-push, rewrite published history or move tags. Merge commits need separate authorization
-- Preserve identity and required signing, never disable signing or replace credentials to bypass failures; re-sign rewritten commits and verify signatures before push
-- Commits follow recent style: English gitmoji + subject; for an existing related issue/PR append its full URL to the title (not body or `#NNN`), never fabricate URLs. PR titles describe final changes in English without emoji/gitmoji or copied commit URL suffixes
-- **Official releases:** Explicitly authorized releases follow [docs/RELEASE-VERIFICATION.zh-CN.md](docs/RELEASE-VERIFICATION.zh-CN.md) rather than ordinary task-worktree rules; read it first and reserve required worktrees without interrupting others. Fix the verified build `dev` SHA until release PR merge; stop/reconcile if it advances. Only authorized release integration permits `dev` head/`master` base, with merge commit (report prohibiting settings, do not substitute squash/rebase). Verify resulting `master` tree against package-build commit before tagging
-- **Release history:** Before further development merge released `master` back into `dev`, preserving both histories and verifying unchanged released code when no later code changes exist. Merge and explicit push authorization are required; no direct master commit/push, unrequested PR merge/tag/upload/publication is granted
+## External communication
+
+Use the user's language in chat. Make published messages stand alone with verified links and references.
 
 ### GitHub
-- Prefer GitHub CLI (including `gh api`) for GitHub operations, including issues, comments and security reports; use other APIs or the web only when `gh` cannot complete the operation
-- Issues for SiYuan-maintained dependencies used by SiYuan belong in `siyuan-note/siyuan`; identify dependency/cross-repo implementation, implement/test in the dependency repo and link commits/PRs back. No duplicate dependency issues or moving existing issues without explicit authorization
-- SiYuan issues: English title, Chinese body starting with Chinese title, task-specific prose without templates/form fields. Preserve relevant problem/reproduction/expected-vs-actual/evidence/approach/constraints/compatibility/alternatives/tradeoffs/acceptance/open questions; remove repetition, not decision/implementation context
-- Other repos: read/use appropriate `.github/ISSUE_TEMPLATE/` and PR templates, filling required sections; SiYuan exceptions do not apply. Confirm issue and PR acceptance/destinations separately (gopls issues: `golang/go`, not `golang/tools`); mirrors/disabled issues do not prove PR acceptance
-- Renaming an issue: place its replaced title first in the body, followed by a blank line, leaving the remaining body unchanged
-- Replies give proportionate conclusions/evidence/implementation/behavior/compatibility/unresolved details, only actual checks and supported conclusions, with material verification gaps. Omit routine logs/unrelated commands; invite testing/feedback after implementation. Chinese bodies get Chinese; others get body language plus Chinese
-- Published text stands alone: relative references require verified, unambiguous links on the same item. Edit to state corrected facts, not narrate corrections; verify remote existence/counts before referring to prior comments/edits/discussions or their number
-- Supported create/update payloads may include labels. Verify identity and requested title/body/state/base changes; labels alone are exempt: no application checks, label-only follow-ups or verified claims (GitHub may silently drop them without push access)
-- Non-ASCII GitHub writes on Windows/uncertain shell encoding require file-tool-created UTF-8 JSON at a unique OS-temp path, never inline shell/repo payloads. Use `gh api --method <method> "<endpoint>" --input "<absolute-json-path>"`; inspect response, read back via `gh api`, preferably compare parsed fields preserving non-ASCII/line breaks/meaningful edge whitespace/blank lines (CRLF may normalize to LF). Text `--jq` reads: one field/call, strip only final command newline. Retain payload until comparison passes, then remove payload/readback files and verify cleanup; ASCII-only requests are exempt
-- Prefer direct Node/Python capture of `gh` stdout decoded as UTF-8. PowerShell saves use `Out-File -Encoding utf8`; PS 5.1 defaults (`>`/`Out-File`) are UTF-16LE; handle the BOM in its UTF-8 output. Already-corrupted pipelines need direct capture, not output re-encoding
-- No write `--jq`: local processing can fail after a successful request. Verify fields in separate reads; check remote state before retrying failed writes to avoid duplicate effects
-- **Issue titles:** always English when requested, never start `Fix`. Bugs describe symptoms objectively; improvements prefer `Improve ...`, new capabilities `Support ...`; infer unclear type from content. These wording rules do not authorize labels
 
-### LD246 and response language
-- Use `User-Agent: SiYuan-Coding-Agent` for `ld246.com`. Details: `GET https://ld246.com/api/v2/article/{articleId}?p=1` (`data.article`; `p` paginates replies). Markdown: `GET https://ld246.com/article/raw/{articleId}`
-- Reply: `POST https://ld246.com/api/v2/comment` with JSON `articleId`, `commentContent`, optionally `commentOriginalCommentId` when replying to an existing comment. Update own reply: `PUT https://ld246.com/api/v2/comment/{commentId}` with `commentContent`; use `commentContentType: "markdown"` for Markdown, omit `commentVisible` to preserve visibility. Read back and verify updates
-- Authenticate with `Authorization: token <LD_TOKEN>` from environment (Windows: process, user, machine scopes in order); never expose token or rely on UA exemptions. Check HTTP status and JSON `code` (`0` success); report missing credentials/auth errors
-- Match the user's language; do not mix languages mid-sentence except proper nouns/identifiers
-
-## 7. Toolchain and repository reference
-
-- Versions: Go in `kernel/go.mod`; Node/pnpm in `.github/workflows/cd.yml` and `app/package.json` (`packageManager`); product also in `kernel/util/working.go`
-- Architecture: Go `kernel/` + TypeScript/Electron/web `app/`; `app/appearance/` holds themes/icons/i18n, `app/stage/` served builds, `app/changelogs/` version Markdown, `.github/` contribution/security/templates/CI, `scripts/` packaging/changelog/language checks
-- Kernel entry: `main.go` (`!mobile`) delegates to `cli/cmd/`; `mobile/` and `harmony/` supply `mobile` gomobile bindings. `model/` holds domain operations, `treenode/` Lute AST + `blocktree.db`, `av/` attribute views, `sql/` SQLite/FTS/queues, `filesys/` locked `.sy` IO, `server/serve.go` serving/middleware/protocols, `api/router.go::ServeAPI` HTTP routes, `conf/` settings, `util/` runtime helpers
-- Frontend: `app/src/index.ts` boots the SPA, `window/` detached windows, `protyle/` the editor (`render/`, `render/av/`); `util/fetch.ts` kernel calls, `layout/Model.ts` WebSocket, `constants.ts` shared constants. Four webpack configs emit `app/stage/build/{app,desktop,mobile,export}/`, chosen by kernel User-Agent; `export` is the `Protyle` rendering library (`protyle/method.ts`), loaded by `protyle/export/index.ts` for PDF preview/HTML export
-- Related repos: native `siyuan-{android,ios,harmony}` follow their READMEs; independent TypeScript `siyuan-chrome` uses only the HTTP API in `docs/API.md`; `siyuan-testing` follows its `AGENTS.md` and uses only the `SiYuan Testing` notebook
-- `petal` holds Plugin API declarations, not a Go dependency. Verify `lute` (Markdown/Kramdown/`.sy`, source of `lute.min.js`) at its actual checkout, normally `$GOPATH/src/github.com/88250/lute`, not a sibling. Kernel Go dependencies are in `kernel/go.mod`: e.g. `dejavu` snapshots/sync, `riff` flashcards, utility/format libraries and maintainer forks `go-sqlite3`/`pdfcpu` whose permanent replacements must remain. Repos generally use `siyuan-note/*`; lute/gulu/forks use `88250/*`
-
-**Cross-repo rules:**
-- Verify every related checkout's path/identity/branch/baseline/changes under its rules; no automatic repo creation/download authority. If unavailable, complete independent work and report precise sync/verification blockers, not full synchronization
-- Test local Go dependencies with temporary `kernel/go.mod` replacements; **never commit them**. Rebuild `lute.min.js` in `lute` with GopherJS, then copy to `app/stage/protyle/js/lute/`
-- Changes to `app/src/types/` or other plugin-public TS declarations/constants require same-task Petal synchronization; every Petal change adds a concise current-unreleased `petal/CHANGELOG.md` entry before committing
-- `petal/README.md`: title + `plugin-sample` link only, no feature/API descriptions/examples. API behavior/constraints/lifecycle go in maintained declarations; executable examples in actual `plugin-sample` code
+- Security reviews and vulnerability reports must follow the scope, exclusions, exceptions, and disclosure process in the [security policy](.github/SECURITY.md).
+- Verify issue and PR destinations independently. Follow other repositories' own templates. Fork contributors use the [issue forms](.github/ISSUE_TEMPLATE), choosing Feature Request for documentation or workflow suggestions.
+- File issues for SiYuan-maintained dependencies in `siyuan-note/siyuan`. Implement and test changes in the dependency repository and link commits or PRs back. Obtain authorization before moving an issue.
+- Use plain English issue and PR titles. State bug symptoms objectively. Describe the final change in PR titles. Prefer `Improve ...` for improvements and `Support ...` for new capabilities.
+- For SiYuan maintainer issues, write a Chinese body starting with a Chinese title. Cover the problem, evidence, compatibility decisions and acceptance criteria. When renaming an issue, prepend its old title and a blank line to the body.
+- Reply in Chinese and the discussion language if different. Put English first in English–Chinese replies. Include relevant conclusions and evidence.
+- Apply authorized labels where supported.

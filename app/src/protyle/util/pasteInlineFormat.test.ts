@@ -5,7 +5,7 @@ import {tmpdir} from "node:os";
 import * as path from "node:path";
 import {test} from "node:test";
 import {promisify} from "node:util";
-import {createSourceFile, isClassDeclaration, isVariableStatement, ModuleKind, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, getNameOfDeclaration, isClassDeclaration, isVariableStatement, ModuleKind, ScriptTarget, transpileModule} from "../../testSupport/typescript.mjs";
 
 // 执行实际粘贴、格式处理和输入方法，检查引用与行内格式在事务快照和重新解析后保持一致。
 const browserCases = async (sources: Record<string, string>, snippets: Record<string, string>) => {
@@ -55,6 +55,8 @@ const browserCases = async (sources: Record<string, string>, snippets: Record<st
             protyle.transactions.push({doOperations, undoOperations}),
         cleanListMindmapHTML: (html: string) => html, cleanHeadingNumberHTML: (html: string) => html,
         cleanTableCellRichHTML: (html: string) => html, cleanBlockSelectionModeHTML: (html: string) => html,
+        restoreFlashcardV2Badges: () => {},
+        renderImageActions: () => {},
     };
     const evaluate = (source: string, names: string[]) => new Function(...Object.keys(deps), source +
         `\nreturn {${names.join(",")}};`)(...Object.values(deps));
@@ -350,17 +352,48 @@ const browserCases = async (sources: Record<string, string>, snippets: Record<st
         check.equal(fixture.editor.querySelector('[data-type~="block-ref"]'), null);
         fixture.editor.remove();
     }
+    const reportedURL = "https://www.baidu.com/s?wd=_version_";
+    for (const {text, autoLink, href} of [
+        {text: reportedURL, autoLink: true, href: reportedURL},
+        {text: "http://example.com/path__", autoLink: true, href: "http://example.com/path__"},
+        {text: "https://example.com?first=1&copy;_", autoLink: true, href: "https://example.com?first=1&copy;_"},
+        {text: "https://example.com#part_", autoLink: true, href: "https://example.com#part_"},
+        {text: reportedURL.replace(/_$/, "%5F"), autoLink: true, href: reportedURL.replace(/_$/, "%5F")},
+        {text: reportedURL, autoLink: false, href: null},
+        {text: `See ${reportedURL}`, autoLink: true, href: reportedURL.slice(0, -1)},
+        {text: `    ${reportedURL}`, autoLink: true, href: null},
+    ]) {
+        const fixture = setup("Paste here");
+        const range = document.createRange();
+        range.selectNodeContents(fixture.editable);
+        range.collapse(false);
+        deps.focusByRange(range);
+        window.siyuan.config.editor.pasteURLAutoConvert = autoLink;
+        inserted = [];
+        await paste(fixture.protyle as unknown as IProtyle, {target: fixture.editable, textHTML: "", textPlain: text});
+        check.equal(inserted.length, 1, text);
+        const result = document.createElement("template");
+        for (const html of [inserted[0], lute.SpinBlockDOM(inserted[0])]) {
+            result.innerHTML = html;
+            const link = result.content.querySelector('[data-type~="a"]');
+            check.equal(link?.getAttribute("data-href") ?? null, href, text);
+            if (href === text) {
+                check.equal(link.textContent, decodeURIComponent(text));
+            }
+        }
+        fixture.editor.remove();
+    }
     mobileToolbar.remove();
     return "paste-inline-format-ok";
 };
 
-test("block references and inline formatting survive repeated toggles, paste order, input and transaction serialization", {timeout: 45000}, async () => {
+test("inline formatting, block references and pasted links survive editing and serialization", {timeout: 45000}, async () => {
     const compile = (source: string) => transpileModule(source, {
         compilerOptions: {target: ScriptTarget.ES2021, module: ModuleKind.CommonJS},
     }).outputText;
     const read = (name: string) => readFileSync(path.join(__dirname, "../..", name + ".ts"), "utf8");
     const extract = (file: string, names: string[]) => {
-        const parsed = createSourceFile(file, read(file), ScriptTarget.Latest, true);
+        const parsed = createSourceFile(file, read(file));
         return compile(names.map(name => {
             const declaration = parsed.statements.filter(isVariableStatement).flatMap(statement =>
                 Array.from(statement.declarationList.declarations)).find(item => item.name.getText(parsed) === name);
@@ -368,14 +401,15 @@ test("block references and inline formatting survive repeated toggles, paste ord
             return `const ${name} = ${declaration.initializer.getText(parsed)};`;
         }).join("\n"));
     };
-    const parsed = createSourceFile("toolbar", read("protyle/toolbar/index"), ScriptTarget.Latest, true);
+    const parsed = createSourceFile("toolbar", read("protyle/toolbar/index"));
     const toolbar = parsed.statements.find(isClassDeclaration);
     const methods = ["setInlineMark", "setInlineMarkInBlock", "getCurrentType", "getCurrentToolbarType", "mergeNode"].map(name =>
-        toolbar.members.find(member => member.name?.getText(parsed) === name).getText(parsed)).join("\n");
+        toolbar.members.find(member => getNameOfDeclaration(member)?.getText(parsed) === name).getText(parsed)).join("\n");
     const sources = Object.fromEntries(["protyle/wysiwyg/compositionInput", "protyle/wysiwyg/blockSelection", "protyle/util/longTextWrap",
         "protyle/util/inlineElementBoundary", "protyle/util/inlineElementMarker", "protyle/toolbar/inlineRangeBoundary",
         "protyle/toolbar/inlineFormat", "protyle/toolbar/fontFamilyCore", "protyle/toolbar/inlineDirectionStyle",
-        "protyle/util/hasClosest", "protyle/util/paste", "protyle/util/pasteSource", "protyle/util/normalizeText"].map(name => [name, compile(read(name))]));
+        "protyle/util/hasClosest", "protyle/util/paste", "protyle/util/pasteSource", "protyle/util/normalizeText",
+        "protyle/util/queryEmbedClipboard", "protyle/util/mathPaste", "util/escape"].map(name => [name, compile(read(name))]));
     const snippets = {
         selection: extract("protyle/util/selection", ["selectAll"]) +
             extract("protyle/util/selectionOffsets", ["selectIsEditor", "getSelectionOffset"]),
@@ -386,7 +420,8 @@ test("block references and inline formatting survive repeated toggles, paste ord
             extract("protyle/toolbar/util", ["mergeSameInlineElement"]) + extract("util/functions", ["isArrayEqual"]),
         transaction: extract("protyle/wysiwyg/transaction", ["updateTransaction"]),
         ref: extract("util/functions", ["isDynamicRef"]),
-        input: extract("protyle/wysiwyg/input", ["inputBlock", "normalizeInlineFontFamilyStyles", "updateInput", "updateGutterAfterInput"]),
+        input: extract("protyle/wysiwyg/input", ["inputBlock", "normalizeInlineFontFamilyStyles", "splitFormatAtListMarker",
+            "updateInput", "updateGutterAfterInput"]),
     };
     const source = `const __name = value => value; (${browserCases.toString()})(${JSON.stringify(sources)}, ${JSON.stringify(snippets)})`;
     const temporary = mkdtempSync(path.join(tmpdir(), "siyuan-paste-inline-format-"));

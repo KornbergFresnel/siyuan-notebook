@@ -6,7 +6,7 @@
 		"id": "20230808120348-lgcp9zm",
 		"title": "数据备份",
 		"type": "doc",
-		"updated": "20260914101605"
+		"updated": "20261217152626"
 	},
 	"Children": [
 		{
@@ -15,7 +15,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20230808120348-jzidvij",
-				"updated": "20260614144934"
+				"updated": "20261211132203"
 			},
 			"Children": [
 				{
@@ -29,23 +29,23 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20230808120348-t1mk2y9",
-				"updated": "20260614144934"
+				"updated": "20261211132203"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "数据备份指的是将"
+					"Data": "想为某个时间点留一份备用副本，可以把当时的数据"
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "block-ref",
 					"TextMarkBlockRefID": "20220615112531-5yos96d",
 					"TextMarkBlockRefSubtype": "s",
-					"TextMarkTextContent": "数据快照"
+					"TextMarkTextContent": "快照"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "上传到云端，用于灾难恢复。与数据同步不同：同步的目的是保持多设备数据一致，备份是手动上传快照存档以备不时之需。"
+					"Data": "上传到云端。需要找回时，再把快照下载到设备上。"
 				}
 			]
 		},
@@ -55,12 +55,12 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20230808120348-zi8ct0p",
-				"updated": "20260914101605"
+				"updated": "20261217152626"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "使用方式"
+					"Data": "备份到云端"
 				}
 			]
 		},
@@ -72,7 +72,7 @@
 			},
 			"Properties": {
 				"id": "20230808120348-645onmt",
-				"updated": "20260914101605"
+				"updated": "20261201173223"
 			},
 			"Children": [
 				{
@@ -86,7 +86,7 @@
 					},
 					"Properties": {
 						"id": "20230808120348-mq3qxqd",
-						"updated": "20220708100929"
+						"updated": "20261128142011"
 					},
 					"Children": [
 						{
@@ -94,19 +94,19 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20230808120348-ktnbdwv",
-								"updated": "20220708100937"
+								"updated": "20261128142011"
 							},
 							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "首次备份前，先"
+								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "block-ref",
 									"TextMarkBlockRefID": "20220615113758-i2279ot",
 									"TextMarkBlockRefSubtype": "s",
 									"TextMarkTextContent": "初始化数据仓库密钥"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "后如果一切正常就已经配置好备份了"
 								}
 							]
 						}
@@ -136,7 +136,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "打开 "
+									"Data": "在 "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -154,7 +154,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "，在本地栏找到需要备份的快照，点击该条目的 "
+									"Data": " 的本地列表里找到要备份的快照，选择 "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -163,7 +163,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": " 并填写标记"
+									"Data": "，填入便于辨认的名称"
 								}
 							]
 						}
@@ -202,7 +202,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "，在本地栏找到需要上传的标记快照，点击 "
+									"Data": "，在本地列表中找到刚标记的快照，选择 "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -237,7 +237,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "上传完成后，在云端栏查看备份的标记快照；窄窗口和移动端通过 "
+									"Data": "上传完成后，在云端列表中确认快照已出现。手机和较窄的窗口中，可用 "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -246,7 +246,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "、"
+									"Data": " 和 "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -255,47 +255,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": " 切换两端列表"
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20230808120348-ag2s56w",
-					"Type": "NodeListItem",
-					"ListData": {
-						"Typ": 1,
-						"Delimiter": 46,
-						"Marker": "NS4=",
-						"Num": 5
-					},
-					"Properties": {
-						"id": "20230808120348-ag2s56w"
-					},
-					"Children": [
-						{
-							"ID": "20230808120348-tbzcgy7",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20230808120348-tbzcgy7",
-								"updated": "20220708101644"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "云端备份的快照下载到本地后可以通过"
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "block-ref",
-									"TextMarkBlockRefID": "20220615115212-kjebrv4",
-									"TextMarkBlockRefSubtype": "s",
-									"TextMarkTextContent": "回滚数据快照"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "恢复数据"
+									"Data": " 切换列表"
 								}
 							]
 						}
@@ -308,12 +268,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20260914101605-mzqjppz",
-				"updated": "20260914101605"
+				"updated": "20261217152626"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "需要删除部分备份标记时，参见 "
+					"Data": "如需一次删除多个备份标记，请参阅"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -325,20 +285,6 @@
 				{
 					"Type": "NodeText",
 					"Data": "。"
-				}
-			]
-		},
-		{
-			"ID": "20230808120348-5qkf6po",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20230808120348-5qkf6po",
-				"updated": "20220708101922"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "另外："
 				}
 			]
 		},
@@ -409,6 +355,96 @@
 							]
 						}
 					]
+				}
+			]
+		},
+		{
+			"ID": "20230808120348-ag2s56w",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20230808120348-ag2s56w",
+				"updated": "20261217152626"
+			},
+			"HeadingLevel": 2,
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "从云端取回备份"
+				}
+			]
+		},
+		{
+			"ID": "20261201173223-8yzp9qm",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261201173223-8yzp9qm",
+				"updated": "20261201173223"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "在 "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "数据历史"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "数据快照"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "标记快照"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " 的云端列表中找到要恢复的快照，选择 "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "下载"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "。下载后，先在本地列表中打开快照，核对内容。"
+				}
+			]
+		},
+		{
+			"ID": "20230808120348-tbzcgy7",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20230808120348-tbzcgy7",
+				"updated": "20261217152626"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "下载不会改动当前笔记。执行"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20220615115212-kjebrv4",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "回滚数据快照"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "才会用快照替换现有数据，请先另存要保留的内容。要恢复已删除的加密笔记本，还需备好对应的主密码、笔记本密钥备份和全局密钥备份。"
 				}
 			]
 		},

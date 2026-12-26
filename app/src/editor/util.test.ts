@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 import * as path from "node:path";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {ModuleKind, ScriptTarget, transpileModule} from "typescript";
+import {ModuleKind, ScriptTarget, transpileModule} from "../testSupport/typescript.mjs";
 import * as escape from "../util/escape";
 import * as mergePathSegments from "../util/mergePathSegments";
 
@@ -52,4 +52,14 @@ test("opening assets externally resolves them without URL fragments", () => {
             assert.equal((request?.args[1] as {path: string}).path, expected, `${url} ${type}`);
         }
     }
+});
+
+test("local file actions ignore network file links", () => {
+    const {openBy, calls} = loadOpenBy();
+    for (const url of ["file://example.invalid/attachment.txt", "file:////example.invalid/share/attachment.txt",
+        "\\\\example.invalid\\share\\attachment.txt"]) {
+        openBy(url, "app");
+        openBy(url, "folder");
+    }
+    assert.ok(!calls.some(call => call.name === "fetchPost" || call.name === "send"));
 });

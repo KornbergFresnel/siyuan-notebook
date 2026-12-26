@@ -6,7 +6,7 @@
 		"id": "20261122113000-9thjz6g",
 		"title": "Параметры ядра",
 		"type": "doc",
-		"updated": "20261122113000"
+		"updated": "20261219111244"
 	},
 	"Children": [
 		{
@@ -15,7 +15,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-m8tsbpu",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -40,7 +40,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-nv5qn1n",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -50,7 +50,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " Через "
+					"Data": " — параметр "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -59,7 +59,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " задаётся рабочее пространство. Если не указано, последовательно используются переменная окружения "
+					"Data": " задаёт рабочее пространство. Если оно не указано, последовательно используются переменная окружения "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -95,7 +95,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。"
+					"Data": ". "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -115,7 +115,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。"
+					"Data": "."
 				}
 			]
 		},
@@ -192,7 +192,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-ty0hm61",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -217,15 +217,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-iq8ddbm",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "При использовании ",
-					"Properties": {
-						"id": ""
-					}
+					"Data": "Параметр "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -237,10 +234,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " при указании переводит ядро в режим только для чтения; все операции записи будут запрещены.",
-					"Properties": {
-						"id": ""
-					}
+					"Data": " запускает ядро в режиме чтения."
 				}
 			]
 		},
@@ -340,7 +334,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-acm6imh",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -365,15 +359,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-xyyyli9",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "При использовании ",
-					"Properties": {
-						"id": ""
-					}
+					"Data": "При "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -385,10 +376,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " включает обслуживание по протоколам https и wss.",
-					"Properties": {
-						"id": ""
-					}
+					"Data": " ядро использует протоколы HTTPS и WSS."
 				}
 			]
 		},
@@ -398,7 +386,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-ubwnb4q",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -423,12 +411,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-k1epz7f",
-				"updated": "20261122113000"
+				"updated": "20261219111244"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "При использовании "
+					"Data": "Параметр "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -446,7 +434,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​. Доступные на данный момент значения:"
+					"Data": "​. Доступные на данный момент значения: "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -455,7 +443,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -464,7 +452,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -473,7 +461,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -482,7 +470,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -491,7 +479,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -500,7 +488,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -509,7 +497,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -518,7 +506,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -527,7 +515,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -536,7 +524,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -545,7 +533,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -554,7 +542,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -563,7 +551,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -572,7 +560,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -581,7 +569,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -590,7 +578,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -599,7 +587,16 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "sv"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -608,7 +605,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -617,7 +614,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -626,7 +623,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
+					"Data": "​, "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -644,7 +641,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​。"
+					"Data": "​."
 				}
 			]
 		},
@@ -654,7 +651,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20261122113000-8mozgne",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -669,12 +666,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-qi5plsc",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "При использовании "
+					"Data": "Для разработки укажите "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -683,7 +680,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " запускает приложение в режиме разработки, а использование "
+					"Data": ", для обычной работы — "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -692,7 +689,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " запускает его в производственном режиме; по умолчанию "
+					"Data": ". По умолчанию используется "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -701,7 +698,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。"
+					"Data": "."
 				}
 			]
 		},
@@ -715,7 +712,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Основное отличие режима разработки от производственного режима: в режиме разработки в качестве папки оформления используется "
+					"Data": "Встроенные ресурсы оформления загружаются из "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -724,7 +721,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": ", а в производственном режиме — "
+					"Data": " в режиме разработки и из "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -733,7 +730,25 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": ". В этой папке оформления хранятся встроенные ресурсы; сторонние темы и наборы значков всегда используют каталоги рабочее пространство/data/themes/ и рабочее пространство/data/icons/ независимо от режима работы."
+					"Data": " в рабочем режиме. В обоих случаях сторонние темы и значки хранятся в папках "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "data/themes/"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " и "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "data/icons/"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " рабочего пространства."
 				}
 			]
 		},

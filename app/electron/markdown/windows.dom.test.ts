@@ -19,11 +19,12 @@ const compile = async (config: Configuration): Promise<void> => {
 };
 
 const runElectron = async options => {
-    const {app, BrowserWindow, ipcMain, protocol, nativeTheme} = require("electron");
+    const {app, BrowserWindow, ipcMain, protocol, nativeTheme, screen} = require("electron");
     const fs = require("node:fs/promises");
     const assert = require("node:assert/strict");
     const {createMarkdownWindows, registerMarkdownSchemes} = require(options.manager);
     const {isDevToolsShortcut, toggleDevTools} = require(options.devTools);
+    const {createWindowGeometryStore} = require(options.geometry);
     const {once} = require("node:events");
     const {windowControls} = require(options.windowControlsStub);
     registerMarkdownSchemes(protocol);
@@ -46,6 +47,7 @@ const runElectron = async options => {
     try {
         const manager = createMarkdownWindows({app, BrowserWindow: HiddenWindow, ipcMain, nativeTheme,
             rootDirectory: options.root, configDirectory: options.config, windowControls,
+            createWindowState: file => createWindowGeometryStore(file, screen, console.error),
             devTools: {isShortcut: isDevToolsShortcut, toggle: toggleDevTools},
             dialog: {showMessageBox: async () => ({response: 0})}, shell: {openExternal: async () => { throw new Error("Unexpected link"); }}});
         window = await manager.open(options.document);
@@ -55,6 +57,15 @@ const runElectron = async options => {
                 if (document.querySelector('#markdownEditor[aria-busy="false"] .vditor-ir') &&
                     document.getElementById('vditorContentTheme')?.sheet) return resolve();
                 if (Date.now() > deadline) return reject(new Error('Editor did not initialize: '+document.body.innerText));
+                setTimeout(check, 25);
+            }; check();
+        })`);
+        await window.webContents.executeJavaScript(`new Promise((resolve, reject) => {
+            const deadline = Date.now() + 10000;
+            const check = () => {
+                const previews = document.querySelectorAll("#markdownEditor .markdown-diagram");
+                if (previews.length === 2) return resolve();
+                if (Date.now() > deadline) return reject(new Error("Native offline diagram previews: " + previews.length));
                 setTimeout(check, 25);
             }; check();
         })`);
@@ -258,6 +269,12 @@ const runElectron = async options => {
         assert.ok(imageRequests.length > 0);
         assert.ok(imageRequests.every(request => request.path === "/badge.svg" && request.referrer === undefined));
         const path = require("node:path");
+        const area = screen.getPrimaryDisplay().workArea;
+        window.setBounds({x: area.x + 30, y: area.y + 40, width: 820, height: 560});
+        const bounds = window.getNormalBounds();
+        const closed = once(window, "closed", {signal: AbortSignal.timeout(10000)});
+        window.close();
+        await closed;
         const resourceDocument = path.join(path.dirname(options.document), "resources.md");
         const image = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=", "base64");
         for (const directory of ["first", "second", "third"]) {
@@ -267,6 +284,7 @@ const runElectron = async options => {
         const resourceContent = "# Local images\n\n![first](first/image.png)\n\n![second](second/image.png)\n";
         await fs.writeFile(resourceDocument, resourceContent);
         window = await manager.open(resourceDocument);
+        assert.deepEqual(window.getNormalBounds(), bounds);
         const waitForResources = () => window.webContents.executeJavaScript(`new Promise((resolve,reject) => {
             const deadline=Date.now()+10000;
             const check=()=>{
@@ -318,7 +336,7 @@ const runElectron = async options => {
 
 test("the production sandboxed page highlights code and preserves save, switch and resource isolation", {
     skip: process.platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY,
-    timeout: 90000,
+    timeout: 165000,
 }, async () => {
     const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "siyuan-markdown-sandbox-"));
     const root = path.join(temporary, "app");
@@ -338,6 +356,7 @@ test("the production sandboxed page highlights code and preserves save, switch a
         await compile({...electronConfig, context: path.resolve(__dirname, "../.."), entry: {
             windows: {import: path.join(__dirname, "windows.ts"), library: {type: "commonjs2"}},
             devTools: {import: path.join(__dirname, "../window/devToolsDock.ts"), library: {type: "commonjs2"}},
+            geometry: {import: path.join(__dirname, "../window/windowGeometry.ts"), library: {type: "commonjs2"}},
             preload: path.join(__dirname, "preload.ts"),
         }, output: {...electronConfig.output, path: runtime}});
         fs.copyFileSync(path.join(__dirname, "replaceFile.ps1"), path.join(runtime, "replaceFile.ps1"));
@@ -345,17 +364,18 @@ test("the production sandboxed page highlights code and preserves save, switch a
         fs.mkdirSync(documents);
         const document = path.join(documents, "A.md");
         const secondDocument = path.join(documents, "B.md");
-        const initialContent = "# Original document\n\n```js\ndocument.body.insertAdjacentHTML('afterbegin', ``);\n```\n";
+        const initialContent = "# Original document\n\n```js\ndocument.body.insertAdjacentHTML('afterbegin', ``);\n```\n" +
+            "\n```mermaid\nflowchart TD\nA --> B\n```\n\n```graphviz\ndigraph { A -> B }\n```\n";
         fs.writeFileSync(document, initialContent);
         fs.writeFileSync(secondDocument, "# Second document\n");
         const script = path.join(temporary, "run.cjs");
         fs.writeFileSync(script, `const __name = value => value;\n(${runElectron.toString()})(${JSON.stringify({root, document, secondDocument, initialContent,
-    manager: path.join(runtime, "windows.js"), devTools: path.join(runtime, "devTools.js"),
+    manager: path.join(runtime, "windows.js"), devTools: path.join(runtime, "devTools.js"), geometry: path.join(runtime, "geometry.js"),
     windowControlsStub: path.join(__dirname, "../fixtures/windowControlsStub.cjs"),
     profile: path.join(temporary, "profile"), config: path.join(temporary, "config")})});`);
         const env = {...process.env};
         delete env.ELECTRON_RUN_AS_NODE;
-        const result = await promisify(execFile)(require("electron"), [script], {env, windowsHide: true, timeout: 40000});
+        const result = await promisify(execFile)(require("electron"), [script], {env, windowsHide: true, timeout: 110000});
         assert.match(result.stdout, /Sandboxed Markdown page and real host passed/);
     } finally {
         assert.equal(path.dirname(path.resolve(temporary)), path.resolve(os.tmpdir()));

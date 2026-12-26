@@ -102,16 +102,7 @@
 
   kbd,
   span[data-type~="kbd"] {
-    padding: 2px 4px;
-    font: 75% var(--b3-font-family-kbd);
-    font-variant-emoji: text;
-    line-height: 1;
-    color: var(--b3-theme-on-surface);
-    vertical-align: middle;
-    background-color: var(--b3-theme-surface);
-    border: solid 1px var(--b3-theme-surface-lighter);
-    border-radius: var(--b3-border-radius);
-    box-shadow: inset 0 -1px 0 var(--b3-theme-surface-lighter);
+    @extend .fn__kbd;
   }
 
   u {
@@ -149,7 +140,7 @@
   .bq {
     &::before {
       content: '';
-      background-color: var(--b3-theme-surface-lighter);
+      background-color: var(--b3-bq-border-color, var(--b3-theme-surface-lighter));
       width: .25em;
       border-radius: var(--b3-border-radius);
       position: absolute;
@@ -189,7 +180,7 @@
       background-color: var(--b3-callout-note);
     }
 
-    .callout-info {
+    > .callout-info {
       color: var(--b3-callout-note);
     }
 
@@ -213,7 +204,7 @@
         background-color: var(--b3-callout-warning);
       }
 
-      .callout-info {
+      > .callout-info {
         color: var(--b3-callout-warning);
       }
     }
@@ -223,7 +214,7 @@
         background-color: var(--b3-callout-tip);
       }
 
-      .callout-info {
+      > .callout-info {
         color: var(--b3-callout-tip);
       }
     }
@@ -233,7 +224,7 @@
         background-color: var(--b3-callout-important);
       }
 
-      .callout-info {
+      > .callout-info {
         color: var(--b3-callout-important);
       }
     }
@@ -243,7 +234,7 @@
         background-color: var(--b3-callout-caution);
       }
 
-      .callout-info {
+      > .callout-info {
         color: var(--b3-callout-caution);
       }
     }
@@ -535,6 +526,13 @@
       .protyle-icon {
         opacity: 0;
         transition: var(--b3-transition);
+        background-color: var(--b3-theme-surface);
+        color: var(--b3-theme-on-surface);
+
+        &:hover {
+          background-color: var(--b3-theme-background-light);
+          color: var(--b3-theme-on-background);
+        }
       }
     }
 
@@ -629,6 +627,10 @@
   [data-subtype="plantuml"],
   [data-subtype="abc"] {
     text-align: center;
+  }
+
+  [data-subtype="mermaid"] [data-mermaid-link] {
+    cursor: pointer;
   }
 
   [data-subtype="mermaid"] {
@@ -740,6 +742,13 @@
         }
       }
     }
+
+    .protyle-image-title--above ~ .protyle-icons,
+    .protyle-image-title--above ~ .img__net {
+      // 绝对定位控件从标题之后的正常流位置对齐图片上缘。
+      top: auto;
+      margin-top: 4px;
+    }
   }
 
   .iframe {
@@ -762,6 +771,34 @@
 .b3-typography .table table {
   display: inline-table;
   vertical-align: top;
+}
+
+.table[custom-sy-table-fit-width="true"] > div:first-child > table {
+  &:not([data-sy-table-virtual-id]) {
+    width: 100%;
+
+    // 适应模式只覆盖布局，内联列宽仍作为关闭模式后的手动列宽保存。
+    > colgroup > col {
+      /* stylelint-disable-next-line declaration-no-important -- 适应模式覆盖已保存的内联列宽。 */
+      width: auto !important;
+    }
+  }
+
+  > colgroup > col {
+    /* stylelint-disable-next-line declaration-no-important -- 适应模式使用统一的最小列宽。 */
+    min-width: max(60px, 4em) !important;
+  }
+
+  > thead > tr > th,
+  > thead > tr > td,
+  > tbody > tr > th,
+  > tbody > tr > td,
+  > tfoot > tr > th,
+  > tfoot > tr > td {
+    /* stylelint-disable-next-line declaration-no-important -- 粘贴的单元格可能另有内联宽度。 */
+    width: auto !important;
+    overflow-wrap: anywhere;
+  }
 }
 
 .b3-typography {

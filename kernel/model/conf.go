@@ -38,44 +38,46 @@ var Conf *AppConf
 
 // AppConf 维护应用元数据，保存在 ~/.siyuan/conf.json。
 type AppConf struct {
-	LogLevel       string                       `json:"logLevel"`       // 日志级别：off, trace, debug, info, warn, error, fatal
-	Appearance     ConfSection[conf.Appearance] `json:"appearance"`     // 外观
-	Langs          []*conf.Lang                 `json:"langs"`          // 界面语言列表
-	Lang           string                       `json:"lang"`           // 选择的界面语言，同 Appearance.Lang
-	FileTree       ConfSection[conf.FileTree]   `json:"fileTree"`       // 文档面板
-	Tag            ConfSection[conf.Tag]        `json:"tag"`            // 标签面板
-	Editor         ConfSection[conf.Editor]     `json:"editor"`         // 编辑器配置
-	Export         ConfSection[conf.Export]     `json:"export"`         // 导出配置
-	Graph          ConfSection[conf.Graph]      `json:"graph"`          // 关系图配置
-	UILayout       ConfSection[conf.UILayout]   `json:"uiLayout"`       // 界面布局，通过 SetUILayout 更新
-	UserData       string                       `json:"userData"`       // 社区用户信息，对 User 加密存储
-	User           *conf.User                   `json:"-"`              // 社区用户内存结构，不持久化。不要直接使用，使用 GetUser() 和 SetUser() 方法
-	ReadOnly       bool                         `json:"readonly"`       // 是否是以只读模式运行
-	ServerAddrs    []string                     `json:"serverAddrs"`    // 本地服务器地址列表
-	AccessAuthCode string                       `json:"accessAuthCode"` // 锁屏密码
-	OIDC           *conf.OIDC                   `json:"oidc"`           // OpenID Connect 登录
-	System         ConfSection[conf.System]     `json:"system"`         // 系统配置
-	Keymap         ConfSection[conf.Keymap]     `json:"keymap"`         // 快捷键配置
-	Sync           ConfSection[conf.Sync]       `json:"sync"`           // 同步配置
-	Search         ConfSection[conf.Search]     `json:"search"`         // 搜索配置
-	Flashcard      ConfSection[conf.Flashcard]  `json:"flashcard"`      // 闪卡配置
-	AI             ConfSection[conf.AI]         `json:"ai"`             // 人工智能配置
-	OCR            ConfSection[conf.OCR]        `json:"ocr"`            // 本地图片文字识别
-	Secrets        ConfSection[conf.Secrets]    `json:"secrets"`        // 全局密钥库
-	Variables      ConfSection[conf.Variables]  `json:"variables"`      // 全局变量库
-	Bazaar         ConfSection[conf.Bazaar]     `json:"bazaar"`         // 集市配置
-	Stat           ConfSection[conf.Stat]       `json:"stat"`           // 统计
-	Api            ConfSection[conf.API]        `json:"api"`            // API
-	Repo           ConfSection[conf.Repo]       `json:"repo"`           // 数据仓库
-	NotebookCrypto *conf.NotebookCrypto         `json:"notebookCrypto"` // 加密笔记本密钥管理
-	Publish        ConfSection[conf.Publish]    `json:"publish"`        // 发布服务
-	Onboarding     ConfSection[conf.Onboarding] `json:"onboarding"`     // 首次使用引导
-	ShowChangelog  bool                         `json:"showChangelog"`  // 是否显示版本更新日志
-	CloudRegion    int                          `json:"cloudRegion"`    // 云端区域，0：中国大陆，1：北美
-	Snippet        ConfSection[conf.Snpt]       `json:"snippet"`        // 代码片段
-	DataIndexState int                          `json:"dataIndexState"` // 数据索引状态，0：已索引，1：未索引
-	CookieKey      string                       `json:"cookieKey"`      // 用于加密 Cookie 的密钥
-	ConfVersion    int                          `json:"confVersion"`    // 配置格式版本，用于判定需要执行的迁移
+	LogLevel            string                       `json:"logLevel"`   // 日志级别：off, trace, debug, info, warn, error, fatal
+	Appearance          ConfSection[conf.Appearance] `json:"appearance"` // 外观
+	Langs               []*conf.Lang                 `json:"langs"`      // 界面语言列表
+	Lang                string                       `json:"lang"`       // 选择的界面语言，同 Appearance.Lang
+	FileTree            ConfSection[conf.FileTree]   `json:"fileTree"`   // 文档面板
+	Tag                 ConfSection[conf.Tag]        `json:"tag"`        // 标签面板
+	Editor              ConfSection[conf.Editor]     `json:"editor"`     // 编辑器配置
+	Export              ConfSection[conf.Export]     `json:"export"`     // 导出配置
+	Graph               ConfSection[conf.Graph]      `json:"graph"`      // 关系图配置
+	UILayout            ConfSection[conf.UILayout]   `json:"uiLayout"`   // 界面布局，通过 SetUILayout 更新
+	UserData            string                       `json:"userData"`   // 社区用户信息，对 User 加密存储
+	User                *conf.User                   `json:"-"`          // 社区用户内存结构，不持久化。不要直接使用，使用 GetUser() 和 SetUser() 方法
+	builtinAIUserRegion int
+	builtinAIUserEpoch  uint64
+	ReadOnly            bool                         `json:"readonly"`       // 是否是以只读模式运行
+	ServerAddrs         []string                     `json:"serverAddrs"`    // 本地服务器地址列表
+	AccessAuthCode      string                       `json:"accessAuthCode"` // 锁屏密码
+	OIDC                *conf.OIDC                   `json:"oidc"`           // OpenID Connect 登录
+	System              ConfSection[conf.System]     `json:"system"`         // 系统配置
+	Keymap              ConfSection[conf.Keymap]     `json:"keymap"`         // 快捷键配置
+	Sync                ConfSection[conf.Sync]       `json:"sync"`           // 同步配置
+	Search              ConfSection[conf.Search]     `json:"search"`         // 搜索配置
+	Flashcard           ConfSection[conf.Flashcard]  `json:"flashcard"`      // 闪卡配置
+	AI                  ConfSection[conf.AI]         `json:"ai"`             // 人工智能配置
+	OCR                 ConfSection[conf.OCR]        `json:"ocr"`            // 本地图片文字识别
+	Secrets             ConfSection[conf.Secrets]    `json:"secrets"`        // 全局密钥库
+	Variables           ConfSection[conf.Variables]  `json:"variables"`      // 全局变量库
+	Bazaar              ConfSection[conf.Bazaar]     `json:"bazaar"`         // 集市配置
+	Stat                ConfSection[conf.Stat]       `json:"stat"`           // 统计
+	Api                 ConfSection[conf.API]        `json:"api"`            // API
+	Repo                ConfSection[conf.Repo]       `json:"repo"`           // 数据仓库
+	NotebookCrypto      *conf.NotebookCrypto         `json:"notebookCrypto"` // 加密笔记本密钥管理
+	Publish             ConfSection[conf.Publish]    `json:"publish"`        // 发布服务
+	Onboarding          ConfSection[conf.Onboarding] `json:"onboarding"`     // 首次使用引导
+	ShowChangelog       bool                         `json:"showChangelog"`  // 是否显示版本更新日志
+	CloudRegion         int                          `json:"cloudRegion"`    // 云端区域，0：中国大陆，1：北美
+	Snippet             ConfSection[conf.Snpt]       `json:"snippet"`        // 代码片段
+	DataIndexState      int                          `json:"dataIndexState"` // 数据索引状态，0：已索引，1：未索引
+	CookieKey           string                       `json:"cookieKey"`      // 用于加密 Cookie 的密钥
+	ConfVersion         int                          `json:"confVersion"`    // 配置格式版本，用于判定需要执行的迁移
 
 	MCPOAuth string `json:"mcpOAuth"` // MCP OAuth 凭据密文
 
@@ -220,11 +222,16 @@ func (appConf *AppConf) CompareAndSetOIDC(expectedVersion string, config *conf.O
 func (conf *AppConf) SetAI(ctx context.Context, ai *conf.AI) error {
 	conf.m.Lock()
 	defer conf.m.Unlock()
+	if util.CurrentAIModelPolicy() != util.AIModelsFull {
+		return util.ErrAIModelPolicy
+	}
+	previous := conf.AI.Load()
 	bindings := chatGPTAccountBindingIDs(ai)
-	if reflect.DeepEqual(bindings, chatGPTAccountBindingIDs(conf.AI.Load())) || util.ReadOnly {
+	if reflect.DeepEqual(bindings, chatGPTAccountBindingIDs(previous)) || util.ReadOnly {
 		conf.AI.Store(ai)
 		if !util.ReadOnly {
 			conf.saveLocked()
+			revokeBuiltinMemoryScopeOnChange(previous, ai)
 		}
 		return nil
 	}
@@ -242,6 +249,26 @@ func (conf *AppConf) SetAI(ctx context.Context, ai *conf.AI) error {
 	conf.AI.Store(ai)
 	applyConfRuntime(conf)
 	recordPersistedConf(data)
+	revokeBuiltinMemoryScopeOnChange(previous, ai)
+	return nil
+}
+
+func (appConf *AppConf) SetDistributionDeepSeekKey(request *conf.AI) error {
+	appConf.m.Lock()
+	defer appConf.m.Unlock()
+	if util.CurrentAIModelPolicy() != util.AIModelsDeepSeek {
+		return util.ErrAIModelPolicy
+	}
+	previous := appConf.AI.Load()
+	next, err := previous.WithDistributionDeepSeekKey(request)
+	if err != nil {
+		return err
+	}
+	appConf.AI.Store(next)
+	if !util.ReadOnly {
+		appConf.saveLocked()
+		revokeBuiltinMemoryScopeOnChange(previous, next)
+	}
 	return nil
 }
 
@@ -260,14 +287,22 @@ func (conf *AppConf) GetUser() *conf.User {
 func (conf *AppConf) SetUser(user *conf.User) {
 	conf.userLock.Lock()
 	defer conf.userLock.Unlock()
+	if conf.User == nil || user == nil || conf.User.UserId != user.UserId ||
+		conf.User.UserToken != user.UserToken || conf.builtinAIUserRegion != conf.CloudRegion {
+		conf.builtinAIUserEpoch++
+	}
+	conf.builtinAIUserRegion = conf.CloudRegion
 	conf.User = user
 }
 
 func InitConf() {
+	start := time.Now()
 	if err := recoverEncryptedAssetCleanupOperations(); err != nil {
 		logging.LogFatalf(logging.ExitCodeFileSysErr, "recover encrypted asset cleanup failed: %s", err)
 	}
+	langStart := time.Now()
 	initLang()
+	langElapsed := time.Since(langStart)
 	if err := recoverSettingsReset(); err != nil {
 		logging.LogFatalf(logging.ExitCodeFileSysErr, "recover settings reset failed: %s", err)
 		return
@@ -325,58 +360,34 @@ func InitConf() {
 		}
 	}
 
-	if "" != util.Lang {
-		initialized := false
-		if util.IsMobileContainer() {
-			// 移动端以上次设置的外观语言为准
-			if "" != Conf.Lang && util.Lang != Conf.Lang {
-				util.Lang = Conf.Lang
-				logging.LogInfof("use the last specified language [%s]", util.Lang)
-				initialized = true
-			}
-		}
-
-		if !initialized {
-			Conf.Lang = util.Lang
-			logging.LogInfof("initialized the specified language [%s]", util.Lang)
-		}
-	} else if "" == Conf.Lang {
-		// 未指定外观语言时使用系统语言
-		// DetectAll 返回按优先级排序的系统语言 Tag 列表（如 en-US、en）
-		deviceLangTags, detectErr := locale.DetectAll()
-		if detectErr != nil {
-			logging.LogDebugf("check device locale failed [%s], using default language [en]", detectErr)
-			util.Lang = "en"
-		} else if len(deviceLangTags) == 0 {
-			logging.LogDebugf("device locale list is empty, using default language [en]")
-			util.Lang = "en"
+	// 未保存外观语言（新工作空间或缺少 lang 字段）时跟随系统语言；
+	// 旧版 conf.json 缺少 appearance.langOS 时无法区分自动检测与用户选择，按固定语言处理
+	followSystemLang := "" == Conf.Lang
+	if appearance := Conf.Appearance.Load(); nil != appearance && appearance.LangOS {
+		followSystemLang = true
+	}
+	if util.IsMobileContainer() {
+		// 移动端宿主每次启动都会传入系统语言
+		mobileDeviceLang = util.Lang
+		if followSystemLang {
+			util.Lang = ResolveSystemLang()
+			logging.LogInfof("initialized language [%s] based on device locale [%s]", util.Lang, mobileDeviceLang)
 		} else {
-			// siYuanLangNames 与 bcp47Tags 按相同顺序排列，Match 返回的 matchIndex 即对应 siYuanLangNames 中的语言名
-			siYuanLangNames := make([]string, 0, len(util.Langs))
-			bcp47Tags := make([]language.Tag, 0, len(util.Langs))
-			for langName := range util.Langs {
-				bcp47Tag, err := language.Parse(langName)
-				if err != nil {
-					logging.LogErrorf("load language [%s] failed: %s", langName, err)
-					continue
-				}
-				siYuanLangNames = append(siYuanLangNames, langName)
-				bcp47Tags = append(bcp47Tags, bcp47Tag)
-			}
-			util.Lang = "en"
-			if len(bcp47Tags) > 0 {
-				matcher := language.NewMatcher(bcp47Tags)
-				_, matchIndex, confidence := matcher.Match(deviceLangTags...)
-				// 系统语言与 SiYuan 支持列表不存在有效匹配时 confidence 为 No，保持默认 en
-				if confidence != language.No {
-					util.Lang = siYuanLangNames[matchIndex]
-				}
-			}
-			logging.LogInfof("initialized language [%s] based on device locale", util.Lang)
+			util.Lang = Conf.Lang
+			logging.LogInfof("use the last specified language [%s]", util.Lang)
 		}
 		Conf.Lang = util.Lang
+	} else if "" != util.Lang {
+		// 通过 --lang 或 SIYUAN_LANG 显式指定的语言作为固定选择保存
+		Conf.Lang = util.Lang
+		followSystemLang = false
+		logging.LogInfof("initialized the specified language [%s]", util.Lang)
+	} else if followSystemLang {
+		util.Lang = ResolveSystemLang()
+		Conf.Lang = util.Lang
+		logging.LogInfof("initialized language [%s] based on device locale", util.Lang)
 	} else {
-		// conf.json 已保存外观语言
+		// conf.json 已保存固定的外观语言
 		util.Lang = Conf.Lang
 	}
 
@@ -389,7 +400,7 @@ func InitConf() {
 
 	Conf.Langs = loadLangs()
 	if confFileExists {
-		applyConfMigrations(Conf, confData)
+		ApplySavedConfMigrations(Conf, confData)
 	} else {
 		// 新工作空间直接使用当前格式，无需迁移
 		Conf.ConfVersion = CurrentConfVersion
@@ -454,6 +465,8 @@ func InitConf() {
 		util.Lang = Conf.Lang
 	}
 	Conf.Appearance.Load().Lang = Conf.Lang
+	Conf.Appearance.Load().LangOS = followSystemLang
+	ResolveEditorDirection(Conf.Editor.Load(), Conf.Lang)
 
 	util.CurrentCloudRegion = Conf.CloudRegion
 
@@ -477,19 +490,16 @@ func InitConf() {
 		Conf.Sync.Load().Perception = false
 	}
 	if boxes, listErr := ListNotebooks(); listErr == nil {
-		prepareOnboardingForEmptyWorkspace(Conf.Onboarding.Load(), util.ReadOnly, len(boxes))
+		onboarding := Conf.Onboarding.Load()
+		prepareOnboardingForEmptyWorkspace(onboarding, util.ReadOnly, len(boxes), !confFileExists || onboarding.ChooseAppearance)
 	}
 
 	if 0 < len(Conf.Repo.Load().Key) {
 		logging.LogInfof("repo key [%x]", sha1.Sum(Conf.Repo.Load().Key))
 	}
 
-	// 注意：此处不在启动时为已启用但备份缺失的情形回填密钥备份。无 KEK 生成的备份 KEKMAC 必为空，
-	// 而 deriveKEK/恢复路径强制要求 KEKMAC 有效，回填会导致该机永远无法解锁（自相矛盾）。
-	// 当前格式备份必须由主密码验证后生成（见 EnableEncryptedNotebook / tryRestoreNotebookCryptoFromBackupLocked）。
-	// Enabled=true 但备份缺失/无效属配置不完整，解锁时由 deriveKEK 返回恢复提示（Language 315），
-	// 引导用户导入匹配的备份文件后重新验证主密码。
-
+	// 启动时没有经过主密码验证的密钥，不能生成带有效认证码的备份。
+	// 解锁时由 deriveKEK 验证本机配置，必要时再认证同步备份，避免覆盖其他设备的恢复材料。
 	applyConfRuntime()
 
 	for _, p := range Conf.AI.Load().Providers {
@@ -581,6 +591,7 @@ func InitConf() {
 	go util.InitPandoc(Conf.Export.Load().PandocBin)
 	go util.InitTesseract()
 	InitOCR()
+	logging.LogInfof("loaded kernel configuration [elapsed=%s, languages=%s]", time.Since(start), langElapsed)
 }
 
 func normalizeFileTreeDefaultIcon(fileTree *conf.FileTree, confFileExists bool) *conf.FileTree {
@@ -591,6 +602,16 @@ func normalizeFileTreeDefaultIcon(fileTree *conf.FileTree, confFileExists bool) 
 		}
 	}
 	return fileTree
+}
+
+// 只解码内核使用的字段，避免为每种语言构造整套前端文案。
+type kernelLanguage struct {
+	Label      string            `json:"_label"`
+	Kernel     map[string]string `json:"_kernel"`
+	Time       map[string]any    `json:"_time"`
+	TaskAction map[string]any    `json:"_taskAction"`
+	TrayMenu   map[string]any    `json:"_trayMenu"`
+	AttrView   map[string]any    `json:"_attrView"`
 }
 
 func initLang() {
@@ -611,6 +632,9 @@ func initLang() {
 	}
 
 	for _, langName := range langNames {
+		if !strings.HasSuffix(langName, ".json") {
+			continue
+		}
 		jsonPath := filepath.Join(p, langName)
 		data, err := os.ReadFile(jsonPath)
 		if err != nil {
@@ -618,32 +642,88 @@ func initLang() {
 			continue
 		}
 		data = bytes.TrimPrefix(data, []byte("\xef\xbb\xbf"))
-		langMap := map[string]any{}
-		if err := gulu.JSON.UnmarshalJSON(data, &langMap); err != nil {
-			logging.LogErrorf("parse language configuration failed [%s] failed: %s", jsonPath, err)
+		var lang kernelLanguage
+		if err := gulu.JSON.UnmarshalJSON(data, &lang); err != nil {
+			logging.LogErrorf("parse language configuration [%s] failed: %s", jsonPath, err)
 			continue
 		}
-
-		kernelMap := map[int]string{}
-		label := langMap["_label"].(string)
-		kernelLangs := langMap["_kernel"].(map[string]any)
-		for k, v := range kernelLangs {
+		if lang.Kernel == nil || lang.Time == nil {
+			logging.LogErrorf("incomplete kernel language configuration [%s]", jsonPath)
+			continue
+		}
+		kernelMap := make(map[int]string, len(lang.Kernel)+1)
+		for k, v := range lang.Kernel {
 			num, convErr := strconv.Atoi(k)
 			if nil != convErr {
-				logging.LogErrorf("parse language configuration [%s] item [%d] failed: %s", p, num, convErr)
+				logging.LogErrorf("parse language configuration [%s] item [%s] failed: %s", jsonPath, k, convErr)
 				continue
 			}
-			kernelMap[num] = v.(string)
+			kernelMap[num] = v
 		}
-		kernelMap[-1] = label
-		name := langName[:strings.LastIndex(langName, ".")]
+		kernelMap[-1] = lang.Label
+		name := strings.TrimSuffix(langName, ".json")
 		util.Langs[name] = kernelMap
 
-		util.TimeLangs[name] = langMap["_time"].(map[string]any)
-		util.TaskActionLangs[name] = langMap["_taskAction"].(map[string]any)
-		util.TrayMenuLangs[name] = langMap["_trayMenu"].(map[string]any)
-		util.AttrViewLangs[name] = langMap["_attrView"].(map[string]any)
+		util.RegisterTimeLanguage(name, lang.Time)
+		util.TaskActionLangs[name] = lang.TaskAction
+		util.TrayMenuLangs[name] = lang.TrayMenu
+		util.AttrViewLangs[name] = lang.AttrView
 	}
+}
+
+// mobileDeviceLang 保存移动端宿主启动时传入的系统语言，跟随系统语言时据此重新解析。
+var mobileDeviceLang string
+
+// ResolveSystemLang 按系统语言偏好匹配支持的界面语言，无有效匹配时返回 en。
+func ResolveSystemLang() string {
+	var deviceLangTags []language.Tag
+	if util.IsMobileContainer() && "" != mobileDeviceLang {
+		deviceLang := util.LangToBCP47(mobileDeviceLang)
+		if _, ok := util.Langs[deviceLang]; ok {
+			return deviceLang
+		}
+		tag, err := language.Parse(deviceLang)
+		if err != nil {
+			logging.LogDebugf("parse device locale [%s] failed [%s], using default language [en]", mobileDeviceLang, err)
+			return "en"
+		}
+		deviceLangTags = []language.Tag{tag}
+	} else {
+		// DetectAll 返回按优先级排序的系统语言 Tag 列表（如 en-US、en）
+		tags, err := locale.DetectAll()
+		if err != nil {
+			logging.LogDebugf("check device locale failed [%s], using default language [en]", err)
+			return "en"
+		}
+		deviceLangTags = tags
+	}
+	if len(deviceLangTags) == 0 {
+		logging.LogDebugf("device locale list is empty, using default language [en]")
+		return "en"
+	}
+
+	// siYuanLangNames 与 bcp47Tags 按相同顺序排列，Match 返回的 matchIndex 即对应 siYuanLangNames 中的语言名
+	siYuanLangNames := make([]string, 0, len(util.Langs))
+	bcp47Tags := make([]language.Tag, 0, len(util.Langs))
+	for langName := range util.Langs {
+		bcp47Tag, err := language.Parse(langName)
+		if err != nil {
+			logging.LogErrorf("load language [%s] failed: %s", langName, err)
+			continue
+		}
+		siYuanLangNames = append(siYuanLangNames, langName)
+		bcp47Tags = append(bcp47Tags, bcp47Tag)
+	}
+	if len(bcp47Tags) == 0 {
+		return "en"
+	}
+	matcher := language.NewMatcher(bcp47Tags)
+	_, matchIndex, confidence := matcher.Match(deviceLangTags...)
+	// 系统语言与支持列表不存在有效匹配时 confidence 为 No，使用默认 en
+	if confidence == language.No {
+		return "en"
+	}
+	return siYuanLangNames[matchIndex]
 }
 
 func loadLangs() (ret []*conf.Lang) {
@@ -796,7 +876,7 @@ func closeKernel(ctx context.Context, force, setCurrentWorkspace bool, execInsta
 
 	// Close the user guide when exiting https://github.com/siyuan-note/siyuan/issues/10322
 	diagnostic.Stage("close user guide")
-	closeUserGuide()
+	removedUserGuide := closeUserGuide()
 
 	// Improve indexing completeness when exiting https://github.com/siyuan-note/siyuan/issues/12039
 	diagnostic.Stage("flush database index")
@@ -832,13 +912,9 @@ func closeKernel(ctx context.Context, force, setCurrentWorkspace bool, execInsta
 	// 走 Unmount：落盘 Closed=true + 生成历史 + 锁定清 DEK + 广播 closeBox。
 	// 排除用户指南：Unmount 对用户指南会触发 RemoveBox（mount.go:208-214）。
 	// 在退出确认之前推送，随后的等待留给前端处理笔记本关闭事件。
-	for _, box := range Conf.GetOpenedBoxes() {
-		if IsEncryptedBox(box.ID) && !IsUserGuide(box.ID) {
-			diagnostic.Stage("unmount encrypted notebook " + box.ID)
-			Unmount(box.ID)
-		}
-	}
+	closedEncryptedBoxes := unmountEncryptedBoxesForExit(diagnostic)
 	diagnostic.Stage("close databases")
+	closeFlashcardV2Store()
 	sql.CloseDatabase()
 	diagnostic.Stage("close push queue")
 	closePushQueue()
@@ -869,11 +945,26 @@ func closeKernel(ctx context.Context, force, setCurrentWorkspace bool, execInsta
 	util.ClearWorkspaceExitMarker()
 	util.UnlockWorkspace()
 
-	diagnostic.Stage("wait for frontend events")
-	time.Sleep(500 * time.Millisecond)
+	if closedEncryptedBoxes || removedUserGuide {
+		// 给前端处理 closeBox 或 removeBox 并保存页签布局留出时间。
+		diagnostic.Stage("wait for frontend events")
+		time.Sleep(500 * time.Millisecond)
+	}
 	diagnostic.Stage("close sync websocket")
 	closeSyncWebSocket()
 	exitFinished = true
+	return
+}
+
+// unmountEncryptedBoxesForExit 关闭已打开的加密笔记本，返回是否推送了 closeBox。
+func unmountEncryptedBoxesForExit(diagnostic *util.OperationWatchdog) (closed bool) {
+	for _, box := range Conf.GetOpenedBoxes() {
+		if IsEncryptedBox(box.ID) && !IsUserGuide(box.ID) {
+			diagnostic.Stage("unmount encrypted notebook " + box.ID)
+			Unmount(box.ID)
+			closed = true
+		}
+	}
 	return
 }
 
@@ -902,6 +993,9 @@ func ExitKernel() {
 		if nil != util.WebSocketServer {
 			diagnostic.Stage("close frontend websockets")
 			util.WebSocketServer.Close()
+		}
+		if nil != util.AuthWebSocketServer {
+			util.AuthWebSocketServer.Close()
 		}
 		util.HttpServing = false
 		diagnostic.Finish()
@@ -1246,11 +1340,7 @@ func HideConfSecret(c *AppConf) {
 			AutoLockMinutes: c.NotebookCrypto.AutoLockMinutes,
 		}
 	}
-	c.System.Load().AppDir = ""
-	c.System.Load().ConfDir = ""
-	c.System.Load().DataDir = ""
-	c.System.Load().HomeDir = ""
-	c.System.Load().WorkspaceDir = ""
+	c.System.Load().CopyLocalPathsFrom(&conf.System{})
 	c.System.Load().Name = ""
 	c.System.Load().NetworkProxy = &conf.NetworkProxy{}
 }
@@ -1385,7 +1475,7 @@ func clearWorkspaceTemp(preserveInstallPkgPath string) {
 	logging.LogInfof("cleared workspace temp")
 }
 
-func closeUserGuide() {
+func closeUserGuide() (removed bool) {
 	defer logging.Recover()
 
 	dirs, err := os.ReadDir(util.DataDir)
@@ -1449,6 +1539,7 @@ func closeUserGuide() {
 				"box": boxID,
 			}
 			util.PushEvent(evt)
+			removed = true
 		} else {
 			logging.LogErrorf("close user guide box [%s] failed: %s", boxID, removeErr)
 			util.PushClearMsg(msgId)
@@ -1458,6 +1549,7 @@ func closeUserGuide() {
 		util.PushClearMsg(msgId)
 		logging.LogInfof("closed user guide box [%s]", boxID)
 	}
+	return
 }
 
 // NotebookCryptoEnabled 返回加密笔记本功能是否处于可用的启用状态（线程安全）。

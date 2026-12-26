@@ -2,17 +2,16 @@ import * as assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {createSourceFile, isClassDeclaration, isPropertyAssignment, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, getNameOfDeclaration, isClassDeclaration, isPropertyAssignment, ScriptTarget, transpileModule} from "../../../testSupport/typescript.mjs";
 
-const source = createSourceFile("index.ts", readFileSync("src/protyle/render/listMindmap/index.ts", "utf8"),
-    ScriptTarget.ES2021, true);
+const source = createSourceFile("index.ts", readFileSync("src/protyle/render/listMindmap/index.ts", "utf8"));
 const controller = source.statements.find(item => isClassDeclaration(item) && item.name?.text === "ListMindmapController");
 assert.ok(controller && isClassDeclaration(controller));
-const methods = controller.members.filter(item => item.name &&
-    ["add", "deleteNode", "change", "undo", "focusNode", "edit"].includes(item.name.getText(source)));
+const methods = controller.members.filter(item =>
+    ["add", "deleteNode", "change", "undo", "focusNode", "edit"].includes(getNameOfDeclaration(item)?.getText(source)));
 assert.equal(methods.length, 6);
 let editorUndo = "";
-const visit = (item: import("typescript").Node) => {
+const visit = (item: import("../../../testSupport/typescript.mjs").Node) => {
     if (isPropertyAssignment(item) && item.name.getText(source) === "onUndo" &&
         item.initializer.getText(source).includes("this.undo(redo, id,")) {
         editorUndo = item.initializer.getText(source);
@@ -29,14 +28,17 @@ class Controller {
 globalThis.Controller = Controller;
 globalThis.isUndoViewportPreserved = isUndoViewportPreserved;`, {compilerOptions: {target: ScriptTarget.ES2021}}).outputText;
 
-test("explicit mind map additions stay selected while clipboard additions still open the editor", async () => {
+test("explicit mind map additions use the shape preference while clipboard additions open the editor", async () => {
     const steps: string[] = [];
+    const shapes: (string | undefined)[] = [];
     const item = {dataset: {nodeId: "new"}, classList: {replace: () => {}}, outerHTML: "new node"};
     const clipboard = {textPlain: "Pasted content"};
     const context: any = {
         canEdit: () => true,
         genListItemElement: () => item,
-        addListMindmapNode: () => true,
+        getDefaultListMindmapNodeShape: () => "capsule",
+        addListMindmapNode: (_list: unknown, _id: string, _placement: string, _item: unknown,
+            options: {shape?: string}) => { shapes.push(options.shape); return true; },
         cleanListMindmapHTML: (html: string) => html,
     };
     runInNewContext(compiled, context);
@@ -60,9 +62,11 @@ test("explicit mind map additions stay selected while clipboard additions still 
             steps.length = 0;
             await target.add("root", kind);
             assert.deepEqual(steps, ["focus:new"], `${type} ${kind} keeps node selection without opening the editor`);
+            assert.equal(shapes.at(-1), "capsule");
             steps.length = 0;
             await target.add("root", kind, clipboard);
             assert.deepEqual(steps, ["focus:new", "edit:new"], `${type} ${kind} imports clipboard content through the editor`);
+            assert.equal(shapes.at(-1), undefined);
         }
     }
     target.change = async () => false;
@@ -244,6 +248,7 @@ test("text history records the edited node even when selection changes before it
         canEdit: () => true, readListMindmap: () => ({nodes, root: nodes.get("root"),
             metadata: {version: 1, nodes: {}, relations: [] as unknown[]}}),
         cleanListMindmapHTML: (html: string) => html, getListMindmapSiblingIDs: () => new Map(),
+        dayjs: () => ({format: () => "20261125120000"}), updateListMindmapTimestamps: () => {},
         normalizeListMindmapSummaryMetadata: () => {},
         updateTransaction: (_owner: unknown, _list: unknown, _before: string, undo: Record<string, string>,
                             additional: {context: Record<string, string>}) => operations.push({undo, redo: additional.context}),
@@ -315,6 +320,7 @@ test("mind map transaction focus survives insertion, deletion and repeated undo/
     roots.set(owner, root);
     const context: any = {
         roots, canEdit: () => true, readListMindmap: getModel, cleanListMindmapHTML: (html: string) => html,
+        dayjs: () => ({format: () => "20261125120000"}), updateListMindmapTimestamps: () => {},
         hasMindmapFocusOverlay: () => false,
         getListMindmapSiblingIDs: () => new Map(), normalizeListMindmapSummaryMetadata: () => {},
         updateTransaction: (_owner: unknown, _list: unknown, before: string, undo: FocusContext,

@@ -3,8 +3,9 @@ import test from "node:test";
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
 import {runInNewContext} from "node:vm";
-import * as ts from "typescript";
-import {escapeMarkdownPlainText} from "../../util/escape";
+import * as ts from "../../testSupport/typescript.mjs";
+import {escapeHtmlTextAndAttr, escapeMarkdownPlainText} from "../../util/escape";
+import {isExternalURLAllowed} from "../../util/hostCapabilities";
 import {documentCreateRequest} from "../../util/documentCreate";
 
 const loadInbox = (responses: {code: number; data?: Record<string, string>}[]) => {
@@ -17,7 +18,7 @@ const loadInbox = (responses: {code: number; data?: Record<string, string>}[]) =
     }).outputText;
     runInNewContext(source, {
         exports,
-        window: {siyuan: {languages: {emptyContent: "Empty"}}},
+        window: {siyuan: {languages: {emptyContent: "Empty"}}, DOMPurify: {sanitize: () => "<p>clean body</p>"}},
         require: (name: string) => {
             if (name.endsWith("/Model")) { return {Model: class {}}; }
             if (name.endsWith("/fetch")) {
@@ -26,18 +27,36 @@ const loadInbox = (responses: {code: number; data?: Record<string, string>}[]) =
                     return responses.shift();
                 }};
             }
+            if (name.endsWith("/hostCapabilities")) { return {isExternalURLAllowed, sanitizeKernelHTML: (value: string) => value}; }
             if (name.endsWith("/message")) { return {showMessage: (message: string) => messages.push(message)}; }
-            if (name.endsWith("/escape")) { return {escapeMarkdownPlainText}; }
+            if (name.endsWith("/escape")) { return {escapeMarkdownPlainText, escapeHtmlTextAndAttr}; }
             return {};
         },
     });
     const inbox = Object.create(exports.Inbox.prototype) as {
+        genDetail(data: Partial<IInbox>): string;
+        genItemHTML(data: Partial<IInbox>): string;
+        selectIds: string[];
         insertToCurrentDoc(ids: string[], rootID: string): Promise<void>;
         remove(ids: string[]): void;
     };
     inbox.remove = (ids: string[]) => removed.push(Array.from(ids));
     return {inbox, calls, removed, messages};
 };
+
+test("inbox renders clip metadata as text and sanitizes rich content with a local kernel", () => {
+    const {inbox} = loadInbox([]);
+    inbox.selectIds = [];
+    const entry = {shorthandTitle: 'A <B> & "C"', shorthandDesc: "D <E>", shorthandURL: "file:///example", shorthandContent: "<p>raw body</p>"};
+    const list = inbox.genItemHTML(entry);
+    assert.ok(list.includes("A &lt;B&gt; &amp; &quot;C&quot;"));
+    assert.ok(list.includes("D &lt;E&gt;"));
+    const detail = inbox.genDetail(entry);
+    assert.ok(detail.includes("A &lt;B&gt;"));
+    assert.ok(detail.includes("<p>clean body</p>"));
+    assert.ok(!detail.includes("raw body") && !detail.includes("file:///example"));
+    assert.ok(inbox.genDetail({...entry, shorthandURL: "https://example.org/?a=1&b=2"}).includes('href="https://example.org/?a=1&amp;b=2"'));
+});
 
 test("inbox insertion removes only entries successfully appended to the current document", async () => {
     const {inbox, calls, removed} = loadInbox([
@@ -86,7 +105,11 @@ test("inbox insertion keeps Markdown punctuation in the title as plain text", as
 
 const loadMoveInbox = (fetchEntry: (id: string) => Promise<void> = async () => {}) => {
     const removed: string[][] = [];
-    const created: string[] = [];
+    const created: ReturnType<typeof documentCreateRequest>[] = [];
+    const rename = {};
+    runInNewContext(ts.transpileModule(readFileSync(join(__dirname, "../../editor/rename.ts"), "utf8"), {
+        compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020},
+    }).outputText, {exports: rename, require: () => ({Constants: {SIZE_TITLE: 512}})});
     let picker: {cb: (paths: string[], notebooks: string[]) => Promise<void>};
     const exports: {Inbox?: {prototype: object}} = {};
     runInNewContext(ts.transpileModule(readFileSync(join(__dirname, "Inbox.ts"), "utf8"), {
@@ -102,11 +125,13 @@ const loadMoveInbox = (fetchEntry: (id: string) => Promise<void> = async () => {
                 await fetchEntry(data.id);
                 return {code: 0, data: {oId: data.id, shorthandTitle: data.id, shorthandMd: "Body"}};
             }},
-            "../../util/configuredDocument": {createConfiguredDocument: async (input: {id: string}, options: {onCreated: () => void}) => {
-                created.push(input.id);
+            "../../util/configuredDocument": {createConfiguredDocument: async (_input: unknown, options: {
+                plan: {steps: typeof created}; onCreated: () => void;
+            }) => {
+                created.push(...options.plan.steps);
                 options.onCreated();
             }},
-            "../../editor/rename": {normalizeDocumentTitle: (value: string) => value},
+            "../../editor/rename": rename,
             "../../util/escape": {escapeHtml: (value: string) => value},
             "../../dialog/message": {showMessage() {}},
         })[name] || {},
@@ -114,8 +139,20 @@ const loadMoveInbox = (fetchEntry: (id: string) => Promise<void> = async () => {
     const inbox = Object.assign(Object.create(exports.Inbox.prototype), {
         data: {}, moving: false, moveTargets: new Map(), remove: (ids: string[]) => removed.push(Array.from(ids)),
     }) as {move(ids: string[]): void};
-    return {inbox, removed, created, select: () => picker.cb(["/"], ["box"])};
+    return {inbox, removed, created, select: (path = "/") => picker.cb([path], ["box"])};
 };
+
+test("inbox moves normalize clipped titles before creating children under the selected parent", async () => {
+    const f = loadMoveInbox();
+    const parent = "20261023030000-parent1";
+    const long = "😀".repeat(511);
+    const titles = [" \u200bA\u00a0B/👩‍💻\n\u3000", "C\t\u0000\ue000D", " " + long + " E", " . ", "..", "\u200b"];
+    f.inbox.move(titles);
+    await f.select("/" + parent + ".sy");
+    assert.deepEqual(f.created.map(step => step.title.text), ["A B/👩‍💻", "CD", long, "", "", ""]);
+    assert.ok(f.created.every(step => step.parentID === parent && step.markdown === "Body"));
+    assert.deepEqual(f.removed, [titles]);
+});
 
 test("inbox document batches consume only confirmed entries after a later network failure", async () => {
     const f = loadMoveInbox(async id => { if (id === "second") { throw new Error("offline"); } });

@@ -23,6 +23,12 @@ type SystemFileTraversalData struct {
 type SystemPathRequest struct {
 	Path string `json:"path"`
 }
+
+// SystemMobileWorkspaceSelection 是本机所有工作空间共用的启动选项，默认关闭。
+type SystemMobileWorkspaceSelection struct {
+	Enabled bool `json:"enabled"`
+}
+
 type SystemWorkspaceCheckData struct {
 	IsWorkspace bool `json:"isWorkspace"`
 }
@@ -188,6 +194,12 @@ type SystemOIDCPollRequest struct {
 }
 
 func (r SystemOIDCPollRequest) ParseError() error { return r.parseError }
+
+type SystemOIDCDesktopPollRequest struct {
+	SystemOIDCPollRequest
+	// 桌面登录完成时须提交浏览器回调页交给思源的一次性凭据。
+	HandoffToken string `json:"handoffToken" api:"optional,nullable"`
+}
 
 type SystemOIDCPollData struct {
 	Status string `json:"status" api:"enum=pending|completed"`

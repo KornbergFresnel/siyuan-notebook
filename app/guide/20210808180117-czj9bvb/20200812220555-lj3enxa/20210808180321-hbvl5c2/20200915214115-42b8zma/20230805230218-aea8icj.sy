@@ -6,7 +6,7 @@
 		"id": "20230805230218-aea8icj",
 		"title": "搜索资源文件内容",
 		"type": "doc",
-		"updated": "20250903162923"
+		"updated": "20261201155052"
 	},
 	"Children": [
 		{
@@ -14,12 +14,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20230818101510-yjc0r0h",
-				"updated": "20230821123142"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "在 "
+					"Data": "想找附件里的一句话，在 "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -28,7 +28,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​ 界面右上角可以将搜索功能切换到 "
+					"Data": " 界面右上角切换到 "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -37,7 +37,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​，目前支持如下格式的资源文件内容搜索："
+					"Data": "，输入记得的几个词。可以搜索以下类型的文件。"
 				}
 			]
 		},
@@ -489,7 +489,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​"
+									"Data": "​（每个工作簿最多索引 4 MiB 的提取文本）"
 								}
 							]
 						}
@@ -587,7 +587,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "不支持大于 4MB 的文本文件"
+									"Data": "文本文件不能超过 4 MiB"
 								}
 							]
 						}
@@ -615,7 +615,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "不支持大于 1024 页的 PDF"
+									"Data": "每份 PDF 最多 1024 页"
 								}
 							]
 						}
@@ -643,7 +643,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "默认不支持大于 128MB 的 PDF，可通过环境变量 "
+									"Data": "PDF 大小默认上限为 128 MiB。可用环境变量 "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -652,16 +652,16 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ 设置，值的单位是字节，比如："
+									"Data": " 调整，单位为字节。例如，"
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "code",
-									"TextMarkTextContent": "SIYUAN_PDF_ASSET_CONTENT_INDEX_MAX_SIZE=256000000"
+									"TextMarkTextContent": "SIYUAN_PDF_ASSET_CONTENT_INDEX_MAX_SIZE=268435456"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ 将上限调整为 256MB"
+									"Data": " 将上限调到 256 MiB"
 								}
 							]
 						}
@@ -689,11 +689,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Android/iOS 端不支持 PDF "
-								},
-								{
-									"Type": "NodeText",
-									"Data": "资源文件内容搜索"
+									"Data": "Android、iOS 和 HarmonyOS 的本地内核不支持搜索 PDF 正文"
 								}
 							]
 						}

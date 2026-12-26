@@ -7,7 +7,7 @@
 		"id": "20200812220555-lj3enxa",
 		"title": "请从这里开始",
 		"type": "doc",
-		"updated": "20261024163828"
+		"updated": "20261201172039"
 	},
 	"Children": [
 		{
@@ -31,7 +31,7 @@
 					"Children": [
 						{
 							"Type": "NodeText",
-							"Data": "关闭思源笔记时会自动删除用户指南，可以点击 "
+							"Data": "退出思源时，系统会自动删除这份指南。下次可以从 "
 						},
 						{
 							"Type": "NodeTextMark",
@@ -49,7 +49,7 @@
 						},
 						{
 							"Type": "NodeText",
-							"Data": " 再次查看。"
+							"Data": " 重新打开。"
 						}
 					]
 				}
@@ -60,12 +60,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20221114172820-dvkx6pq",
-				"updated": "20260729213849"
+				"updated": "20261129084508"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "在移动端初始化工作空间时，打开第一篇文档后会显示欢迎抽屉。下滑、按系统返回或点击「关闭」即可开始编辑。第一次使用思源时，建议先完成下面几个步骤，再根据需要继续浏览后面的功能指南。"
+					"Data": "第一次用思源？试着写一条笔记，再从另一篇文档引用它。"
 				}
 			]
 		},
@@ -75,7 +75,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20201225220955-f8lsff2",
-				"updated": "20261024163013"
+				"updated": "20261128140431"
 			},
 			"Children": [
 				{
@@ -90,7 +90,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20201225220955-l154bn4",
-				"updated": "20261024163013"
+				"updated": "20261128140431"
 			},
 			"Children": [
 				{
@@ -115,7 +115,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "桌面端在文档面板的 "
+									"Data": "先建一个笔记本。电脑上用文档面板的 "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -124,7 +124,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ 菜单中新建笔记本，移动端在 "
+									"Data": " 菜单，手机上用 "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -139,10 +139,6 @@
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
 									"TextMarkTextContent": "创建"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " 中新建笔记本，然后在笔记本下新建文档"
 								}
 							]
 						}
@@ -170,7 +166,31 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "桌面端在编辑器中输入 "
+									"Data": "在笔记本里新建一篇文档，给它起个标题，写下想记住的事"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20261128140431-0pxf7b5",
+					"Type": "NodeListItem",
+					"Properties": {
+						"id": "20261128140431-0pxf7b5",
+						"updated": "20261128140431"
+					},
+					"Children": [
+						{
+							"ID": "20261128140431-jtzb1h0",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261128140431-jtzb1h0",
+								"updated": "20261128140431"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "想把几件事列出来，可以在电脑上输入 "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -179,7 +199,194 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": " 打开功能菜单；移动端可使用编辑工具栏，或先在设置中启用斜杆菜单"
+									"Data": " 选择列表，或在手机上用编辑工具栏"
+								}
+							]
+						}
+					],
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					}
+				},
+				{
+					"ID": "20261128140431-tpjxghp",
+					"Type": "NodeListItem",
+					"Properties": {
+						"id": "20261128140431-tpjxghp",
+						"updated": "20261128140431"
+					},
+					"Children": [
+						{
+							"ID": "20261128140431-o8jr3sp",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261128140431-o8jr3sp",
+								"updated": "20261128140431"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "再建一篇文档，输入 "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "(("
+								},
+								{
+									"Type": "NodeText",
+									"Data": " 和刚才的标题，在搜索结果中选中第一篇文档"
+								}
+							]
+						}
+					],
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					}
+				},
+				{
+					"ID": "20261128140431-4726dvh",
+					"Type": "NodeListItem",
+					"Properties": {
+						"id": "20261128140431-4726dvh",
+						"updated": "20261128140431"
+					},
+					"Children": [
+						{
+							"ID": "20261128140431-hutf28a",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261128140431-hutf28a",
+								"updated": "20261128140431"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "点击这条引用就能回到第一篇笔记"
+								}
+							]
+						}
+					],
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					}
+				}
+			]
+		},
+		{
+			"ID": "20261128140431-5wi5wi0",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128140431-5wi5wi0",
+				"updated": "20261201172039"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "接下来"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261128140431-kr6rg0c",
+			"Type": "NodeList",
+			"Properties": {
+				"id": "20261128140431-kr6rg0c",
+				"updated": "20261201172039"
+			},
+			"Children": [
+				{
+					"ID": "20261201172039-w1bczeu",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261201172039-w1bczeu",
+						"updated": "20261201172039"
+					},
+					"Children": [
+						{
+							"ID": "20261201172039-fih4am4",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261201172039-fih4am4",
+								"updated": "20261201172039"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20261024163828-zqubvif",
+									"TextMarkBlockRefSubtype": "s",
+									"TextMarkTextContent": "在项目计划里引用一条会议决定"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20261201172039-65rjt1s",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261201172039-65rjt1s",
+						"updated": "20261201172039"
+					},
+					"Children": [
+						{
+							"ID": "20261201172039-e62etzv",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261201172039-e62etzv",
+								"updated": "20261201172039"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20261128140431-9l0hjbx",
+									"TextMarkBlockRefSubtype": "s",
+									"TextMarkTextContent": "找回昨天删掉的一段文字"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20261201172039-ggq0ryp",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261201172039-ggq0ryp",
+						"updated": "20261201172039"
+					},
+					"Children": [
+						{
+							"ID": "20261201172039-48jzc4k",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261201172039-48jzc4k",
+								"updated": "20261201172039"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20261201155052-3ey9pwy",
+									"TextMarkBlockRefSubtype": "s",
+									"TextMarkTextContent": "只暂停一张闪卡"
 								}
 							]
 						}
@@ -194,7 +401,7 @@
 					},
 					"Properties": {
 						"id": "20201225220955-04ymi2j",
-						"updated": "20261024160716"
+						"updated": "20261128144607"
 					},
 					"Children": [
 						{
@@ -202,23 +409,15 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20210131155408-hh1z442",
-								"updated": "20261024160716"
+								"updated": "20261128144607"
 							},
 							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "阅读 "
-								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "block-ref",
 									"TextMarkBlockRefID": "20260830213256-ye4cos4",
 									"TextMarkBlockRefSubtype": "s",
 									"TextMarkTextContent": "内容块选择、移动与编辑"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "，了解基本编辑操作"
 								}
 							]
 						}
@@ -233,7 +432,7 @@
 					},
 					"Properties": {
 						"id": "20260729213849-gvpfd6g",
-						"updated": "20260729213849"
+						"updated": "20261128144607"
 					},
 					"Children": [
 						{
@@ -241,13 +440,9 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20240507235944-9b8a4kc",
-								"updated": "20260729213849"
+								"updated": "20261128144607"
 							},
 							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "熟悉"
-								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "block-ref",
@@ -268,7 +463,7 @@
 					},
 					"Properties": {
 						"id": "20260729213849-38lb53t",
-						"updated": "20260729213849"
+						"updated": "20261128144607"
 					},
 					"Children": [
 						{
@@ -276,13 +471,9 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20240507235944-sdn49d2",
-								"updated": "20260729213849"
+								"updated": "20261128144607"
 							},
 							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "查看"
-								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "block-ref",
@@ -294,6 +485,90 @@
 						}
 					]
 				}
+			],
+			"ListData": {}
+		},
+		{
+			"ID": "20261128140431-9tqzmop",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128140431-9tqzmop",
+				"updated": "20261128140431"
+			},
+			"Children": [
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20240208113259-nykkvaq",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "数据库"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20221223215557-o6gfsoy",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "闪卡"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20210808180320-gyngv2x",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "搜索进阶"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20230808120347-3cob0nb",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "数据同步"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20210615211733-v6rzowm",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "数据历史"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20261101145217-402153c",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "独立 Markdown 编辑器"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20240113102857-c63dmo5",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "移动端 App"
+				}
 			]
 		},
 		{
@@ -303,7 +578,7 @@
 			"Properties": {
 				"bookmark": "✨",
 				"id": "20210428212840-859h45j",
-				"updated": "20260729213849"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -317,9 +592,13 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20210428212840-8rqwn5o",
-				"updated": "20260729213849"
+				"updated": "20261201155052"
 			},
 			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "在"
+				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "block-ref",
@@ -329,7 +608,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "以内容块为基本组织单元。段落、标题、列表等内容都可以独立编辑、引用和组织，便于在块级粒度上整理知识，也适合长文阅读和输出。"
+					"Data": "里，一个段落、一个标题或一份列表都是内容块。比如，可以把会议记录里的一段话移到文档开头，也可以从项目计划中直接引用这段话。"
 				}
 			]
 		},
@@ -898,7 +1177,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20240507235912-6otfklm",
-				"updated": "20260729213849"
+				"updated": "20261128164547"
 			},
 			"Children": [
 				{
@@ -1368,7 +1647,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20260729213849-1tej5ia",
-				"updated": "20260809232000"
+				"updated": "20261128164547"
 			},
 			"Children": [
 				{
@@ -1383,7 +1662,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20260729213849-1ksoqc7",
-				"updated": "20260809232000"
+				"updated": "20261128164547"
 			},
 			"Children": [
 				{
@@ -1443,6 +1722,37 @@
 									"TextMarkBlockRefID": "20230303235619-ex5l63e",
 									"TextMarkBlockRefSubtype": "d",
 									"TextMarkTextContent": "人工智能"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20261128164351-8mby5qu",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261128164351-8mby5qu",
+						"updated": "20261128164351"
+					},
+					"Children": [
+						{
+							"ID": "20261128164351-b2pg9m2",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261128164351-b2pg9m2",
+								"updated": "20261128164351"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20261126135802-quhjq75",
+									"TextMarkBlockRefSubtype": "d",
+									"TextMarkTextContent": "外部连接"
 								}
 							]
 						}
@@ -2911,7 +3221,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "我们希望在接下来的时间里，思源能够成为你生活和学习的效率工具，帮助你实现更多的目标和计划。🙏"
+					"Data": "愿思源帮你记下想法，也帮你在需要时找到它们。"
 				}
 			]
 		}

@@ -21,6 +21,7 @@ import {focusByRange, getSelectionOffset} from "../util/selectionOffsets";
 import {genHintItemHTML, hintEmbed, hintRef, hintSlash, hintTag} from "./extend";
 import {searchRef} from "./searchRef";
 import {getSlashEntryKey, TSlashMenuItem} from "./slashMenu";
+import {FLASHCARD_SLASH_TYPES} from "../../card/flashcardV2AuthoringTypes";
 import {getFrequentSlashItems, recordSlashExecution} from "./frequentSlashStorage";
 import {escapeAttr} from "../../util/escape";
 import {createDailyNoteReference} from "./dailyNote";
@@ -39,7 +40,8 @@ import {
 import {isAbnormalItem, upDownHint} from "../../util/upDownHint";
 import {setPosition} from "../../util/setPosition";
 import {getContenteditableElement, hasNextSibling, hasPreviousSibling} from "../wysiwyg/getBlock";
-import {transaction, updateTransaction} from "../wysiwyg/transaction";
+import {CALLOUT_PRESETS} from "../wysiwyg/calloutType";
+import {selectNewCalloutTitle, transaction, updateTransaction} from "../wysiwyg/transaction";
 import {insertHTML} from "../util/insertHTML";
 import {highlightRender} from "../render/highlightRender";
 import {renderMediaResize} from "../render/mediaResize";
@@ -77,7 +79,8 @@ import {genIconHTML} from "../render/util";
 import {updateAttrViewCellAnimation} from "../render/av/action";
 import {getAVBindingCell, getAVBindingOperations} from "../render/av/binding";
 import {bindCreatedAVDocument} from "../render/av/bindCreatedDocument";
-import {isRangeInEditor} from "../../util/newFileSelection";
+import {focusBlockReference} from "../../util/blockReferenceFocus";
+import {createNewFileSelectionContext, isNewFileSelectionValid, isRangeInEditor} from "../../util/newFileSelection";
 import {genCellValueByElement} from "../render/av/cell";
 import {getAVBindingCandidateSubtype} from "../render/av/cellValue";
 import {setFold} from "../util/blockFold";
@@ -784,8 +787,14 @@ export class Hint {
             !this.element.classList.contains("fn__none") && this.element.contains(loadingElement);
     }
 
-    public bindUploadEvent(protyle: IProtyle, element: HTMLElement) {
+    public bindUploadEvent(protyle: IProtyle, element: HTMLElement, onUpload?: (protyle: IProtyle) => void) {
         element.querySelectorAll('input[type="file"]').forEach(item => {
+            const notifyUpload = () => {
+                // 系统选择器返回时，原来的插入面板可能已被替换。
+                if (onUpload && element.contains(item)) {
+                    onUpload(protyle);
+                }
+            };
             const captureInsertPosition = () => {
                 let range = protyle.toolbar.range;
                 if (!range || !protyle.wysiwyg.element.contains(range.startContainer) ||
@@ -821,6 +830,7 @@ export class Hint {
                         }
                         range.deleteContents();
                         range.collapse(true);
+                        notifyUpload();
                         uploadFiles(protyle, files, undefined, undefined, undefined, {
                             document: target,
                             insertPosition: createUploadInsertPosition(range,
@@ -848,6 +858,7 @@ export class Hint {
                 range.deleteContents();
                 range.collapse(true);
                 recordSlashExecution(item.closest<HTMLElement>("[data-slash-entry-key]")?.dataset.slashEntryKey);
+                notifyUpload();
                 uploadFiles(protyle, event.target.files, event.target, undefined, undefined, {
                     document: uploadDocument,
                     htmlAsIframe: event.target.dataset.uploadMode === "html-iframe",
@@ -1372,22 +1383,30 @@ ${genHintItemHTML(item)}
             const prefix = choosePath ? "((newFileAtPath " : "((newFile ";
             const fileNames = value.substring(prefix.length + 1, value.length - 4).split(`"${Constants.ZWSP}'`);
             const realFileName = fileNames.length === 1 ? fileNames[0] : fileNames[1];
-            const insertRef = (id: string, insertRange: Range) => {
+            const context = createNewFileSelectionContext(protyle, range, undoContext);
+            if (!context) {
+                return;
+            }
+            const insertRef = (id: string) => {
+                if (!isNewFileSelectionValid(protyle, context)) {
+                    return;
+                }
                 // https://github.com/siyuan-note/siyuan/issues/10133
-                protyle.toolbar.range = insertRange;
+                protyle.toolbar.range = context.range;
                 const refElement = protyle.toolbar.setInlineMark(protyle, "block-ref", "range", {
                     type: "id",
                     color: `${id}${Constants.ZWSP}${refIsS ? "s" : "d"}${Constants.ZWSP}${getBlockRefAnchorText(refIsS ? fileNames[0] : realFileName)}`
-                }, true, undoContext);
-                if (refElement[0]) {
+                }, false, undoContext);
+                if (refElement?.[0]?.lastChild) {
                     protyle.toolbar.range.setEnd(refElement[0].lastChild, refElement[0].lastChild.textContent.length);
+                    protyle.toolbar.range.collapse(false);
+                    focusBlockReference(protyle, protyle.toolbar.range);
                 }
-                protyle.toolbar.range.collapse(false);
             };
             if (choosePath) {
                 newFileByRefHintAtPath(protyle, realFileName, range, insertRef);
             } else {
-                newFileByRefHint(protyle, realFileName, (id) => insertRef(id, range));
+                newFileByRefHint(protyle, realFileName, insertRef);
             }
             return;
         }
@@ -1421,11 +1440,12 @@ ${genHintItemHTML(item)}
             const refElement = protyle.toolbar.setInlineMark(protyle, "block-ref", "range", {
                 type: "id",
                 color: `${tempElement.getAttribute("data-id")}${Constants.ZWSP}${tempElement.getAttribute("data-subtype")}${Constants.ZWSP}${tempElement.textContent}`
-            }, true, undoContext);
-            if (refElement[0]) {
+            }, false, undoContext);
+            if (refElement?.[0]?.lastChild) {
                 protyle.toolbar.range.setEnd(refElement[0].lastChild, refElement[0].lastChild.textContent.length);
+                protyle.toolbar.range.collapse(false);
+                focusBlockReference(protyle, protyle.toolbar.range);
             }
-            protyle.toolbar.range.collapse(false);
             return;
         } else if (this.splitChar === ":") {
             addEmoji(value);
@@ -1443,6 +1463,26 @@ ${genHintItemHTML(item)}
             blockRender(protyle, protyle.wysiwyg.element);
             return;
         } else if (this.splitChar === "/" || this.splitChar === "、") {
+            const cardMode = value.startsWith("flashcard:") ?
+                FLASHCARD_SLASH_TYPES.find(item => value === "flashcard:" + item.mode)?.mode : undefined;
+            if (cardMode) {
+                const savedRange = range.cloneRange();
+                const currentHTML = nodeElement.outerHTML;
+                if (cardMode === "imageOcclusion") {
+                    void import("../../card/flashcardV2ImageUpload").then(({openFlashcardV2ImageUpload}) => {
+                        if (nodeElement.isConnected && nodeElement.outerHTML === currentHTML) {
+                            openFlashcardV2ImageUpload(protyle, nodeElement, savedRange);
+                        }
+                    });
+                } else {
+                    void import("../../card/flashcardV2Authoring").then(({runFlashcardSlashCommand}) => {
+                        if (nodeElement.isConnected && nodeElement.outerHTML === currentHTML) {
+                            runFlashcardSlashCommand(protyle, nodeElement, savedRange, cardMode);
+                        }
+                    });
+                }
+                return;
+            }
             if (slashEntryKey && value !== Constants.ZWSP + 3) {
                 recordSlashExecution(slashEntryKey);
             }
@@ -1594,7 +1634,11 @@ ${genHintItemHTML(item)}
                 }
                 const isMindmap = value === `- ${Lute.Caret}\n{: ${Constants.CUSTOM_SY_LIST_MINDMAP}="1"}`;
                 const superBlockLayout = getSuperBlockCommandLayout(value);
+                const callout = value.startsWith("> [!") && CALLOUT_PRESETS.find(item => value === `> [!${item.type}] ${Lute.Caret}`);
                 let textContent = isMindmap ? `- ${Lute.Caret}` : value;
+                if (callout) {
+                    textContent = `> [!${callout.type}] ${callout.title}${Lute.Caret}`;
+                }
                 if (value === "```") {
                     textContent = value + (Constants.SIYUAN_RENDER_CODE_LANGUAGES.includes(window.siyuan.storage[Constants.LOCAL_CODELANG]) ? "" : window.siyuan.storage[Constants.LOCAL_CODELANG]) + Lute.Caret + "\n```";
                 }
@@ -1661,7 +1705,9 @@ ${genHintItemHTML(item)}
                                 item.style.minWidth = "60px";
                             });
                         }
-                        updateTransaction(protyle, nodeElement, html, undoContext);
+                        const context = callout && selectNewCalloutTitle(protyle, nodeElement, range);
+                        updateTransaction(protyle, nodeElement, html, undoContext,
+                            context ? {context, doOperations: [], undoOperations: []} : undefined);
                     } else {
                         // 保留空段落：原段落清空内容，新列表用 insert 操作
                         editableElement.textContent = "";
@@ -1751,6 +1797,7 @@ ${genHintItemHTML(item)}
                         data: nodeElement.outerHTML,
                         id: newId,
                         previousID: id,
+                        context: callout ? selectNewCalloutTitle(protyle, nodeElement, range) : undefined,
                         action: "insert"
                     }];
                     const undoOperations: IOperation[] = [{
@@ -1803,7 +1850,7 @@ ${genHintItemHTML(item)}
                         range.collapse(true);
                         focusByRange(range);
                     });
-                } else {
+                } else if (!callout) {
                     focusByWbr(nodeElement, range);
                     if (superBlockLayout) {
                         // 新建超级块后临时高亮各子块，提示刚插入的布局范围

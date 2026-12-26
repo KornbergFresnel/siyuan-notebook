@@ -4,7 +4,7 @@ const path = require("node:path");
 const os = require("node:os");
 
 const sources = () => {
-    const ts = require("typescript");
+    const ts = require("../src/testSupport/typescript.mts");
     const compile = file => ts.transpileModule(readFileSync(path.join(__dirname, "../src", file), "utf8"), {
         compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022},
     }).outputText;
@@ -12,6 +12,7 @@ const sources = () => {
         clipboard: compile("protyle/util/markdownClipboard.ts"),
         mathPaste: compile("protyle/util/mathPaste.ts"),
         paste: compile("protyle/util/paste.ts"),
+        queryEmbedClipboard: compile("protyle/util/queryEmbedClipboard.ts"),
         pictureImages: compile("protyle/util/pictureImages.ts"),
         localAssets: compile("protyle/upload/htmlLocalAssets.ts"),
         uploadResult: compile("protyle/upload/uploadResult.ts"),
@@ -138,6 +139,7 @@ const runCases = async source => {
             "./compatibility": {isInHarmony: () => false,
                 getTextSiyuanFromTextHTML: value => ({textSiyuan: "", textHtml: value})},
             "./officeMath": {extractOfficeMathHTML: () => ""},
+            "./queryEmbedClipboard": load(source.queryEmbedClipboard),
             "./officeList": {convertOfficeLists: value => ({html: value, convertedCount: 0})},
             "./pasteSource": {extractCrossBlockPasteContext: value => ({html: value})},
             "./processCode": {processPasteCode: () => false, processRender: noop},
@@ -247,6 +249,28 @@ const runCases = async source => {
                 check.equal(root.querySelectorAll('[data-type="inline-math"]').length, enabled ? 1 : 0);
                 check.equal(root.querySelectorAll('[data-type="NodeMathBlock"]').length, enabled ? 1 : 0);
                 check.doesNotMatch(lute.Md2BlockDOM("\\(typed\\)"), /data-type="inline-math"/);
+            }
+            const formula = "\\Delta N=\\frac{2\\times7.49}{3}";
+            const text = "扫频带宽 \\[" + formula + "\\] 其中 \\(N\\)";
+            for (const html of ["", "<p><strong>扫频带宽</strong><br><span data-math-display=\"true\">\\[" +
+                formula + "\\]</span>其中 \\(N\\)</p>"]) {
+                const mixed = await paste(mobile, false, false, undefined, false, {html, text, enabled});
+                const root = document.createElement("div");
+                let dom = mixed.inserted;
+                for (let round = 0; round < 3; round++) {
+                    root.innerHTML = dom;
+                    check.equal(root.querySelectorAll('[data-type="NodeMathBlock"]').length, enabled ? 1 : 0);
+                    check.equal(root.querySelectorAll('[data-type~="inline-math"]').length, enabled ? 1 : 0);
+                    if (enabled) {
+                        check.deepEqual(Array.from(root.children, node => node.dataset.type),
+                            ["NodeParagraph", "NodeMathBlock", "NodeParagraph"]);
+                        check.match(root.firstElementChild.textContent, /扫频带宽/);
+                        check.equal(root.children[1].dataset.content, formula);
+                        check.match(root.lastElementChild.textContent, /其中/);
+                    }
+                    dom = lute.SpinBlockDOM(dom);
+                }
+                check.doesNotMatch(lute.Md2BlockDOM(text), /data-type="NodeMathBlock"/);
             }
         }
         const result = await paste(mobile);

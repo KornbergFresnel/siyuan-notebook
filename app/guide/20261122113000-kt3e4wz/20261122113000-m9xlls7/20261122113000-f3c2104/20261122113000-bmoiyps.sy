@@ -6,7 +6,7 @@
 		"id": "20261122113000-bmoiyps",
 		"title": "Синтаксис запросов",
 		"type": "doc",
-		"updated": "20261122113000"
+		"updated": "20261201183337"
 	},
 	"Children": [
 		{
@@ -15,7 +15,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20261122113000-saligvl",
-				"updated": "20261122113000"
+				"updated": "20261201183337"
 			},
 			"Children": [
 				{
@@ -29,619 +29,30 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-hacv2ec",
-				"updated": "20261122113000"
+				"updated": "20261201183337"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Выбрав «Синтаксис запросов» в глобальном поиске, можно комбинировать условия с помощью "
+					"Data": "В глобальном поиске выберите "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Синтаксис запроса"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". Например, запрос "
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "code",
-					"TextMarkTextContent": "AND"
+					"TextMarkTextContent": "протокол NOT черновик"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "、"
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "OR"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "、"
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "NOT"
-				},
-				{
-					"Type": "NodeText",
-					"Data": ". Например, "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "foo NOT bar"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " ищет содержимое, включающее "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "foo"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " и не включающее "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "bar"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "."
-				}
-			]
-		},
-		{
-			"ID": "20261122113000-hv3dd62",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261122113000-hv3dd62",
-				"updated": "20261122113000"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Синтаксис запросов состоит из трёх частей:"
-				}
-			]
-		},
-		{
-			"ID": "20261122113000-xgkpmmo",
-			"Type": "NodeList",
-			"ListData": {},
-			"Properties": {
-				"id": "20261122113000-xgkpmmo",
-				"updated": "20261122113000"
-			},
-			"Children": [
-				{
-					"ID": "20261122113000-bigk59k",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20261122113000-bigk59k",
-						"updated": "20261122113000"
-					},
-					"Children": [
-						{
-							"ID": "20261122113000-dbm080s",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20261122113000-dbm080s",
-								"updated": "20261122113000"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "Строка (String): состоит из букв, цифр и т.д."
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20261122113000-4imn02c",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20261122113000-4imn02c",
-						"updated": "20261122113000"
-					},
-					"Children": [
-						{
-							"ID": "20261122113000-81987zr",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20261122113000-81987zr",
-								"updated": "20261122113000"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "Фраза (Phrase): состоит из строк"
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20261122113000-09ouuwd",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20261122113000-09ouuwd",
-						"updated": "20261122113000"
-					},
-					"Children": [
-						{
-							"ID": "20261122113000-8f4d0n8",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20261122113000-8f4d0n8",
-								"updated": "20261122113000"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "Запрос (Query): состоит из фраз; несколько запросов объединяются через "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "AND"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "、"
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "OR"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " и "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "NOT"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " в новый запрос"
-								}
-							]
-						}
-					]
-				}
-			]
-		},
-		{
-			"ID": "20261122113000-y9ueb1m",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261122113000-y9ueb1m",
-				"updated": "20261122113000"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Ниже описаны строки, фразы и их объединение в запросы."
-				}
-			]
-		},
-		{
-			"ID": "20261122113000-9pfzxtf",
-			"Type": "NodeHeading",
-			"HeadingLevel": 2,
-			"Properties": {
-				"id": "20261122113000-9pfzxtf",
-				"updated": "20261122113000"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Строка"
-				}
-			]
-		},
-		{
-			"ID": "20261122113000-aufxxq3",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261122113000-aufxxq3",
-				"updated": "20261122113000"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Строку можно записать двумя способами:"
-				}
-			]
-		},
-		{
-			"ID": "20261122113000-nptqqqn",
-			"Type": "NodeList",
-			"ListData": {},
-			"Properties": {
-				"id": "20261122113000-nptqqqn",
-				"updated": "20261122113000"
-			},
-			"Children": [
-				{
-					"ID": "20261122113000-mr2atbo",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20261122113000-mr2atbo",
-						"updated": "20261122113000"
-					},
-					"Children": [
-						{
-							"ID": "20261122113000-lh6dxfw",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20261122113000-lh6dxfw",
-								"updated": "20261122113000"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "Заключить в двойные кавычки "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "\""
-								},
-								{
-									"Type": "NodeText",
-									"Data": "; двойная кавычка внутри строки записывается как две кавычки подряд. Например, "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "\"foo\"\"bar\"\"\""
-								},
-								{
-									"Type": "NodeText",
-									"Data": " означает "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "foo\"bar\""
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20261122113000-niajbfy",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20261122113000-niajbfy",
-						"updated": "20261122113000"
-					},
-					"Children": [
-						{
-							"ID": "20261122113000-x357rki",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20261122113000-x357rki",
-								"updated": "20261122113000"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "Строка без кавычек не может быть зарезервированным словом "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "AND"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "、"
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "OR"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "、"
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "NOT"
-								},
-								{
-									"Type": "NodeText",
-									"Data": " и может содержать только следующие символы:"
-								}
-							]
-						},
-						{
-							"ID": "20261122113000-durvv25",
-							"Type": "NodeList",
-							"ListData": {},
-							"Properties": {
-								"id": "20261122113000-durvv25",
-								"updated": "20261122113000"
-							},
-							"Children": [
-								{
-									"ID": "20261122113000-b4qg88q",
-									"Type": "NodeListItem",
-									"ListData": {
-										"BulletChar": 42,
-										"Marker": "Kg=="
-									},
-									"Properties": {
-										"id": "20261122113000-b4qg88q",
-										"updated": "20261122113000"
-									},
-									"Children": [
-										{
-											"ID": "20261122113000-30cezpd",
-											"Type": "NodeParagraph",
-											"Properties": {
-												"id": "20261122113000-30cezpd",
-												"updated": "20261122113000"
-											},
-											"Children": [
-												{
-													"Type": "NodeText",
-													"Data": "Все не-ASCII символы, либо"
-												}
-											]
-										}
-									]
-								},
-								{
-									"ID": "20261122113000-qnja805",
-									"Type": "NodeListItem",
-									"ListData": {
-										"BulletChar": 42,
-										"Marker": "Kg=="
-									},
-									"Properties": {
-										"id": "20261122113000-qnja805",
-										"updated": "20261122113000"
-									},
-									"Children": [
-										{
-											"ID": "20261122113000-o73t3gl",
-											"Type": "NodeParagraph",
-											"Properties": {
-												"id": "20261122113000-o73t3gl",
-												"updated": "20261122113000"
-											},
-											"Children": [
-												{
-													"Type": "NodeText",
-													"Data": "52 латинские буквы верхнего и нижнего регистра ("
-												},
-												{
-													"Type": "NodeTextMark",
-													"TextMarkType": "code",
-													"TextMarkTextContent": "A-Za-z"
-												},
-												{
-													"Type": "NodeText",
-													"Data": "), либо"
-												}
-											]
-										}
-									]
-								},
-								{
-									"ID": "20261122113000-vwitlc3",
-									"Type": "NodeListItem",
-									"ListData": {
-										"BulletChar": 42,
-										"Marker": "Kg=="
-									},
-									"Properties": {
-										"id": "20261122113000-vwitlc3",
-										"updated": "20261122113000"
-									},
-									"Children": [
-										{
-											"ID": "20261122113000-x52qddg",
-											"Type": "NodeParagraph",
-											"Properties": {
-												"id": "20261122113000-x52qddg",
-												"updated": "20261122113000"
-											},
-											"Children": [
-												{
-													"Type": "NodeText",
-													"Data": "10 цифр ASCII ("
-												},
-												{
-													"Type": "NodeTextMark",
-													"TextMarkType": "code",
-													"TextMarkTextContent": "0-9"
-												},
-												{
-													"Type": "NodeText",
-													"Data": "), либо"
-												}
-											]
-										}
-									]
-								},
-								{
-									"ID": "20261122113000-fx3iz5r",
-									"Type": "NodeListItem",
-									"ListData": {
-										"BulletChar": 42,
-										"Marker": "Kg=="
-									},
-									"Properties": {
-										"id": "20261122113000-fx3iz5r",
-										"updated": "20261122113000"
-									},
-									"Children": [
-										{
-											"ID": "20261122113000-tije5bm",
-											"Type": "NodeParagraph",
-											"Properties": {
-												"id": "20261122113000-tije5bm",
-												"updated": "20261122113000"
-											},
-											"Children": [
-												{
-													"Type": "NodeText",
-													"Data": "символ подчёркивания "
-												},
-												{
-													"Type": "NodeTextMark",
-													"TextMarkType": "code",
-													"TextMarkTextContent": "_"
-												},
-												{
-													"Type": "NodeText",
-													"Data": ", либо"
-												}
-											]
-										}
-									]
-								},
-								{
-									"ID": "20261122113000-plmw8sy",
-									"Type": "NodeListItem",
-									"ListData": {
-										"BulletChar": 42,
-										"Marker": "Kg=="
-									},
-									"Properties": {
-										"id": "20261122113000-plmw8sy",
-										"updated": "20261122113000"
-									},
-									"Children": [
-										{
-											"ID": "20261122113000-28xiksu",
-											"Type": "NodeParagraph",
-											"Properties": {
-												"id": "20261122113000-28xiksu",
-												"updated": "20261122113000"
-											},
-											"Children": [
-												{
-													"Type": "NodeText",
-													"Data": "управляющий символ U+001A (SUB)"
-												}
-											]
-										}
-									]
-								}
-							]
-						}
-					]
-				}
-			]
-		},
-		{
-			"ID": "20261122113000-2srtbxh",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261122113000-2srtbxh",
-				"updated": "20261122113000"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Чтобы использовать как строку текст с пробелами, "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "-"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " и подобными символами, заключите его в двойные кавычки."
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "*"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " и другие символы могут иметь синтаксическое значение операторов."
-				}
-			]
-		},
-		{
-			"ID": "20261122113000-leesclz",
-			"Type": "NodeHeading",
-			"HeadingLevel": 2,
-			"Properties": {
-				"id": "20261122113000-leesclz",
-				"updated": "20261122113000"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Фраза"
-				}
-			]
-		},
-		{
-			"ID": "20261122113000-yl66d51",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20261122113000-yl66d51",
-				"updated": "20261122113000"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "Фраза состоит из строк, которые можно соединять с помощью "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "+"
-				},
-				{
-					"Type": "NodeText",
-					"Data": ". Фраза требует последовательного соседнего совпадения токенов; если порядок не важен, используйте "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "AND"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " для объединения."
+					"Data": " находит блоки со словом «протокол» и исключает блоки со словом «черновик»."
 				}
 			]
 		},
@@ -651,7 +62,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20261122113000-75i3x35",
-				"updated": "20261122113000"
+				"updated": "20261128162557"
 			},
 			"Children": [
 				{
@@ -665,7 +76,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-v3l1xs0",
-				"updated": "20261122113000"
+				"updated": "20261128162557"
 			},
 			"Children": [
 				{
@@ -679,7 +90,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "、"
+					"Data": ", "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -711,7 +122,7 @@
 			"Properties": {
 				"colgroup": "|",
 				"id": "20261122113000-kucoi60",
-				"updated": "20261122113000"
+				"updated": "20261128162557"
 			},
 			"Children": [
 				{
@@ -834,12 +245,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-roqep4b",
-				"updated": "20261122113000"
+				"updated": "20261128162557"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Английские круглые скобки "
+					"Data": "Заключите в скобки "
 				},
 				{
 					"Type": "NodeTextMark",
@@ -848,7 +259,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " задают приоритет в запросах, например:"
+					"Data": " условия, которые нужно проверить первыми. Сравните два примера ниже."
 				}
 			]
 		},
@@ -858,7 +269,7 @@
 			"IsFencedCodeBlock": true,
 			"Properties": {
 				"id": "20261122113000-smlw4xh",
-				"updated": "20261122113000"
+				"updated": "20261128162557"
 			},
 			"Children": [
 				{
@@ -884,7 +295,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-gb5373m",
-				"updated": "20261122113000"
+				"updated": "20261128162557"
 			},
 			"Children": [
 				{
@@ -908,7 +319,7 @@
 			"IsFencedCodeBlock": true,
 			"Properties": {
 				"id": "20261122113000-d7uvtc2",
-				"updated": "20261122113000"
+				"updated": "20261128162557"
 			},
 			"Children": [
 				{
@@ -930,17 +341,581 @@
 			]
 		},
 		{
-			"ID": "20261122113000-oqjtswk",
+			"ID": "20261128161308-7h00ftv",
 			"Type": "NodeHeading",
-			"HeadingLevel": 2,
 			"Properties": {
-				"id": "20261122113000-oqjtswk",
+				"id": "20261128161308-7h00ftv",
+				"updated": "20261128161308"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Справочник: правила строк и фраз"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261122113000-hv3dd62",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-hv3dd62",
 				"updated": "20261122113000"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Техническая реализация"
+					"Data": "Синтаксис запросов состоит из трёх частей:"
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-xgkpmmo",
+			"Type": "NodeList",
+			"ListData": {},
+			"Properties": {
+				"id": "20261122113000-xgkpmmo",
+				"updated": "20261126150544"
+			},
+			"Children": [
+				{
+					"ID": "20261122113000-bigk59k",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261122113000-bigk59k",
+						"updated": "20261122113000"
+					},
+					"Children": [
+						{
+							"ID": "20261122113000-dbm080s",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261122113000-dbm080s",
+								"updated": "20261122113000"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "Строка (String) может содержать буквы, цифры и другие символы"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20261122113000-4imn02c",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261122113000-4imn02c",
+						"updated": "20261122113000"
+					},
+					"Children": [
+						{
+							"ID": "20261122113000-81987zr",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261122113000-81987zr",
+								"updated": "20261122113000"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "Фраза (Phrase): состоит из строк"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20261122113000-09ouuwd",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261122113000-09ouuwd",
+						"updated": "20261126150544"
+					},
+					"Children": [
+						{
+							"ID": "20261122113000-8f4d0n8",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261122113000-8f4d0n8",
+								"updated": "20261126150544"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "Запрос (Query): состоит из фраз; несколько запросов объединяются через "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "AND"
+								},
+								{
+									"Type": "NodeText",
+									"Data": ", "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "OR"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " и "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "NOT"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " в новый запрос"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-y9ueb1m",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-y9ueb1m",
+				"updated": "20261128161308"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Правила строк и фраз ниже помогут с кавычками, специальными символами и совпадением соседних слов."
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-9pfzxtf",
+			"Type": "NodeHeading",
+			"HeadingLevel": 2,
+			"Properties": {
+				"id": "20261122113000-9pfzxtf",
+				"updated": "20261126150544"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Строка"
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-aufxxq3",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-aufxxq3",
+				"updated": "20261122113000"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Строку можно записать двумя способами:"
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-nptqqqn",
+			"Type": "NodeList",
+			"ListData": {},
+			"Properties": {
+				"id": "20261122113000-nptqqqn",
+				"updated": "20261126150544"
+			},
+			"Children": [
+				{
+					"ID": "20261122113000-mr2atbo",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261122113000-mr2atbo",
+						"updated": "20261122113000"
+					},
+					"Children": [
+						{
+							"ID": "20261122113000-lh6dxfw",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261122113000-lh6dxfw",
+								"updated": "20261122113000"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "Заключить в двойные кавычки "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "\""
+								},
+								{
+									"Type": "NodeText",
+									"Data": "; двойная кавычка внутри строки записывается как две кавычки подряд. Например, "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "\"foo\"\"bar\"\"\""
+								},
+								{
+									"Type": "NodeText",
+									"Data": " означает "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "foo\"bar\""
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20261122113000-niajbfy",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261122113000-niajbfy",
+						"updated": "20261126150544"
+					},
+					"Children": [
+						{
+							"ID": "20261122113000-x357rki",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261122113000-x357rki",
+								"updated": "20261126150544"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "Строка без кавычек не может быть зарезервированным словом "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "AND"
+								},
+								{
+									"Type": "NodeText",
+									"Data": ", "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "OR"
+								},
+								{
+									"Type": "NodeText",
+									"Data": ", "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "NOT"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " и может содержать только следующие символы:"
+								}
+							]
+						},
+						{
+							"ID": "20261122113000-durvv25",
+							"Type": "NodeList",
+							"ListData": {},
+							"Properties": {
+								"id": "20261122113000-durvv25",
+								"updated": "20261126150544"
+							},
+							"Children": [
+								{
+									"ID": "20261122113000-b4qg88q",
+									"Type": "NodeListItem",
+									"ListData": {
+										"BulletChar": 42,
+										"Marker": "Kg=="
+									},
+									"Properties": {
+										"id": "20261122113000-b4qg88q",
+										"updated": "20261126150544"
+									},
+									"Children": [
+										{
+											"ID": "20261122113000-30cezpd",
+											"Type": "NodeParagraph",
+											"Properties": {
+												"id": "20261122113000-30cezpd",
+												"updated": "20261126150544"
+											},
+											"Children": [
+												{
+													"Type": "NodeText",
+													"Data": "Символы вне ASCII, например кириллица"
+												}
+											]
+										}
+									]
+								},
+								{
+									"ID": "20261122113000-qnja805",
+									"Type": "NodeListItem",
+									"ListData": {
+										"BulletChar": 42,
+										"Marker": "Kg=="
+									},
+									"Properties": {
+										"id": "20261122113000-qnja805",
+										"updated": "20261122113000"
+									},
+									"Children": [
+										{
+											"ID": "20261122113000-o73t3gl",
+											"Type": "NodeParagraph",
+											"Properties": {
+												"id": "20261122113000-o73t3gl",
+												"updated": "20261122113000"
+											},
+											"Children": [
+												{
+													"Type": "NodeText",
+													"Data": "Латинские буквы обоих регистров ("
+												},
+												{
+													"Type": "NodeTextMark",
+													"TextMarkType": "code",
+													"TextMarkTextContent": "A-Za-z"
+												},
+												{
+													"Type": "NodeText",
+													"Data": ")"
+												}
+											]
+										}
+									]
+								},
+								{
+									"ID": "20261122113000-vwitlc3",
+									"Type": "NodeListItem",
+									"ListData": {
+										"BulletChar": 42,
+										"Marker": "Kg=="
+									},
+									"Properties": {
+										"id": "20261122113000-vwitlc3",
+										"updated": "20261122113000"
+									},
+									"Children": [
+										{
+											"ID": "20261122113000-x52qddg",
+											"Type": "NodeParagraph",
+											"Properties": {
+												"id": "20261122113000-x52qddg",
+												"updated": "20261122113000"
+											},
+											"Children": [
+												{
+													"Type": "NodeText",
+													"Data": "Цифры ("
+												},
+												{
+													"Type": "NodeTextMark",
+													"TextMarkType": "code",
+													"TextMarkTextContent": "0-9"
+												},
+												{
+													"Type": "NodeText",
+													"Data": ")"
+												}
+											]
+										}
+									]
+								},
+								{
+									"ID": "20261122113000-fx3iz5r",
+									"Type": "NodeListItem",
+									"ListData": {
+										"BulletChar": 42,
+										"Marker": "Kg=="
+									},
+									"Properties": {
+										"id": "20261122113000-fx3iz5r",
+										"updated": "20261122113000"
+									},
+									"Children": [
+										{
+											"ID": "20261122113000-tije5bm",
+											"Type": "NodeParagraph",
+											"Properties": {
+												"id": "20261122113000-tije5bm",
+												"updated": "20261122113000"
+											},
+											"Children": [
+												{
+													"Type": "NodeText",
+													"Data": "Знак подчёркивания "
+												},
+												{
+													"Type": "NodeTextMark",
+													"TextMarkType": "code",
+													"TextMarkTextContent": "_"
+												}
+											]
+										}
+									]
+								},
+								{
+									"ID": "20261122113000-plmw8sy",
+									"Type": "NodeListItem",
+									"ListData": {
+										"BulletChar": 42,
+										"Marker": "Kg=="
+									},
+									"Properties": {
+										"id": "20261122113000-plmw8sy",
+										"updated": "20261122113000"
+									},
+									"Children": [
+										{
+											"ID": "20261122113000-28xiksu",
+											"Type": "NodeParagraph",
+											"Properties": {
+												"id": "20261122113000-28xiksu",
+												"updated": "20261122113000"
+											},
+											"Children": [
+												{
+													"Type": "NodeText",
+													"Data": "управляющий символ U+001A (SUB)"
+												}
+											]
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-2srtbxh",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-2srtbxh",
+				"updated": "20261126150544"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Чтобы использовать как строку текст с пробелами, "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "-"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " и подобными символами, заключите его в двойные кавычки. "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "*"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " и другие символы могут иметь синтаксическое значение операторов."
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-leesclz",
+			"Type": "NodeHeading",
+			"HeadingLevel": 2,
+			"Properties": {
+				"id": "20261122113000-leesclz",
+				"updated": "20261128162557"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Фраза"
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-yl66d51",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261122113000-yl66d51",
+				"updated": "20261128161308"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Чтобы слова стояли подряд в заданном порядке, соедините их знаком "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "+"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". Если достаточно, чтобы все они встретились в одном блоке, используйте "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "AND"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "."
+				}
+			]
+		},
+		{
+			"ID": "20261122113000-oqjtswk",
+			"Type": "NodeHeading",
+			"HeadingLevel": 2,
+			"Properties": {
+				"id": "20261122113000-oqjtswk",
+				"updated": "20261128161308"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Справочник: запросы SQL и FTS"
 				}
 			]
 		},
@@ -973,7 +948,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20261122113000-b23tilu",
-				"updated": "20261122113000"
+				"updated": "20261126150544"
 			},
 			"Children": [
 				{
@@ -1023,7 +998,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "。"
+					"Data": "."
 				}
 			]
 		},
@@ -1037,7 +1012,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Зная это, можно использовать синтаксис запросов для встроенных блоков, что повышает производительность:"
+					"Data": "В этом примере поиск по полнотекстовому индексу находит блок и вставляет его в документ."
 				}
 			]
 		},

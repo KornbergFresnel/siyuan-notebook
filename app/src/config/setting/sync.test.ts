@@ -2,13 +2,69 @@ import * as assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import {runInNewContext} from "node:vm";
-import {createSourceFile, isClassDeclaration, isMethodDeclaration, isVariableStatement, ModuleKind, ScriptTarget, transpileModule} from "typescript";
+import {createSourceFile, isClassDeclaration, isMethodDeclaration, isVariableStatement, ModuleKind, ScriptTarget, transpileModule} from "../../testSupport/typescript.mjs";
 import {getAgentDefaultModelID, getUsableAgentModels} from "../../layout/dock/agent/agentModel";
 import {mergeRecordByDottedPath} from "../util/dotPath";
 import {createSectionRuntime, type Reaction} from "../util/sectionRuntime";
 
 
 for (const mobile of [false, true]) {
+    test(`configuration refresh restores unsaved plugin command defaults (mobile=${mobile})`, async () => {
+        const {parse} = require("ifdef-loader/preprocessor");
+        const compile = (file: string) => transpileModule(parse(readFileSync(file, "utf8"),
+            {MOBILE: mobile, BROWSER: mobile}, false, true), {
+            compilerOptions: {module: ModuleKind.CommonJS, target: ScriptTarget.ES2021},
+        }).outputText;
+        const {normalizePluginHotkey} = await import("../../util/hotKeyPolicy");
+        const {getKeymapBindings, setKeymapBindings} = await import("../../util/keymapBindings");
+        const commands: ICommand[] = [
+            {langKey: "single", hotkey: "⌥J"},
+            {langKey: "multiple", hotkeys: ["⌥K", "⌥L"]},
+            {langKey: "custom", hotkey: "⌥M"},
+            {langKey: "disabled", hotkeys: ["⌥N", "⌥O"]},
+        ];
+        const config = {keymap: {plugin: {}} as Config.IKeymap};
+        const window = {siyuan: {config, ws: {app: {plugins: [{name: "example", commands}]}}}};
+        const reply = {
+            custom: {default: "⌥M", custom: "⌥P"},
+            disabled: {default: "⌥N", custom: ""},
+        };
+        setKeymapBindings(reply.disabled, []);
+        const stubs: Record<string, unknown> = {
+            "../util/hotKeyPolicy": {normalizePluginHotkey},
+            "../util/keymapBindings": {getKeymapBindings, setKeymapBindings},
+            "../../boot/globalEvent/globalShortcut": {sendUnregisterGlobalShortcut() {}, sendGlobalShortcut() {}},
+            "../../layout/dock/util": {updateDockHotkeys() {}},
+            "../../boot/globalEvent/commonHotkey": {syncAppMenuShortcuts() {}},
+            "../setting/windowContext": {isSettingsWindow: () => false},
+            "../../layout/getAll": {getAllEditor: (): never[] => []},
+            "../../markdown/keymapSync": {syncMarkdownKeymap() {}},
+            "../../util/fetch": {fetchSyncPost: async () => ({code: 0, data: {conf: {keymap: {plugin: {example: reply}}}}})},
+            "../systemConfig": {systemConfig: (value: unknown) => value},
+            "../../util/functions": {objEquals: (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right)},
+            "./taskBlocker": {syncSettingTasks() {}},
+            "./tabs": {getSettingTabDefs: (): never[] => []},
+        };
+        const load = <T>(file: string) => {
+            const exports = {} as T;
+            runInNewContext(compile(file), {exports, window, document: {}, console, require: (id: string) => stubs[id] || {}});
+            return exports;
+        };
+        const pluginKeymap = load<typeof import("../../plugin/keymap")>("src/plugin/keymap.ts");
+        stubs["../../plugin/keymap"] = pluginKeymap;
+        stubs["../tabs/keymapRuntime"] = load<typeof import("../tabs/keymapRuntime")>("src/config/tabs/keymapRuntime.ts");
+        for (const command of commands) {
+            const item = pluginKeymap.updatePluginKeymap("example", command.langKey, command.hotkey, command.hotkeys);
+            command.hotkey = item.default;
+            command.customHotkey = item.custom;
+        }
+        const {refreshSettingConfig} = load<typeof import("./sync")>("src/config/setting/sync.ts");
+        await refreshSettingConfig("keymap");
+        assert.deepEqual(commands.map(command => command.customHotkey), ["⌥J", "⌥K", "⌥P", ""]);
+        assert.deepEqual(commands.map(command => getKeymapBindings(config.keymap.plugin.example[command.langKey])),
+            [["⌥J"], ["⌥K", "⌥L"], ["⌥P"], []]);
+    });
+
     test(`namespace patch and its push read confirmed configuration once (mobile=${mobile})`, async () => {
         const {parse} = require("ifdef-loader/preprocessor");
         const compile = (file: string) => transpileModule(parse(readFileSync(file, "utf8"),
@@ -334,15 +390,19 @@ for (const mobile of [false, true]) {
         let next = ai("new-model");
         let changed = 0;
         let models: string[] = [];
-        const agentSource = createSourceFile("AgentChat.ts", readFileSync("src/layout/dock/agent/AgentChat.ts", "utf8"),
-            ScriptTarget.ES2021, true);
+        const agentSource = createSourceFile("AgentChat.ts", readFileSync("src/layout/dock/agent/AgentChat.ts", "utf8"));
         const agentClass = agentSource.statements.find(statement => isClassDeclaration(statement) && statement.name.text === "AgentChat");
         assert.ok(isClassDeclaration(agentClass));
         const checkConfig = agentClass.members.find(member => isMethodDeclaration(member) && member.name.getText(agentSource) === "checkConfigChanged");
-        const agentExports = {} as {Observer: {prototype: {checkConfigChanged: () => void}}};
+        const availableModels = agentClass.members.find(member => isMethodDeclaration(member) && member.name.getText(agentSource) === "availableModels");
+        const agentExports = {} as {Observer: {prototype: {
+            checkConfigChanged: () => void;
+            availableModels: () => {options: ReturnType<typeof getUsableAgentModels>; customDefault: string; defaultID: string};
+        }}};
         const agent = {
             modelOptions: getUsableAgentModels(config.ai), defaultModelID: "", entries: [{}],
             checkStreamingMarkdownChanged() {},
+            availableModels() { return agentExports.Observer.prototype.availableModels.call(this); },
             refreshModelOptions() {
                 const options = getUsableAgentModels(config.ai);
                 this.modelOptions = options;
@@ -355,9 +415,10 @@ for (const mobile of [false, true]) {
             changed++;
             agentExports.Observer.prototype.checkConfigChanged.call(agent);
         }};
-        runInNewContext(transpileModule(`export class Observer {${checkConfig.getText(agentSource)}}`, {
+        runInNewContext(transpileModule(`export class Observer {${checkConfig.getText(agentSource)} ${availableModels.getText(agentSource)}}`, {
             compilerOptions: {module: ModuleKind.CommonJS, target: ScriptTarget.ES2021},
-        }).outputText, {exports: agentExports, window: windowContext, getUsableAgentModels, getAgentDefaultModelID});
+        }).outputText, {exports: agentExports, window: windowContext, getUsableAgentModels, getAgentDefaultModelID,
+            getBuiltinAIDefault: () => "", getBuiltinAIModels: (): never[] => [], isBuiltinAIModelID: () => false});
         const aiExports = {} as {aiConfigApi: {apply: (value: AIConfig) => void}};
         runInNewContext(compile("src/config/tabs/ai/aiRuntime.ts"), {
             exports: aiExports, window: windowContext, CustomEvent: class {constructor(public type: string) {}},
@@ -391,6 +452,47 @@ for (const mobile of [false, true]) {
 }
 
 for (const mobile of [false, true]) {
+    test(`document tree settings refresh locked notebooks and the active platform's pinned layout (mobile=${mobile})`, async () => {
+        const {parse} = require("ifdef-loader/preprocessor");
+        const compiled = transpileModule(parse(readFileSync("src/config/setting/sync.ts", "utf8"),
+            {MOBILE: mobile, BROWSER: mobile}, false, true), {
+            compilerOptions: {module: ModuleKind.CommonJS, target: ScriptTarget.ES2021},
+        }).outputText;
+        const config = {fileTree: {showLockedNotebooks: false, fixedPinnedDocs: true, mobileFixedPinnedDocs: true}};
+        const layouts: boolean[] = [];
+        const preferences = {fixedPinnedDocs: true, mobileFixedPinnedDocs: true};
+        const key = mobile ? "mobileFixedPinnedDocs" : "fixedPinnedDocs";
+        const applied: boolean[] = [];
+        const remounted: string[] = [];
+        const file = {pinnedDocs: {updateLayout: () => layouts.push(config.fileTree[key])}, init: (restore: boolean) => {
+            assert.equal(restore, false);
+            applied.push(config.fileTree.showLockedNotebooks);
+        }};
+        let showLockedNotebooks = false;
+        const exports = {} as typeof import("./sync");
+        runInNewContext(compiled, {exports, console, window: {siyuan: {config, layout: {}, mobile: {docks: {file}}}},
+            require: () => ({
+                fetchSyncPost: async () => ({code: 0, data: {conf: {fileTree: {showLockedNotebooks, ...preferences}}}}),
+                systemConfig: (value: unknown) => value,
+                syncSettingTasks() {},
+                getDockByType: () => ({data: {file}}),
+                getSettingTabDefs: () => [{id: "file"}, {id: "access"}],
+                remountOpenSettingTab: async (tab: string) => { remounted.push(tab); },
+            })});
+        for (const show of [true, true, false]) {
+            showLockedNotebooks = show;
+            await exports.refreshSettingConfig("fileTree");
+        }
+        preferences[mobile ? "fixedPinnedDocs" : "mobileFixedPinnedDocs"] = false;
+        for (const fixed of [true, false, false, true]) {
+            preferences[key] = fixed;
+            await exports.refreshSettingConfig("fileTree");
+        }
+        assert.deepEqual(layouts, [false, true]);
+        assert.deepEqual(applied, [true, false]);
+        assert.equal(remounted.filter(tab => tab === "access").length, 2);
+    });
+
     test(`system notifications synchronize access fields and preserve masked values (mobile=${mobile})`, async () => {
         const {parse} = require("ifdef-loader/preprocessor");
         const compiled = transpileModule(parse(readFileSync("src/config/setting/sync.ts", "utf8"),
@@ -448,17 +550,33 @@ for (const mobile of [false, true]) {
         const classList = {contains: (value: string) => classes.has(value), add: (value: string) => classes.add(value),
             remove: (value: string) => classes.delete(value)};
         let icon = "#iconCloudSucc";
-        const useElement = {setAttribute: (_name: string, value: string) => { icon = value; }, parentElement: {classList}};
-        const element = {classList, querySelector: () => useElement, firstElementChild: {classList}};
-        const document = {querySelector: () => mobile ? useElement : element};
-        const window = {siyuan: {config}};
+        let loading: object;
+        const useElement = {
+            setAttribute: (_name: string, value: string) => { icon = value; },
+            parentElement: {classList, after(spinner: object) { loading = spinner; }},
+        };
+        let busy = false;
+        const element = {
+            classList: {toggle(_key: string, value: boolean) { busy = value; }},
+            querySelector: (selector: string) => selector === "use" ? useElement : loading,
+            setAttribute(key: string, value: string) { if (key === "aria-busy") busy = value === "true"; },
+        };
+        const menuLabel = {textContent: ""};
+        const document = {
+            createElement: () => ({setAttribute() {}}),
+            querySelector: (selector: string) => ({
+                "#barSync": element, "#menuSyncNow .b3-menu__label": menuLabel, "#toolbarSync": element,
+            })[selector],
+        };
+        const window = {siyuan: {config, languages: {syncNow: "Sync now", accountSync: "Account sync"}}};
         const systemSource = createSourceFile("processSystem.ts", parse(readFileSync("src/dialog/processSystem.ts", "utf8"),
-            {MOBILE: mobile, BROWSER: mobile}, false, true), ScriptTarget.ES2021, true);
+            {MOBILE: mobile, BROWSER: mobile}, false, true));
         const processSync = systemSource.statements.filter(statement => isVariableStatement(statement) &&
             statement.declarationList.declarations.some(item => ["lastSyncResult", "processSync"].includes(item.name.getText(systemSource))))
             .map(statement => statement.getText(systemSource)).join("\n");
-        const runtime = {} as {processSync: () => void};
-        runInNewContext(compile(processSync), {exports: runtime, window, document, needSubscribe: () => false});
+        const runtime = {} as {processSync: (data?: {code: number}) => void};
+        runInNewContext(compile(processSync), {exports: runtime, window, document, needSubscribe: () => false, emitToPlugins() {},
+            Constants: {SYNC_RESULT_CLOUD_PENDING: 3}});
         let refreshes = 0;
         const exports = {} as {refreshSettingConfig: (namespace: string) => Promise<void>};
         runInNewContext(compile(readFileSync("src/config/setting/sync.ts", "utf8")), {
@@ -474,13 +592,14 @@ for (const mobile of [false, true]) {
         assert.equal(icon, "#iconCloudOff");
         await exports.refreshSettingConfig("sync");
         assert.equal(refreshes, 1);
-        icon = "#iconRefresh";
-        classes.add(mobile ? "fn__rotate" : "toolbar__item--active");
+        runtime.processSync({code: 0});
+        const spinner = loading;
         next = {enabled: true, provider: 0};
         await exports.refreshSettingConfig("sync");
         assert.equal(refreshes, 2);
         assert.equal(config.sync.enabled, true);
-        assert.equal(icon, "#iconRefresh");
-        assert.ok(classes.has(mobile ? "fn__rotate" : "toolbar__item--active"));
+        assert.ok(busy);
+        assert.equal(loading, spinner);
+        assert.ok(classes.has("fn__none"));
     });
 }

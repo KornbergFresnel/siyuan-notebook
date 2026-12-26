@@ -8,7 +8,7 @@
 		"id": "20240530101000-4qitucx",
 		"title": "スタートガイド",
 		"type": "doc",
-		"updated": "20261024163828"
+		"updated": "20261201172039"
 	},
 	"Children": [
 		{
@@ -32,7 +32,7 @@
 					"Children": [
 						{
 							"Type": "NodeText",
-							"Data": "SiYuan が終了されると、ユーザーガイドは自動的に削除されます。"
+							"Data": "SiYuan を終了すると、このガイドは自動的に削除されます。次回は "
 						},
 						{
 							"Type": "NodeTextMark",
@@ -50,7 +50,7 @@
 						},
 						{
 							"Type": "NodeText",
-							"Data": " をクリックすると、再度表示できます。"
+							"Data": " から開けます。"
 						}
 					]
 				}
@@ -61,12 +61,12 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20240530101000-opujmx4",
-				"updated": "20260729215152"
+				"updated": "20261129084508"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "モバイル版でワークスペースを初期化すると、最初のドキュメントを開いた後に画面下部にウェルカムパネルが表示されます。下にスワイプするか、システムの戻る操作や「閉じる」でパネルを閉じると、編集を始められます。初めて SiYuan を使う場合は、まず以下の手順を完了し、必要に応じて以降の機能ガイドを参照してください。"
+					"Data": "初めての方は、短いメモを書いて別の文書から参照してみましょう。"
 				}
 			]
 		},
@@ -76,7 +76,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20240530101000-ocvz556",
-				"updated": "20261024163013"
+				"updated": "20261128140431"
 			},
 			"Children": [
 				{
@@ -91,7 +91,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20240530101000-jrj1ipn",
-				"updated": "20261024163013"
+				"updated": "20261128140431"
 			},
 			"Children": [
 				{
@@ -117,7 +117,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "デスクトップ版では、ドキュメントパネルの "
+									"Data": "デスクトップでは文書パネルの "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -126,7 +126,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ メニューから新規ノートブックを作成します。モバイル版では、"
+									"Data": " メニュー、モバイルでは "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -144,7 +144,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": " から新規ノートブックを作成します。その後、ノートブック内に新しいドキュメントを作成します"
+									"Data": " からノートブックを作る"
 								}
 							]
 						}
@@ -173,7 +173,31 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "デスクトップではエディタに "
+									"Data": "ノートブックに文書を作り、タイトルを付けて覚えておきたいことを書く"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20261128140431-tlg5oev",
+					"Type": "NodeListItem",
+					"Properties": {
+						"id": "20261128140431-tlg5oev",
+						"updated": "20261128140431"
+					},
+					"Children": [
+						{
+							"ID": "20261128140431-9nrvxti",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261128140431-9nrvxti",
+								"updated": "20261128140431"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "箇条書きにするには、デスクトップでは "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -182,7 +206,194 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": " を入力して機能メニューを開く。モバイルでは編集ツールバーを使うか、設定でスラッシュメニューを有効にする"
+									"Data": " を入力してリストを選び、モバイルでは編集ツールバーを使う"
+								}
+							]
+						}
+					],
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					}
+				},
+				{
+					"ID": "20261128140431-3b2rl62",
+					"Type": "NodeListItem",
+					"Properties": {
+						"id": "20261128140431-3b2rl62",
+						"updated": "20261128140431"
+					},
+					"Children": [
+						{
+							"ID": "20261128140431-ou51xdy",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261128140431-ou51xdy",
+								"updated": "20261128140431"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "別の文書を作り、"
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "(("
+								},
+								{
+									"Type": "NodeText",
+									"Data": " に続けて先ほどのタイトルを入力し、検索結果から最初の文書を選ぶ"
+								}
+							]
+						}
+					],
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					}
+				},
+				{
+					"ID": "20261128140431-x8zafrs",
+					"Type": "NodeListItem",
+					"Properties": {
+						"id": "20261128140431-x8zafrs",
+						"updated": "20261128140431"
+					},
+					"Children": [
+						{
+							"ID": "20261128140431-5l4j0yg",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261128140431-5l4j0yg",
+								"updated": "20261128140431"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "挿入した参照から最初のメモに戻る"
+								}
+							]
+						}
+					],
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					}
+				}
+			]
+		},
+		{
+			"ID": "20261128140431-paoocox",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128140431-paoocox",
+				"updated": "20261201172039"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "次に読む"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261128140431-9fto48q",
+			"Type": "NodeList",
+			"Properties": {
+				"id": "20261128140431-9fto48q",
+				"updated": "20261201172039"
+			},
+			"Children": [
+				{
+					"ID": "20261201172039-efdeir7",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261201172039-efdeir7",
+						"updated": "20261201172039"
+					},
+					"Children": [
+						{
+							"ID": "20261201172039-f1v7qjt",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261201172039-f1v7qjt",
+								"updated": "20261201172039"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20261024163828-rxliabj",
+									"TextMarkBlockRefSubtype": "s",
+									"TextMarkTextContent": "プロジェクト計画から会議の決定事項を参照する"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20261201172039-nsmyt2w",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261201172039-nsmyt2w",
+						"updated": "20261201172039"
+					},
+					"Children": [
+						{
+							"ID": "20261201172039-7vpyq86",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261201172039-7vpyq86",
+								"updated": "20261201172039"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20261128140431-b6493wo",
+									"TextMarkBlockRefSubtype": "s",
+									"TextMarkTextContent": "昨日削除した段落を取り戻す"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20261201172039-cur20k6",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261201172039-cur20k6",
+						"updated": "20261201172039"
+					},
+					"Children": [
+						{
+							"ID": "20261201172039-r82sqc6",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20261201172039-r82sqc6",
+								"updated": "20261201172039"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20261201155052-1acrff4",
+									"TextMarkBlockRefSubtype": "s",
+									"TextMarkTextContent": "カードを1枚だけ一時停止する"
 								}
 							]
 						}
@@ -198,7 +409,7 @@
 					"Properties": {
 						"ID": "20240530101000-m0js63w",
 						"id": "20240530101000-8v1heve",
-						"updated": "20261024160716"
+						"updated": "20261128144608"
 					},
 					"Children": [
 						{
@@ -206,7 +417,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20240530101000-xhkw4lc",
-								"updated": "20261024160716"
+								"updated": "20261128144608"
 							},
 							"Children": [
 								{
@@ -215,10 +426,6 @@
 									"TextMarkBlockRefID": "20260830213256-014vk79",
 									"TextMarkBlockRefSubtype": "s",
 									"TextMarkTextContent": "ブロックの選択・移動・編集"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "で基本的な編集操作を確認する"
 								}
 							]
 						}
@@ -233,7 +440,7 @@
 					},
 					"Properties": {
 						"id": "20260729215152-35h5gg4",
-						"updated": "20260729215152"
+						"updated": "20261128144608"
 					},
 					"Children": [
 						{
@@ -241,23 +448,15 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20240530101000-ko1qzlr",
-								"updated": "20260729215152"
+								"updated": "20261128144608"
 							},
 							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "「"
-								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "block-ref",
 									"TextMarkBlockRefID": "20240530101000-7yv4y5z",
 									"TextMarkBlockRefSubtype": "d",
 									"TextMarkTextContent": "ウィンドウとタブ"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "」を確認します"
 								}
 							]
 						}
@@ -272,7 +471,7 @@
 					},
 					"Properties": {
 						"id": "20260729215152-39rcds1",
-						"updated": "20260729215152"
+						"updated": "20261128144608"
 					},
 					"Children": [
 						{
@@ -280,27 +479,103 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20240530101000-zjf1zl3",
-								"updated": "20260729215152"
+								"updated": "20261128144608"
 							},
 							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "「"
-								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "block-ref",
 									"TextMarkBlockRefID": "20240530101000-xsbxokr",
 									"TextMarkBlockRefSubtype": "d",
 									"TextMarkTextContent": "ショートカット"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "」を確認します"
 								}
 							]
 						}
 					]
+				}
+			],
+			"ListData": {}
+		},
+		{
+			"ID": "20261128140431-6onrxv1",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128140431-6onrxv1",
+				"updated": "20261128140431"
+			},
+			"Children": [
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20240530101000-3eaevtp",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "データベース"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20240530101000-ynpmvl7",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "フラッシュカード"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20240530101000-a91lmk2",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "高度な検索"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20240530101000-wo49zvq",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "データ同期"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20240530101000-txrc7z1",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "データ履歴"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20261101145217-93b3519",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "独立した Markdown エディタ"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " · "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20240530101000-e6z5okf",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "モバイルアプリ"
 				}
 			]
 		},
@@ -310,7 +585,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20240530101000-d4s9rhz",
-				"updated": "20260729215152"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -324,7 +599,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20240530101000-zxa17nk",
-				"updated": "20260729215152"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -336,7 +611,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": " はコンテンツブロックを基本単位として情報を整理します。段落、見出し、リストなどは個別に編集、参照、整理できるため、ブロック単位で知識を管理し、長文を扱う場合にも便利です。"
+					"Data": " では、段落、見出し、リストはそれぞれ一つのコンテンツブロックです。たとえば議事録の一段落を文書の先頭に移したり、プロジェクト計画からその段落を参照したりできます。"
 				}
 			]
 		},
@@ -919,7 +1194,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20240530101000-ngnmzke",
-				"updated": "20260729215152"
+				"updated": "20261128164547"
 			},
 			"Children": [
 				{
@@ -1401,7 +1676,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20260729215152-25hv1aw",
-				"updated": "20260809232000"
+				"updated": "20261128164547"
 			},
 			"Children": [
 				{
@@ -1416,7 +1691,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20260729215152-1svfseh",
-				"updated": "20260809232000"
+				"updated": "20261128164547"
 			},
 			"Children": [
 				{
@@ -1478,6 +1753,38 @@
 									"TextMarkBlockRefID": "20240530101000-ei5t6tt",
 									"TextMarkBlockRefSubtype": "d",
 									"TextMarkTextContent": "人工知能"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20261128164351-s2xfgf0",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20261128164351-s2xfgf0",
+						"updated": "20261128164351"
+					},
+					"Children": [
+						{
+							"ID": "20261128164351-ymmjhtg",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"ID": "20240530101000-nrwy09q",
+								"id": "20261128164351-ymmjhtg",
+								"updated": "20261128164351"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20261126135802-pext2ie",
+									"TextMarkBlockRefSubtype": "d",
+									"TextMarkTextContent": "外部サービスとの連携"
 								}
 							]
 						}
@@ -2680,7 +2987,7 @@
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "a",
-									"TextMarkAHref": "https://x.com/b3logos",
+									"TextMarkAHref": "https://x.com/siyuan_note",
 									"TextMarkTextContent": "X"
 								}
 							]
@@ -2854,7 +3161,7 @@
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "SiYuan があなたの人生と学習を効率化して目標達成の助けとなることを願っています。🙏"
+					"Data": "思いついたことを書き留め、必要なときに見つける。そんな日々の助けになれば幸いです。"
 				}
 			]
 		}

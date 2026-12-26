@@ -3,7 +3,7 @@ import {Constants} from "../constants";
 import {Hint} from "./hint";
 import {getLute} from "./render/setLute";
 import {Preview} from "./preview";
-import {addLoading, initUI, removeLoading} from "./ui/initUI";
+import {initUI, removeLoading} from "./ui/initUI";
 import {BACKLINK_EDITOR_PADDING} from "./ui/padding";
 import {LocalUndo, Undo} from "./undo";
 import {Upload} from "./upload";
@@ -40,6 +40,7 @@ import {Title} from "./header/Title";
 import {Background} from "./header/Background";
 import {disabledProtyle, enableProtyle, onGet, setReadonlyByConfig} from "./util/onGet";
 import {reloadProtyle} from "./util/reload";
+import {createPushedDocumentReload} from "./util/pushedReload";
 import {renderBacklink} from "./wysiwyg/renderBacklink";
 import {setEmpty} from "../mobile/util/setEmpty";
 /// #if MOBILE
@@ -242,6 +243,8 @@ export class Protyle {
 
         this.init(runtimeCapabilities.lute);
         if (runtimeCapabilities.websocket !== false && !mergedOptions.action.includes(Constants.CB_GET_HISTORY)) {
+            const reloadDocument = createPushedDocumentReload(this.protyle,
+                () => this.flushPendingTransactions(), () => this.destroyed);
             this.protyle.ws = new Model({app});
             this.protyle.ws.connect({
                 id: this.protyle.id,
@@ -250,7 +253,7 @@ export class Protyle {
                     switch (data.cmd) {
                         case "reload":
                             if (data.data === this.protyle.block.rootID) {
-                                reloadProtyle(this.protyle, false);
+                                reloadDocument(data.data);
                                 /// #if !MOBILE
                                 getAllModels().outline.forEach(item => {
                                     if (item.blockId === data.data) {
@@ -278,11 +281,6 @@ export class Protyle {
                                 this.protyle.databaseAttributePanel.refresh(true);
                             }
                             queueDatabaseRowRefresh(this.protyle.id, data.data.id);
-                            break;
-                        case "addLoading":
-                            if (data.data === this.protyle.block.rootID) {
-                                addLoading(this.protyle, data.msg);
-                            }
                             break;
                         case "unfoldHeading":
                             setFoldById(data.data, this.protyle);

@@ -6,7 +6,7 @@
 		"id": "20220708103401-mgydrfg",
 		"title": "Data backup",
 		"type": "doc",
-		"updated": "20260914101605"
+		"updated": "20261211132203"
 	},
 	"Children": [
 		{
@@ -15,7 +15,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20220708103921-t25la2x",
-				"updated": "20260614145014"
+				"updated": "20261211132203"
 			},
 			"Children": [
 				{
@@ -29,23 +29,23 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20220708103921-2vmuuiv",
-				"updated": "20260614145014"
+				"updated": "20261211132203"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Data backup refers to uploading "
+					"Data": "To keep a backup from a particular point in time, upload that "
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "block-ref",
 					"TextMarkBlockRefID": "20220615120602-drz9hwc",
 					"TextMarkBlockRefSubtype": "s",
-					"TextMarkTextContent": "data snapshots"
+					"TextMarkTextContent": "snapshot"
 				},
 				{
 					"Type": "NodeText",
-					"Data": " to the cloud for disaster recovery. Unlike data sync: the purpose of sync is to keep data consistent across multiple devices, while backup is manually uploading snapshots for safekeeping."
+					"Data": " to the cloud. If you need it later, download the snapshot to your device."
 				}
 			]
 		},
@@ -55,12 +55,12 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20220708103921-qto3e6p",
-				"updated": "20260914101605"
+				"updated": "20261201173238"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "How to use"
+					"Data": "Back up to the cloud"
 				}
 			]
 		},
@@ -72,7 +72,7 @@
 			},
 			"Properties": {
 				"id": "20220708103921-cdo52rq",
-				"updated": "20260914101605"
+				"updated": "20261201173238"
 			},
 			"Children": [
 				{
@@ -86,7 +86,7 @@
 					},
 					"Properties": {
 						"id": "20220708103921-tvg552v",
-						"updated": "20220708104612"
+						"updated": "20261128142011"
 					},
 					"Children": [
 						{
@@ -94,23 +94,19 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20220708103921-y47bxfj",
-								"updated": "20220708104612"
+								"updated": "20261128142011"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "After "
+									"Data": "Before your first backup, "
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "block-ref",
 									"TextMarkBlockRefID": "20220615120602-iya2886",
 									"TextMarkBlockRefSubtype": "s",
-									"TextMarkTextContent": "initializing the data repo key"
-								},
-								{
-									"Type": "NodeText",
-									"Data": ", if all goes well, the backup has been configured"
+									"TextMarkTextContent": "initialize the data repository key"
 								}
 							]
 						}
@@ -264,43 +260,6 @@
 							]
 						}
 					]
-				},
-				{
-					"ID": "20220708103921-xy155ga",
-					"Type": "NodeListItem",
-					"ListData": {
-						"Typ": 1,
-						"Delimiter": 46,
-						"Marker": "NS4=",
-						"Num": 5
-					},
-					"Properties": {
-						"id": "20220708103921-xy155ga",
-						"updated": "20220708104454"
-					},
-					"Children": [
-						{
-							"ID": "20220708103921-8rnghsa",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20220708103921-8rnghsa",
-								"updated": "20220708104454"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "After the snapshot of the cloud backup is downloaded to the local, you can restore the data by "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "block-ref",
-									"TextMarkBlockRefID": "20220615120602-cikdh3o",
-									"TextMarkBlockRefSubtype": "s",
-									"TextMarkTextContent": "Rollback data snapshot"
-								}
-							]
-						}
-					]
 				}
 			]
 		},
@@ -326,20 +285,6 @@
 				{
 					"Type": "NodeText",
 					"Data": "."
-				}
-			]
-		},
-		{
-			"ID": "20220708103921-6chdef2",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20220708103921-6chdef2",
-				"updated": "20220708104458"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "In addition:"
 				}
 			]
 		},
@@ -373,8 +318,11 @@
 							},
 							"Children": [
 								{
-									"Type": "NodeText",
-									"Data": "Ignore files"
+									"Type": "NodeTextMark",
+									"TextMarkType": "block-ref",
+									"TextMarkBlockRefID": "20210928101257-l27t5uo",
+									"TextMarkBlockRefSubtype": "s",
+									"TextMarkTextContent": "Ignore files"
 								}
 							]
 						}
@@ -407,6 +355,96 @@
 							]
 						}
 					]
+				}
+			]
+		},
+		{
+			"ID": "20220708103921-xy155ga",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20220708103921-xy155ga",
+				"updated": "20261201173238"
+			},
+			"HeadingLevel": 2,
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Retrieve a cloud backup"
+				}
+			]
+		},
+		{
+			"ID": "20261201173238-fdors55",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261201173238-fdors55",
+				"updated": "20261201173238"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Open "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Data History"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Data snapshot"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " and switch to "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Tagged snapshots"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". Find the tag in the cloud list and choose "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Download"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " on that row. Once the download finishes, open the snapshot in the local list and check its contents."
+				}
+			]
+		},
+		{
+			"ID": "20220708103921-8rnghsa",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20220708103921-8rnghsa",
+				"updated": "20261128143005"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Downloading leaves your notes intact. Rolling back replaces current data with the snapshot, so save a separate copy of anything you need before following "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20220615120602-cikdh3o",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "Rollback data snapshot"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". To recover a deleted encrypted notebook, have the matching master password and backups of both the notebook and global keys ready."
 				}
 			]
 		}

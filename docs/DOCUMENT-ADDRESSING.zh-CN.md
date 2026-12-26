@@ -331,7 +331,7 @@
 
 `/api/filetree/getDocCreateTarget` 接收当前 `notebook` 与 `purpose: "document" | "reference" | "dailyNote"`，复用各业务现有的配置优先级，返回生效的 `target`、`docCreateTemplatePath` 和配置 `revision`。`target` 为带 `version` 的联合类型：旧模板返回 `{version: 1, notebook, path}`，新模板返回上文完整的版本 `2` 对象。返回字段 `docCreateTemplatePath` 表示该业务的有效正文模板：普通新建按现有继承规则选择，日记取 `DailyNoteTemplatePath`，块引用新建保持当前不自动应用正文模板的行为并返回空字符串。接口只读取配置，不执行模板、不猜测当前文档或当前日期；调用方随后提供上下文生成计划，并将来源、用途及 `revision` 放入提交条件。
 
-旧 `getDocCreateSavePath` 和 `getRefCreateSavePath` 在有效配置为旧模板时保持原响应；相应新对象生效时返回 `code: -1`、`data: {reason: "structuredTemplateRequired"}`。判断依据是配置来源及业务，不从显示路径猜测配置，也不读取已撤销的寻址模式。
+旧接口 `getDocCreateSavePath`、`getRefCreateSavePath` 和 `getShorthandSavePath` 需要管理员权限。文档和引用保存路径接口在有效配置为旧模板时保持原响应，相应新对象生效时返回 `code: -1`、`data: {reason: "structuredTemplateRequired"}`。判断依据是配置来源及业务，不从显示路径猜测配置，也不读取已撤销的寻址模式。
 
 ### 规划配置中的创建目标
 
@@ -478,7 +478,7 @@
 
 前台创建和读取不得因新增元数据而扫描整个笔记本；已就绪的父重命名不得逐篇读取后代正文。索引构建允许按文档数量扫描源数据，但须有进度和恢复点。缓存有明确上限，锁定时清除相应标题；不把每个内容块的整条祖先链常驻内存。既有 `hpath` 对内容块的后台更新成本单独记录，不把含调度等待的总耗时当作数据库耗时，也不宣称解耦会消除全部子树更新。
 
-性能报告必须说明相对基线的变化及原因；具体耗时取决于设备、正文大小和加密开销，本草案不填写未测量的收益或固定毫秒承诺。明显回归先分析查询次数、事务批次及重复源读取，再决定缓存优化，不以改变标题语义换取性能。
+性能报告必须说明相对基线的变化及原因。具体耗时取决于设备、正文大小和加密开销，不得承诺未经测量的性能收益或固定耗时。明显回归先分析查询次数、事务批次及重复源读取，再决定缓存优化，不以改变标题语义换取性能。
 
 ### 实现阶段的检查
 
